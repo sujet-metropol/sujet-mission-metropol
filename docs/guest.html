@@ -14,13 +14,13 @@
     <link href="assets/fonts/fonts.css" rel="stylesheet" />
     <link href="style.css" rel="stylesheet" />
 
-    <script defer="" src="motion.js"></script>
+    <script defer="" src="motion.js?v=16-01"></script>
     <link href="assets/fonts/oswald.css" rel="stylesheet" />
-    <link href="editions.css" rel="stylesheet" />
-    <script defer="" src="editions.js"></script>
+    <link href="editions.css?v=16-01" rel="stylesheet" />
+    <script defer="" src="editions.js?v=16-01"></script>
     <link as="image" href="assets/guest-coupe.webp" rel="preload" />
-    <link href="show.css" rel="stylesheet" />
-    <script defer="" src="show.js"></script>
+    <link href="show.css?v=16-01" rel="stylesheet" />
+    <script defer="" src="show.js?v=16-01"></script>
   </head>
   <body class="show-page guest-show">
     <a class="skip" href="#main">К содержанию</a>
@@ -55,6 +55,9 @@
           ><a href="artists.html">Артисты</a><a href="films.html">Кинозал</a>
         </nav>
         <div class="mast-end">
+          <noscript
+            ><a class="static-menu" href="#page-navigation">Меню</a></noscript
+          >
           <button
             aria-label="Приостановить движение"
             aria-pressed="false"
@@ -167,8 +170,8 @@
               <dd>
                 Шаляпин Бар<small
                   >Отель «Метрополь», Москва ·
-                  <a href="https://metropol-moscow.ru/contacts/"
-                    >Театральный проезд, 2</a
+                  <a href="https://yandex.ru/maps/-/CHeteWL4"
+                    >Театральный проезд, 2 · На карте ↗</a
                   ></small
                 >
               </dd>
@@ -193,7 +196,7 @@
               <rect height="16" rx="1" width="18" x="3" y="5"></rect>
               <path d="M7 3v5m10-5v5M3 10h18"></path>
             </svg>
-            Добавить в календарь</a
+            Сохранить время сбора</a
           >
         </article>
       </section>
@@ -222,7 +225,7 @@
         </div>
         <div class="venue-proofs">
           <nav aria-label="Эскизы вечера" class="proof-buttons">
-            <a data-proof="entrance" href="#entrance">Вход в отель</a
+            <a data-proof="entrance" href="#entrance">Эскиз входа</a
             ><a data-proof="poster-art" href="#poster-art">Афиша</a>
           </nav>
           <figure id="entrance">
@@ -294,7 +297,7 @@
             </g></svg
           ><span>СЮЖЕТ</span></a
         >
-        <div class="footer-links">
+        <div class="footer-links" id="page-navigation">
           <a href="programme.html">Программа</a
           ><a href="artists.html">Артисты</a><a href="films.html">Кинозал</a
           ><a href="guest.html">Гостям</a>

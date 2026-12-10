@@ -107,7 +107,7 @@
 .wheel-object span {
   position: relative;
   padding: 0.18em 0.48em 0.24em;
-  font: 650 clamp(12px, 4.1cqw, 23px)/1.15 var(--sans);
+  font: 650 clamp(12px, 4.1cqw, 23px) / 1.15 var(--sans);
   white-space: nowrap;
   text-shadow: 0 1px 5px #090203;
   background: #1c090cbc;
@@ -219,12 +219,12 @@ button.wheel-action:active {
 }
 .wheel-caption em {
   display: block;
-  font: italic 400 clamp(44px, 5.5vw, 95px)/0.95 var(--italic);
+  font: italic 400 clamp(44px, 5.5vw, 95px) / 0.95 var(--italic);
   letter-spacing: -0.055em;
 }
 .wheel-caption > span {
   display: block;
-  font: 400 clamp(48px, 6.7vw, 112px)/1.04 var(--roman);
+  font: 400 clamp(48px, 6.7vw, 112px) / 1.04 var(--roman);
   text-transform: uppercase;
   letter-spacing: -0.065em;
 }
@@ -858,7 +858,7 @@ html[data-wheel-intro] {
   left: 50%;
   transform: translateX(-50%);
   color: #efdbc3;
-  font: 400 clamp(18px, 3svh, 27px)/1 var(--roman);
+  font: 400 clamp(18px, 3svh, 27px) / 1 var(--roman);
   letter-spacing: 0.22em;
   text-indent: 0.22em;
   pointer-events: none;
@@ -963,5 +963,237 @@ button.overture-skip:active {
   }
   [data-wheel-intro] .overture-skip {
     padding-bottom: 0;
+  }
+}
+
+/* The winning pocket and the four-digit year share a single camera shot. */
+.wheel-bowl {
+  container-type: inline-size;
+}
+.wheel-result {
+  position: absolute;
+  top: 47.8%;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  color: #fff0d6;
+  visibility: hidden;
+  pointer-events: none;
+  font: 400 clamp(22px, 8cqi, 76px) / 1.16 var(--roman);
+  letter-spacing: -0.055em;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+[data-wheel-intro="playing"] .wheel-result {
+  visibility: visible;
+}
+.date-ground {
+  position: absolute;
+  z-index: -1;
+  inset: -0.26em -0.48em -0.17em;
+  background: linear-gradient(100deg, #310a12f7, #4d1119fa 48%, #290910fa);
+  border-block: 1px solid #d5ad76;
+  box-shadow: 0 3px 14px #23060b66;
+}
+.winning-day,
+.winning-date {
+  display: block;
+}
+.winning-day {
+  color: #ffe7b0;
+}
+.wheel-open .wheel-controls .wheel-action > span {
+  background: #310c13;
+  color: #f4dfbb;
+  border: 1px solid #b78e61;
+}
+.wheel-open .wheel-synopsis {
+  display: inline;
+}
+.wheel-open .wheel-hint {
+  display: none;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .ruby-page:has(.wheel-open) .mast {
+    position: relative;
+    background: #300910;
+  }
+  .ruby-page .premiere.wheel-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(min(103vw, 53svh), 1fr) auto auto;
+    gap: 6px;
+    height: auto;
+    min-height: calc(88svh - 106px);
+    max-height: none;
+    padding: 12px var(--gutter) 14px;
+  }
+  .wheel-open .ruby-credit {
+    position: static;
+    grid-row: 1;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+  }
+  .wheel-open .wheel-set {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    margin-inline: calc(-1 * var(--gutter));
+    overflow: visible;
+    z-index: 0;
+  }
+  .wheel-open .wheel-set::after {
+    display: none;
+  }
+  .premiere.wheel-open .wheel-bowl {
+    left: 49%;
+    top: 50%;
+    width: min(115vw, 58svh, 620px);
+  }
+  .wheel-open .ruby-headline {
+    position: absolute;
+  }
+  .wheel-open .wheel-caption {
+    position: relative;
+    inset: auto;
+    grid-row: 3;
+    flex-wrap: wrap;
+    gap: 0 0.4em;
+  }
+  .wheel-open .ruby-lower {
+    grid-row: 4;
+    height: auto;
+    min-height: 0;
+  }
+  .wheel-open .ruby-lower .wheel-controls {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 5px 12px;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .wheel-open .wheel-controls p {
+    flex: 1 0 100%;
+    max-width: none;
+  }
+  .wheel-open .wheel-controls .wheel-action,
+  .wheel-open .wheel-controls .spy-watch,
+  .wheel-open .wheel-controls .wheel-action > span {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-width: 100%;
+    pointer-events: auto;
+  }
+  .wheel-open .transmission {
+    overflow-wrap: anywhere;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .ruby-page .trailer-dialog[open] {
+    width: min(92vw, 480px);
+    max-height: 96dvh;
+  }
+  .ruby-page .trailer-dialog section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 12px;
+  }
+  .ruby-page .trailer-dialog video {
+    grid-column: 1;
+    grid-row: 1/3;
+    max-height: 83dvh;
+    object-fit: contain;
+  }
+  .ruby-page .trailer-dialog .screen-head {
+    grid-column: 2;
+    flex-direction: column-reverse;
+    align-items: start;
+  }
+  .ruby-page .trailer-dialog section > a {
+    grid-column: 2;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .wheel-open .ruby-lower {
+    height: auto;
+  }
+  .wheel-open .ruby-lower .wheel-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+  }
+  .wheel-open .wheel-controls p {
+    flex: 1 0 100%;
+  }
+  .wheel-open .wheel-controls .wheel-action,
+  .wheel-open .wheel-controls .wheel-action > span,
+  .wheel-open .wheel-controls .spy-watch {
+    inset: auto;
+    position: relative;
+    width: auto;
+    pointer-events: auto;
+  }
+  .wheel-open .wheel-controls .spy-watch {
+    min-height: 44px;
+  }
+  .wheel-open .wheel-caption {
+    bottom: 141px;
+  }
+}
+.premiere:not(.wheel-open) .wheel-action {
+  pointer-events: none;
+}
+.premiere .wheel-action > span {
+  pointer-events: auto;
+}
+html[data-playback-ready]:not([data-wheel-intro])
+  .premiere:not(.wheel-open)
+  .wheel-face {
+  pointer-events: auto;
+  cursor: pointer;
+}
+@media (orientation: landscape) and (max-height: 375px) and (max-width: 700px) {
+  .ruby-page .premiere.wheel-open {
+    height: 100svh;
+    min-height: max(320px, 15em);
+  }
+  .wheel-open .wheel-caption {
+    bottom: 83px;
+  }
+  .premiere.wheel-open .wheel-bowl {
+    top: 66%;
+    width: min(48vw, 79svh);
+  }
+}
+.wheel-controls a.wheel-action {
+  position: relative;
+  inset: auto;
+  display: inline-flex;
+  width: auto;
+  min-height: 44px;
+  pointer-events: auto;
+}
+.wheel-controls a.wheel-action > span {
+  position: static;
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  .wheel-object span {
+    padding-inline: 0.18em;
+  }
+  .wheel-object span i {
+    display: none;
+  }
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  .premiere.wheel-open .wheel-bowl {
+    width: min(128vw, 72svh);
+  }
+  .ruby-page .premiere.wheel-open {
+    grid-template-rows: auto minmax(min(115vw, 65svh), 1fr) auto auto;
   }
 }

@@ -1508,3 +1508,154 @@
   color: inherit;
   font-weight: 650;
 }
+
+/* Each act has an ordinary artist link and a separate notes disclosure. */
+.score .event {
+  padding-right: 0;
+}
+.cue-artist {
+  display: grid;
+  width: calc(100% - 52px);
+  min-height: 64px;
+  align-items: center;
+  grid-template-columns: clamp(52px, 5.1vw, 85px) minmax(0, 1fr) minmax(
+      96px,
+      0.5fr
+    );
+  gap: 16px;
+  padding: 18px 0;
+}
+.cue-artist time {
+  font: 600 clamp(17px, 1.6vw, 26px) / 1.35 var(--poster-face);
+  font-variant-numeric: tabular-nums;
+}
+.cue-artist h2 {
+  overflow-wrap: anywhere;
+}
+.cue-artist:is(:hover, :focus-visible) h2 {
+  color: #f4c593;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.score .cue-notes summary {
+  position: absolute;
+  top: 10px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  grid-template: 1fr / 1fr;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.score .cue-notes summary .expander {
+  grid-area: 1 / 1;
+  justify-self: center;
+}
+.cue-notes[open] .expander {
+  transform: rotate(45deg);
+}
+.cue-notes a {
+  min-height: 44px;
+}
+.midnight-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55em;
+  margin: 22px 0 8px;
+  color: var(--champagne);
+  font: 600 14px/1.5 var(--sans);
+}
+.midnight-date span {
+  font-size: 0.82em;
+}
+.cue-readout output {
+  display: inline-flex;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.score:not([data-ready]) :is(.filters, .cue-readout) {
+  display: none;
+}
+.folio-rule {
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+.folio-rule time {
+  font-variant-numeric: tabular-nums;
+}
+.folio-bottom {
+  gap: 0.6em;
+  flex-wrap: wrap;
+}
+.guest-facts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@keyframes enter-credit {
+  from {
+    opacity: 0.62;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-halted]) .from-programme .artist-credit {
+    animation: enter-credit 240ms ease-out;
+  }
+}
+@media (max-width: 760px) {
+  .score {
+    scroll-margin-top: 6px;
+  }
+  .console-pin {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .cue-readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+  }
+  .cue-readout output {
+    font-size: clamp(34px, 10vw, 43px);
+    margin: 0;
+  }
+  .cue-readout .brass-track {
+    flex: 1 1 36px;
+    align-self: center;
+    min-width: 28px;
+  }
+  .score .filters {
+    justify-content: flex-start;
+    max-width: 100%;
+    gap: 4px;
+  }
+  .score .filters button {
+    min-height: 44px;
+    white-space: normal;
+  }
+  .score .schedule-note {
+    grid-column: auto;
+    margin: 0 0 12px;
+  }
+  .cue-artist {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 2px 12px;
+    align-items: baseline;
+    padding: 13px 0;
+  }
+  .cue-artist time {
+    grid-row: 1/3;
+    white-space: nowrap;
+  }
+  .cue-artist .genre {
+    grid-column: 2;
+  }
+}

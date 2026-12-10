@@ -14,12 +14,12 @@
     <link href="assets/fonts/fonts.css" rel="stylesheet" />
     <link href="style.css" rel="stylesheet" />
     <link as="image" href="assets/hotel-key.webp" rel="preload" />
-    <script defer="" src="motion.js"></script>
+    <script defer="" src="motion.js?v=16-01"></script>
     <link href="assets/fonts/oswald.css" rel="stylesheet" />
-    <link href="editions.css" rel="stylesheet" />
-    <script defer="" src="editions.js"></script>
-    <link href="show.css" rel="stylesheet" />
-    <script defer="" src="show.js"></script>
+    <link href="editions.css?v=16-01" rel="stylesheet" />
+    <script defer="" src="editions.js?v=16-01"></script>
+    <link href="show.css?v=16-01" rel="stylesheet" />
+    <script defer="" src="show.js?v=16-01"></script>
   </head>
   <body class="key-page">
     <a class="skip" href="#main">К содержанию</a>
@@ -54,6 +54,9 @@
           ><a href="artists.html">Артисты</a><a href="films.html">Кинозал</a>
         </nav>
         <div class="mast-end">
+          <noscript
+            ><a class="static-menu" href="#page-navigation">Меню</a></noscript
+          >
           <button
             aria-label="Приостановить движение"
             aria-pressed="false"
@@ -205,6 +208,7 @@
           <div aria-hidden="true" class="clock-arm"><i></i></div>
           <button
             aria-label="Повернуть ключ к следующей сцене"
+            disabled
             class="pendulum"
             data-key=""
           >
@@ -284,20 +288,40 @@
           ></a>
         </div>
       </section>
-      <div class="casting">
-        <div aria-hidden="true" class="crawl">
+      <nav class="casting" aria-label="Артисты вечера">
+        <div class="crawl">
           <span
-            >DIKINS <i>✦</i> RISK AGENTS <i>✦</i> АНАСТАСИЯ КРЫЛОВА
-            <i>✦</i> ЛИОНА ФИЛЬ <i>✦</i> EKA MOON <i>✦</i> AIWASKA <i>✦</i> ZIAD
-            <i>✦</i> MUNIQA <i>✦</i> </span
-          ><span
-            >DIKINS <i>✦</i> RISK AGENTS <i>✦</i> АНАСТАСИЯ КРЫЛОВА
-            <i>✦</i> ЛИОНА ФИЛЬ <i>✦</i> EKA MOON <i>✦</i> AIWASKA <i>✦</i> ZIAD
-            <i>✦</i> MUNIQA <i>✦</i>
-          </span>
+            ><a href="artists.html#dikins">DIKINS</a><i aria-hidden="true">✦</i
+            ><a href="artists.html#risk-agents">Risk Agents</a
+            ><i aria-hidden="true">✦</i
+            ><a href="artists.html#anastasia-krylova">Анастасия Крылова</a
+            ><i aria-hidden="true">✦</i
+            ><a href="artists.html#liona-fil">Лиона Филь и Агент 007</a
+            ><i aria-hidden="true">✦</i
+            ><a href="artists.html#eka-moon">EKA MOON</a
+            ><i aria-hidden="true">✦</i
+            ><a href="artists.html#aiwaska">AIWASKA</a
+            ><i aria-hidden="true">✦</i><a href="artists.html#ziad">ZIAD</a
+            ><i aria-hidden="true">✦</i><a href="artists.html#muniqa">MUNIQA</a
+            ><i aria-hidden="true">✦</i></span
+          >
+          <span aria-hidden="true"
+            ><a tabindex="-1" href="artists.html#dikins">DIKINS</a><i>✦</i
+            ><a tabindex="-1" href="artists.html#risk-agents">Risk Agents</a
+            ><i>✦</i
+            ><a tabindex="-1" href="artists.html#anastasia-krylova"
+              >Анастасия Крылова</a
+            ><i>✦</i
+            ><a tabindex="-1" href="artists.html#liona-fil"
+              >Лиона Филь и Агент 007</a
+            ><i>✦</i><a tabindex="-1" href="artists.html#eka-moon">EKA MOON</a
+            ><i>✦</i><a tabindex="-1" href="artists.html#aiwaska">AIWASKA</a
+            ><i>✦</i><a tabindex="-1" href="artists.html#ziad">ZIAD</a><i>✦</i
+            ><a tabindex="-1" href="artists.html#muniqa">MUNIQA</a
+            ><i>✦</i></span
+          >
         </div>
-        <a class="sr" href="programme.html">Состав вечера и программа</a>
-      </div>
+      </nav>
       <div class="fact-band">
         <div><small>Дата</small><span>16 января 2027</span></div>
         <svg
@@ -317,7 +341,7 @@
             stroke="none"
           ></path>
         </svg>
-        <div><small>Начало</small><span>19:00</span></div>
+        <div><small>Сбор гостей</small><span>19:00 МСК</span></div>
         <svg
           aria-hidden="true"
           class="icon"
@@ -503,7 +527,7 @@
             </g></svg
           ><span>СЮЖЕТ</span></a
         >
-        <div class="footer-links">
+        <div class="footer-links" id="page-navigation">
           <a href="programme.html">Программа</a
           ><a href="artists.html">Артисты</a><a href="films.html">Кинозал</a
           ><a href="guest.html">Гостям</a>

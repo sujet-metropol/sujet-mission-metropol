@@ -1,39 +1,42 @@
 /* Playback is shared by the three openings and survives page navigation. */
 const motionSetting = "sujet-motion";
-let motionOn = !reducedMotion.matches;
+let manuallyPaused = false;
 try {
-  const saved = sessionStorage.getItem(motionSetting);
-  if (saved === "off") motionOn = false;
-} catch {
-  /* Local-file mode can restrict storage. */
-}
+  manuallyPaused = sessionStorage.getItem(motionSetting) === "off";
+} catch {}
+let motionOn;
 const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
 const prefersStill = () => !motionOn || reducedMotion.matches;
 const playbackButtons = document.querySelectorAll("[data-motion]");
 function updateMotion() {
+  motionOn = !manuallyPaused && !reducedMotion.matches;
   document.documentElement.toggleAttribute("data-halted", !motionOn);
   playbackButtons.forEach((button) => {
+    button.disabled = reducedMotion.matches;
     showPlaybackState(button, !motionOn, "движение");
+    if (reducedMotion.matches)
+      button.setAttribute(
+        "aria-label",
+        "Движение отключено в настройках устройства",
+      );
     button.setAttribute("aria-pressed", String(!motionOn));
   });
   document.dispatchEvent(new Event("sujetmotion"));
 }
 playbackButtons.forEach((button) =>
   button.addEventListener("click", () => {
-    motionOn = !motionOn;
+    manuallyPaused = !manuallyPaused;
     try {
-      sessionStorage.setItem(motionSetting, motionOn ? "on" : "off");
+      sessionStorage.setItem(motionSetting, manuallyPaused ? "off" : "on");
     } catch {}
     updateMotion();
   }),
 );
-reducedMotion.addEventListener("change", () => {
-  motionOn = !reducedMotion.matches;
-  updateMotion();
-});
+reducedMotion.addEventListener("change", updateMotion);
 updateMotion();
+document.documentElement.dataset.playbackReady = "";
 
-function stageClock(stage, onFrame, fps = 60) {
+function stageClock(stage, onFrame, fps = 60, needsFrame = () => true) {
   let inView = false,
     request = 0,
     last = 0,
@@ -56,7 +59,7 @@ function stageClock(stage, onFrame, fps = 60) {
       !document.hidden &&
       !document.querySelector("dialog[open]");
     stage.classList.toggle("offstage", !active);
-    if (active) request = requestAnimationFrame(step);
+    if (active && needsFrame()) request = requestAnimationFrame(step);
   }
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
@@ -65,6 +68,7 @@ function stageClock(stage, onFrame, fps = 60) {
   ["sujetmotion", "visibilitychange", "trailerchange"].forEach((event) =>
     document.addEventListener(event, sync),
   );
+  return sync;
 }
 
 function setupLetter() {
@@ -246,15 +250,15 @@ function setupWheel(stage) {
   let closingHistory = false;
   button.hidden = false;
 
-  stageClock(
+  const syncWheelClock = stageClock(
     stage,
     (seconds) => {
-      if (introActive || open || leaving || prefersStill()) return;
       bearing = 22 + Math.sin(seconds * 0.65) * 3;
       track.style.transform = "rotate(" + bearing + "deg)";
       rotor.style.transform = "rotate(" + ((seconds * 4.2) % 360) + "deg)";
     },
     24,
+    () => !introActive && !open && !leaving,
   );
 
   function cancelDeparture() {
@@ -270,11 +274,17 @@ function setupWheel(stage) {
     delete root.dataset.wheelIntro;
     stage.toggleAttribute("data-snap", !animate);
     cameraMove?.cancel();
+    ball.getAnimations().forEach((a) => a.cancel());
     cancelDeparture();
     open = next;
+    syncWheelClock();
     well.inert = !open;
     button.setAttribute("aria-expanded", String(open));
-    label.textContent = open ? "Закрыть рулетку" : "Открыть рулетку";
+    button.setAttribute(
+      "aria-label",
+      open ? "Закрыть рулетку" : "Открыть рулетку",
+    );
+    label.textContent = open ? "Закрыть" : "Открыть рулетку";
     button.querySelector("i").textContent = open ? "×" : "↗";
     stage.classList.toggle("wheel-open", open);
     const moving = animate && !prefersStill();
@@ -325,59 +335,134 @@ function setupWheel(stage) {
     history.replaceState({ ...history.state, sujetWheelView: "open" }, "");
     if (animate) document.body.classList.add("wheel-arrived");
     display(true, animate);
+    enhanceWheel();
     if (moveFocus) watch.focus({ preventScroll: true });
   }
 
-  function spinFrames(start, travel) {
-    const pose = (fraction) => "rotate(" + (start + travel * fraction) + "deg)";
+  // On this photograph the middle of the red 16 lies 196.7° clockwise from noon.
+  // Bring it under the fixed brass index. The ball's track starts at nine o'clock.
+  const finalRotor = 360 - 196.7;
+  const finalTrack = 90;
+  const duration = 3650;
+  const ball = track.querySelector(".wheel-ball");
+  const result = stage.querySelector(".wheel-result");
+
+  function spinFrames(start, travel, stop) {
+    const pose = (part) => "rotate(" + (start + travel * part) + "deg)";
     return [
       { transform: pose(0), offset: 0 },
       {
-        transform: pose(0.5),
-        offset: 0.28,
+        transform: pose(0.52),
+        offset: stop * 0.28,
         easing: "cubic-bezier(.21,.41,.62,.94)",
       },
-      {
-        transform: pose(0.944),
-        offset: 0.76,
-        easing: "cubic-bezier(.18,.7,.35,1)",
-      },
+      { transform: pose(0.955), offset: stop * 0.76, easing: "ease-out" },
+      { transform: pose(1), offset: stop },
       { transform: pose(1), offset: 1 },
     ];
   }
-
   function playIntro() {
     if (!introActive) return;
     clearTimeout(spinGuard);
-    if (prefersStill() || !root.dataset.wheelIntro) return revealSite(false);
-    root.dataset.wheelIntro = "playing";
+    if (prefersStill() || !root.dataset.wheelIntro || !rotor.animate)
+      return revealSite(false);
     if (document.hidden) {
       spins.forEach((effect) => effect.pause());
       return;
     }
     if (!portrait.complete) {
-      // Even a stalled photograph must eventually give way to the site.
+      root.dataset.wheelIntro = "loading";
       spinGuard = setTimeout(() => revealSite(false), 3500);
       return;
     }
-    if (!portrait.naturalWidth || !rotor.animate) return revealSite(false);
-    const duration = 2220;
+    if (!portrait.naturalWidth) return revealSite(false);
     if (!spins.length) {
       const timing = { duration, fill: "both" };
+      // The first digit starts at the printed number, then takes its place in the dateline.
+      const day = result.querySelector(".winning-day");
+      const suffix = result.querySelector(".winning-date");
+      const wheel = bowl.getBoundingClientRect();
+      const bounds = day.getBoundingClientRect();
+      const dx =
+        wheel.left + wheel.width * 0.5 - bounds.left - bounds.width / 2;
+      const dy =
+        wheel.top + wheel.height * 0.172 - bounds.top - bounds.height / 2;
+      const pocket = "translate(" + dx + "px," + dy + "px) scale(.32)";
+      root.dataset.wheelIntro = "playing";
       spins = [
-        rotor.animate(spinFrames(0, 2160), timing),
-        track.animate(spinFrames(bearing, -1080), timing),
+        rotor.animate(spinFrames(0, 1800 + finalRotor, 0.52), timing),
+        track.animate(
+          spinFrames(bearing, finalTrack - bearing - 1080, 0.56),
+          timing,
+        ),
+        ball.animate(
+          [
+            { transform: "none", offset: 0 },
+            { transform: "none", offset: 0.36, easing: "ease-out" },
+            { transform: "translateX(485%) scale(.78)", offset: 0.56 },
+            { transform: "translateX(485%) scale(.78)" },
+          ],
+          timing,
+        ),
+        day.animate(
+          [
+            { opacity: 0, transform: pocket, offset: 0 },
+            { opacity: 0, transform: pocket, offset: 0.565 },
+            {
+              opacity: 1,
+              transform: pocket,
+              offset: 0.635,
+              easing: "cubic-bezier(.16,1,.3,1)",
+            },
+            { opacity: 1, transform: "none", offset: 0.78 },
+            { opacity: 1, transform: "none" },
+          ],
+          timing,
+        ),
+        suffix.animate(
+          [
+            { opacity: 0, transform: "translateX(-.18em)", offset: 0 },
+            { opacity: 0, transform: "translateX(-.18em)", offset: 0.765 },
+            { opacity: 1, transform: "none", offset: 0.86 },
+            { opacity: 1, transform: "none" },
+          ],
+          timing,
+        ),
+        result
+          .querySelector(".date-ground")
+          .animate(
+            [
+              { opacity: 0, offset: 0 },
+              { opacity: 0, offset: 0.64 },
+              { opacity: 1, offset: 0.76 },
+              { opacity: 1 },
+            ],
+            timing,
+          ),
       ];
-      spins[0].onfinish = () => revealSite(true);
+      spins[0].onfinish = finishIntro;
     } else {
       spins.forEach((effect) => effect.play());
     }
-    // Some compositors suspend a finish event. Keep the entrance self-releasing.
     spinGuard = setTimeout(
-      () => revealSite(true),
-      duration - Number(spins[0].currentTime) + 150,
+      finishIntro,
+      duration - Number(spins[0].currentTime) + 180,
     );
   }
+  function finishIntro() {
+    if (!introActive) return;
+    bearing = finalTrack;
+    rotor.style.transform = "rotate(" + finalRotor + "deg)";
+    track.style.transform = "rotate(" + finalTrack + "deg)";
+    revealSite(true);
+    ball.animate(
+      [{ transform: "translateX(485%) scale(.78)" }, { transform: "none" }],
+      { duration: 560, easing: "ease-out" },
+    );
+  }
+  stage.querySelector(".wheel-face").addEventListener("click", () => {
+    if (!introActive && !open) button.click();
+  });
   skip.addEventListener("click", () => revealSite(false));
   portrait.addEventListener("load", playIntro);
   portrait.addEventListener("error", playIntro);
@@ -437,8 +522,21 @@ function setupWheel(stage) {
       readLocation(false);
     }
   });
+  function enhanceWheel() {
+    if (
+      introActive ||
+      !matchMedia("(min-width: 800px)").matches ||
+      navigator.connection?.saveData
+    )
+      return;
+    portrait.src = rotor.src = "assets/roulette-overhead.webp";
+  }
+  matchMedia("(min-width: 800px)").addEventListener("change", enhanceWheel);
   if (introActive) playIntro();
-  else readLocation(false);
+  else {
+    readLocation(false);
+    enhanceWheel();
+  }
 
   function depart() {
     if (!leaving) return;
@@ -495,6 +593,7 @@ function setupWheel(stage) {
     if (prefersStill()) {
       if (introActive) revealSite(false);
       cameraMove?.cancel();
+      ball.getAnimations().forEach((a) => a.cancel());
       stage.classList.remove("wheel-closing");
       depart();
     }
@@ -534,6 +633,18 @@ function setupEdit(stage) {
     ["21:00", "Risk Agents", "risk-agents"],
     ["00:00", "AIWASKA", "aiwaska"],
   ];
+  const resume = stage.querySelector("[data-edit-resume]");
+  let manualCut = false;
+  function chooseCut(value) {
+    manualCut = true;
+    resume.hidden = false;
+    seek(value);
+  }
+  resume.addEventListener("click", () => {
+    manualCut = false;
+    cues[current].focus({ preventScroll: true });
+    resume.hidden = true;
+  });
   let position = 0,
     current = -1,
     scrubbing = false;
@@ -575,7 +686,7 @@ function setupEdit(stage) {
         video.currentTime = t;
     }
   }
-  range.addEventListener("input", () => seek(Number(range.value)));
+  range.addEventListener("input", () => chooseCut(Number(range.value)));
   range.addEventListener("pointerdown", () => {
     scrubbing = true;
   });
@@ -586,7 +697,7 @@ function setupEdit(stage) {
     scrubbing = false;
   });
   cues.forEach((b) =>
-    b.addEventListener("click", () => seek(Number(b.dataset.cue))),
+    b.addEventListener("click", () => chooseCut(Number(b.dataset.cue))),
   );
   frames.forEach((frame) =>
     frame
@@ -599,7 +710,13 @@ function setupEdit(stage) {
   stageClock(
     stage,
     (_time, delta) => {
-      if (!scrubbing && document.activeElement !== range)
+      if (
+        !manualCut &&
+        !scrubbing &&
+        document.activeElement !== range &&
+        document.activeElement !== credit &&
+        !(finePointer.matches && credit.matches(":hover"))
+      )
         seek((position + delta * (100 / 18)) % 100);
     },
     24,
@@ -608,6 +725,7 @@ function setupEdit(stage) {
 
 function setupKey(stage) {
   const key = stage.querySelector("[data-key]");
+  key.disabled = false;
   const artwork = key.querySelector(".key-swing");
   const flip = key.querySelector(".key-flip");
   const engraving = key.querySelector(".fob-stamp time");
@@ -690,8 +808,8 @@ function setupKey(stage) {
   stage
     .querySelector("[data-act-next]")
     .addEventListener("click", () => change(1));
-  key.addEventListener("click", () => {
-    if (!suppressClick) change(1);
+  key.addEventListener("click", (event) => {
+    if (!suppressClick || event.detail === 0) change(1);
     suppressClick = false;
   });
   key.addEventListener("pointerdown", (e) => {
@@ -713,7 +831,7 @@ function setupKey(stage) {
     const dx = drag.dx;
     drag = null;
     if (Math.abs(dx) > 18) {
-      suppressClick = true;
+      suppressClick = e.type === "pointerup";
       if (e.type === "pointerup") change(dx < 0 ? 1 : -1);
     }
   }

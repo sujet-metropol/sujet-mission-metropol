@@ -33,16 +33,21 @@
     <link href="assets/mark.svg" rel="icon" type="image/svg+xml" />
     <link href="assets/fonts/fonts.css" rel="stylesheet" />
     <link href="style.css" rel="stylesheet" />
-    <link as="image" href="assets/roulette-overhead.webp" rel="preload" />
-    <script defer="" src="motion.js"></script>
+    <link
+      as="image"
+      href="assets/wheel-first.webp"
+      fetchpriority="high"
+      rel="preload"
+    />
+    <script defer="" src="motion.js?v=16-01"></script>
     <link href="assets/fonts/oswald.css" rel="stylesheet" />
-    <link href="editions.css" rel="stylesheet" />
-    <script defer="" src="editions.js"></script>
-    <link href="show.css" rel="stylesheet" />
-    <link href="wheel.css" rel="stylesheet" />
-    <script defer="" src="show.js"></script>
+    <link href="editions.css?v=16-01" rel="stylesheet" />
+    <script defer="" src="editions.js?v=16-01"></script>
+    <link href="show.css?v=16-01" rel="stylesheet" />
+    <link href="wheel.css?v=16-01" rel="stylesheet" />
+    <script defer="" src="show.js?v=16-01"></script>
   </head>
-  <body class="ruby-page">
+  <body class="ruby-page" id="inside">
     <a class="skip" href="#main">К содержанию</a>
     <header class="mast">
       <div class="mast-in">
@@ -75,6 +80,9 @@
           ><a href="artists.html">Артисты</a><a href="films.html">Кинозал</a>
         </nav>
         <div class="mast-end">
+          <noscript
+            ><a class="static-menu" href="#page-navigation">Меню</a></noscript
+          >
           <button
             aria-label="Приостановить движение"
             aria-pressed="false"
@@ -147,28 +155,11 @@
         <button type="button" class="overture-skip">
           <span>Пропустить заставку <i aria-hidden="true">↗</i></span>
         </button>
-        <button
-          type="button"
-          class="wheel-action"
-          aria-controls="wheel-contents"
-          aria-expanded="false"
-          hidden
-        >
-          <span
-            ><b data-wheel-label>Открыть рулетку</b>
-            <i aria-hidden="true">↗</i></span
-          >
-        </button>
-        <noscript
-          ><a class="wheel-action" href="#chapters"
-            ><span>Разделы вечера ↗</span></a
-          ></noscript
-        >
         <div class="wheel-set">
           <div class="wheel-bowl">
             <img
               class="wheel-base"
-              src="assets/roulette-overhead.webp"
+              src="assets/wheel-first.webp"
               alt=""
               fetchpriority="high"
             />
@@ -201,16 +192,16 @@
             </nav>
             <div class="wheel-lid" aria-hidden="true">
               <div class="wheel-face">
-                <img
-                  class="wheel-rotor"
-                  src="assets/roulette-overhead.webp"
-                  alt=""
-                />
+                <img class="wheel-rotor" src="assets/wheel-first.webp" alt="" />
               </div>
               <div class="wheel-lid-back"></div>
             </div>
             <div class="wheel-track" aria-hidden="true">
               <i class="wheel-ball"></i>
+            </div>
+            <div class="wheel-result" aria-hidden="true">
+              <i class="date-ground"></i><span class="winning-day">16</span
+              ><span class="winning-date">.01.2027</span>
             </div>
             <div class="showdown" aria-hidden="true">
               <span class="playing-card five"
@@ -264,7 +255,7 @@
           </div>
         </div>
         <div class="ruby-credit">
-          <time datetime="2027-01-16T19:00:00+03:00">16.01.27</time
+          <time datetime="2027-01-16T19:00:00+03:00">16.01.2027</time
           ><span>Шаляпин Бар<br />Москва · 19:00</span>
         </div>
         <div class="ruby-headline">
@@ -283,12 +274,29 @@
           <em>Миссия</em><span>Метрополь</span>
         </div>
         <div class="ruby-lower">
-          <div>
+          <div class="wheel-controls">
             <p>
               <span class="wheel-synopsis"
                 >Киношоу по мотивам «Казино Рояль» (2006)</span
               ><span class="wheel-hint">Выберите предмет в тайнике</span>
             </p>
+            <button
+              type="button"
+              class="wheel-action"
+              aria-controls="wheel-contents"
+              aria-expanded="false"
+              hidden
+            >
+              <span
+                ><b data-wheel-label>Открыть рулетку</b>
+                <i aria-hidden="true">↗</i></span
+              >
+            </button>
+            <noscript
+              ><a class="wheel-action" href="#chapters"
+                ><span>Разделы вечера ↗</span></a
+              ></noscript
+            >
             <a class="watch spy-watch" data-trailer="" href="films.html#teaser">
               <span class="field-phone" aria-hidden="true">
                 <img src="assets/field-phone.webp" alt="" />
@@ -301,24 +309,40 @@
           </div>
         </div>
       </section>
-      <div class="casting">
-        <a
-          aria-label="Артисты вечера"
-          class="cast-band-link"
-          href="artists.html"
-          ><div aria-hidden="true" class="crawl">
-            <span
-              >DIKINS <i>✦</i> RISK AGENTS <i>✦</i> АНАСТАСИЯ КРЫЛОВА
-              <i>✦</i> ЛИОНА ФИЛЬ <i>✦</i> EKA MOON <i>✦</i> AIWASKA
-              <i>✦</i> ZIAD <i>✦</i> MUNIQA <i>✦</i> </span
-            ><span
-              >DIKINS <i>✦</i> RISK AGENTS <i>✦</i> АНАСТАСИЯ КРЫЛОВА
-              <i>✦</i> ЛИОНА ФИЛЬ <i>✦</i> EKA MOON <i>✦</i> AIWASKA
-              <i>✦</i> ZIAD <i>✦</i> MUNIQA <i>✦</i>
-            </span>
-          </div></a
-        >
-      </div>
+      <nav class="casting" aria-label="Артисты вечера">
+        <div class="crawl">
+          <span
+            ><a href="artists.html#dikins">DIKINS</a><i aria-hidden="true">✦</i
+            ><a href="artists.html#risk-agents">Risk Agents</a
+            ><i aria-hidden="true">✦</i
+            ><a href="artists.html#anastasia-krylova">Анастасия Крылова</a
+            ><i aria-hidden="true">✦</i
+            ><a href="artists.html#liona-fil">Лиона Филь и Агент 007</a
+            ><i aria-hidden="true">✦</i
+            ><a href="artists.html#eka-moon">EKA MOON</a
+            ><i aria-hidden="true">✦</i
+            ><a href="artists.html#aiwaska">AIWASKA</a
+            ><i aria-hidden="true">✦</i><a href="artists.html#ziad">ZIAD</a
+            ><i aria-hidden="true">✦</i><a href="artists.html#muniqa">MUNIQA</a
+            ><i aria-hidden="true">✦</i></span
+          >
+          <span aria-hidden="true"
+            ><a tabindex="-1" href="artists.html#dikins">DIKINS</a><i>✦</i
+            ><a tabindex="-1" href="artists.html#risk-agents">Risk Agents</a
+            ><i>✦</i
+            ><a tabindex="-1" href="artists.html#anastasia-krylova"
+              >Анастасия Крылова</a
+            ><i>✦</i
+            ><a tabindex="-1" href="artists.html#liona-fil"
+              >Лиона Филь и Агент 007</a
+            ><i>✦</i><a tabindex="-1" href="artists.html#eka-moon">EKA MOON</a
+            ><i>✦</i><a tabindex="-1" href="artists.html#aiwaska">AIWASKA</a
+            ><i>✦</i><a tabindex="-1" href="artists.html#ziad">ZIAD</a><i>✦</i
+            ><a tabindex="-1" href="artists.html#muniqa">MUNIQA</a
+            ><i>✦</i></span
+          >
+        </div>
+      </nav>
       <div class="fact-band">
         <div><small>Дата</small><span>16 января 2027</span></div>
         <svg
@@ -338,7 +362,7 @@
             stroke="none"
           ></path>
         </svg>
-        <div><small>Начало</small><span>19:00</span></div>
+        <div><small>Сбор гостей</small><span>19:00 МСК</span></div>
         <svg
           aria-hidden="true"
           class="icon"
@@ -493,7 +517,7 @@
         <div class="edition-links">
           <a class="edition-card ruby-ed" href="index.html"
             ><div>
-              <img alt="" loading="lazy" src="assets/roulette-overhead.webp" />
+              <img alt="" loading="lazy" src="assets/wheel-first.webp" />
             </div>
             <span
               >Рулетка<svg
@@ -649,7 +673,7 @@
             </g></svg
           ><span>СЮЖЕТ</span></a
         >
-        <div class="footer-links">
+        <div class="footer-links" id="page-navigation">
           <a href="programme.html">Программа</a
           ><a href="artists.html">Артисты</a><a href="films.html">Кинозал</a
           ><a href="guest.html">Гостям</a>

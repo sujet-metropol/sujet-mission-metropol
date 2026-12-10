@@ -1,25 +1,27 @@
 /* Each set has a stable address so the running order and cast folio can open one another. */
 function setupRunningOrder(sheet) {
-  const rows = [...sheet.querySelectorAll("details.event")];
+  const rows = [...sheet.querySelectorAll("article.event")];
   const clock = sheet.querySelector("[data-cue-time]");
   const track = sheet.querySelector(".brass-track");
   const ball = track.querySelector("i");
+  const filters = [...sheet.querySelectorAll("[data-filter]")];
+  const daybreak = sheet.querySelector(".midnight-date");
   let active;
-  const minutesAfterOpening = (time) => {
-    const [hour, minute] = time.split(":").map(Number);
+  let period;
+  function minutesAfterOpening(row) {
+    const [hour, minute] = row
+      .querySelector("time")
+      .textContent.split(":")
+      .map(Number);
     return ((hour + 24 - 19) % 24) * 60 + minute;
-  };
-  const fullRun = minutesAfterOpening(
-    rows.at(-1).querySelector("time").textContent,
-  );
+  }
+  const lastCue = minutesAfterOpening(rows.at(-1));
   function positionBall() {
     if (!active) return;
-    const time = active.querySelector("time").textContent;
+    const distance =
+      (track.clientWidth * minutesAfterOpening(active)) / lastCue;
     ball.style.transform =
-      "translate(" +
-      ((track.clientWidth * minutesAfterOpening(time)) / fullRun -
-        ball.offsetWidth / 2) +
-      "px, -50%)";
+      "translate(" + (distance - ball.offsetWidth / 2) + "px, -50%)";
   }
   function showTime(row) {
     if (!row || row === active) return;
@@ -33,13 +35,13 @@ function setupRunningOrder(sheet) {
       if (previous && previous[i] !== value && !prefersStill()) {
         span.animate(
           [
-            { transform: "translateY(50%)", opacity: 0.15 },
-            { transform: "translateY(0)", opacity: 1 },
+            { transform: "translateY(45%)", opacity: 0.3 },
+            { transform: "none", opacity: 1 },
           ],
           {
-            duration: 250,
-            delay: i * 22,
-            easing: "cubic-bezier(.16,1,.3,1)",
+            duration: 200,
+            delay: i * 18,
+            easing: "ease-out",
             fill: "backwards",
           },
         );
@@ -50,29 +52,72 @@ function setupRunningOrder(sheet) {
     clock.setAttribute("aria-label", time);
     positionBall();
   }
-  rows.forEach((row) =>
-    row.addEventListener("toggle", () => {
-      if (row.open && !row.hidden) showTime(row);
-    }),
-  );
-  sheet.querySelectorAll("[data-filter]").forEach((button) =>
-    button.addEventListener("click", () => {
-      const visible = rows.filter((row) => !row.hidden);
-      showTime(visible.find((row) => row.open) || visible[0]);
-    }),
-  );
-  function revealLinkedCue() {
-    const linked = rows.find((row) => "#" + row.id === location.hash);
-    if (!linked) return;
-    if (linked.hidden) sheet.querySelector('[data-filter="all"]').click();
-    linked.open = true;
-    showTime(linked);
+  function filterBy(value) {
+    period = filters.some((f) => f.dataset.filter === value) ? value : "all";
+    filters.forEach((f) =>
+      f.setAttribute("aria-pressed", String(f.dataset.filter === period)),
+    );
+    daybreak.hidden = period === "early";
+    rows.forEach((row) => {
+      row.hidden = period !== "all" && row.dataset.period !== period;
+      row.querySelectorAll('a[href*="artists.html"]').forEach((a) => {
+        const url = new URL(a.href);
+        if (period === "all") url.searchParams.delete("period");
+        else url.searchParams.set("period", period);
+        a.href = url.href;
+      });
+    });
+    const visible = rows.filter((row) => !row.hidden);
+    showTime(
+      visible.find((row) => row.querySelector("details").open) || visible[0],
+    );
   }
-  showTime(rows[0]);
-  revealLinkedCue();
+  function restore() {
+    const url = new URL(location.href);
+    const row = rows.find((row) => "#" + row.id === url.hash);
+    let next = url.searchParams.get("period");
+    if (row && next !== row.dataset.period) next = "all";
+    filterBy(next);
+    if (!row) return;
+    row.querySelector("details").open = true;
+    showTime(row);
+    row.querySelector(".cue-artist").focus({ preventScroll: true });
+    row.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }
+  filters.forEach((f) =>
+    f.addEventListener("click", () => {
+      if (period === f.dataset.filter) return;
+      filterBy(f.dataset.filter);
+      const url = new URL(location.href);
+      if (period === "all") url.searchParams.delete("period");
+      else url.searchParams.set("period", period);
+      if (url.hash.startsWith("#set-")) url.hash = "running-order";
+      history.replaceState(history.state, "", url);
+      // Keep both the selected filter and the first result on a short phone.
+      if (matchMedia("(max-width: 760px)").matches)
+        sheet.scrollIntoView({ block: "start", behavior: "instant" });
+    }),
+  );
+  rows.forEach((row) => {
+    row.querySelector("details").addEventListener("toggle", (event) => {
+      if (event.target.open && !row.hidden) showTime(row);
+    });
+  });
+  sheet.addEventListener("click", (event) => {
+    if (!simpleClick(event) || event.defaultPrevented) return;
+    const link = event.target.closest('a[href*="artists.html"]');
+    if (!link) return;
+    const row = link.closest(".event");
+    showTime(row);
+    const url = new URL(location.href);
+    url.hash = row.id;
+    history.replaceState(history.state, "", url);
+  });
+  sheet.dataset.ready = "";
+  restore();
   new ResizeObserver(positionBall).observe(track);
-  window.addEventListener("hashchange", revealLinkedCue);
-  window.addEventListener("pageshow", revealLinkedCue);
+  window.addEventListener("hashchange", restore);
+  window.addEventListener("pageshow", restore);
 }
 
 /* Engines without nested view transitions finish the same ball movement on the new page. */
@@ -137,6 +182,17 @@ function setupCast(book) {
   live.className = "sr";
   live.setAttribute("role", "status");
   book.append(live);
+  const returnPeriod = new URLSearchParams(location.search).get("period");
+  leaves.forEach((leaf) => {
+    const time = leaf.querySelector(".folio-rule time");
+    const period = time.dateTime.startsWith("2027-01-17") ? "late" : "early";
+    if (returnPeriod === period) {
+      const link = leaf.querySelector(".folio-bottom a");
+      const url = new URL(link.href);
+      url.searchParams.set("period", period);
+      link.href = url.href;
+    }
+  });
   const preferred = leaves.findIndex((page) => page.id === "aiwaska");
   let current = -1;
   function show(index, { animate = false, write = false, direction = 1 } = {}) {
@@ -211,6 +267,20 @@ function setupCast(book) {
   book.querySelector(".cast-turn").hidden = false;
   book.querySelector(".pocket-index").hidden = false;
   readHash();
+  // Native fragment scrolling can precede the reveal of the selected folio.
+  const arrived = leaves.find((leaf) => "#" + leaf.id === location.hash);
+  if (arrived) {
+    const name = arrived.querySelector("h2");
+    name.tabIndex = -1;
+    name.focus({ preventScroll: true });
+    arrived.scrollIntoView({ block: "nearest", behavior: "instant" });
+    if (
+      document.referrer.split("?")[0].endsWith("/programme.html") &&
+      !prefersStill()
+    ) {
+      arrived.classList.add("from-programme");
+    }
+  }
   window.addEventListener("hashchange", readHash);
   window.addEventListener("popstate", readHash);
 }
@@ -266,7 +336,7 @@ function setupHandoffs() {
     mark(entity.querySelector("time"), "sujet-set-time", marked);
     // The opening cue names the red carpet, while the cast credit names DIKINS.
     if (id !== "dikins")
-      mark(entity.querySelector("h2"), "sujet-artist", marked);
+      mark(entity.querySelector("h2, strong"), "sujet-artist", marked);
   }
   const clear = (elements) =>
     elements.forEach((el) => el.style.removeProperty("view-transition-name"));
@@ -275,7 +345,9 @@ function setupHandoffs() {
     const link = event.target.closest("a");
     if (!link) return;
     const portal = link.matches("[data-portal]");
-    const credit = link.closest(".cue-description, .folio-bottom");
+    const credit = link.closest(
+      ".cue-artist, .cue-description, .folio-bottom, .poster-credit",
+    );
     if (!portal && !credit) return;
     clear(outgoing);
     outgoing = [];
@@ -287,7 +359,12 @@ function setupHandoffs() {
         JSON.stringify({ href: link.href, kind, id, time: Date.now() }),
       );
       if (portal) mark(link.querySelector("img"), "sujet-set", outgoing);
-      else markCredit(link.closest(".event, [data-performer]"), id, outgoing);
+      else
+        markCredit(
+          link.closest(".event, [data-performer], .poster-credit"),
+          id,
+          outgoing,
+        );
     } catch {
       clear(outgoing);
     }

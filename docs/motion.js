@@ -26,12 +26,19 @@ function setupMenu() {
     button.setAttribute("aria-expanded", "true");
     button.setAttribute("aria-label", "Закрыть меню");
   });
+  document.addEventListener("focusin", (event) => {
+    if (!menu.hidden && event.target !== button && !menu.contains(event.target))
+      closeMenu();
+  });
   menu.addEventListener("click", closeMenu);
+  document.documentElement.dataset.menuReady = "";
   document.addEventListener("click", (event) => {
     if (!menu.hidden && !event.target.closest(".mast")) closeMenu();
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !menu.hidden) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
       closeMenu();
       button.focus();
     }
@@ -117,58 +124,6 @@ function setupTrailer() {
   });
 }
 
-function setupProgramme() {
-  const filters = [...document.querySelectorAll("[data-filter]")];
-  const events = [...document.querySelectorAll(".event")];
-  filters.forEach((button) =>
-    button.addEventListener("click", () => {
-      if (button.getAttribute("aria-pressed") === "true") return;
-      const before = new Map(
-        events
-          .filter((row) => !row.hidden)
-          .map((row) => [row, row.getBoundingClientRect().top]),
-      );
-      filters.forEach((filter) =>
-        filter.setAttribute("aria-pressed", String(filter === button)),
-      );
-      events.forEach((event) => {
-        event.hidden =
-          button.dataset.filter !== "all" &&
-          event.dataset.period !== button.dataset.filter;
-      });
-      if (
-        reducedMotion.matches ||
-        document.documentElement.hasAttribute("data-halted")
-      )
-        return;
-      events
-        .filter((row) => !row.hidden)
-        .forEach((row, i) => {
-          row.getAnimations().forEach((animation) => animation.cancel());
-          const from = before.has(row)
-            ? before.get(row) - row.getBoundingClientRect().top
-            : 14;
-          row.animate(
-            [
-              {
-                transform:
-                  "translateY(" + Math.max(-35, Math.min(35, from)) + "px)",
-                opacity: 0.4,
-              },
-              { transform: "translateY(0)", opacity: 1 },
-            ],
-            {
-              duration: 220,
-              delay: Math.min(i, 4) * 30,
-              easing: "cubic-bezier(.16,1,.3,1)",
-              fill: "backwards",
-            },
-          );
-        });
-    }),
-  );
-}
-
 document.querySelectorAll(".film-player video").forEach((player) => {
   player.addEventListener("play", () => {
     document.querySelectorAll(".film-player video").forEach((other) => {
@@ -178,5 +133,3 @@ document.querySelectorAll(".film-player video").forEach((player) => {
 });
 setupMenu();
 setupTrailer();
-
-setupProgramme();

@@ -2105,3 +2105,136 @@ body:has(.letter-dialog[open]) {
   color: #3e2818;
   text-shadow: 0 1px 0 #e7cc93;
 }
+
+/* Enhanced controls appear when their interaction is available. */
+html:not([data-menu-ready]) .mast .menu-button,
+html:not([data-playback-ready])
+  :is([data-motion], [data-letter], .editing, .act-control) {
+  display: none;
+}
+.static-menu {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  text-decoration: underline;
+}
+.footer-links {
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: 8px 22px;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.crawl a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  text-transform: uppercase;
+}
+.crawl a:focus-visible {
+  outline-offset: -2px;
+}
+.casting:focus-within {
+  overflow-x: auto;
+}
+.casting:focus-within .crawl {
+  animation: none;
+}
+@media (hover: hover) {
+  .casting:hover .crawl {
+    animation-play-state: paused;
+  }
+}
+[data-halted] .casting {
+  overflow-x: auto;
+}
+[data-halted] .crawl {
+  transform: none;
+  animation: none;
+}
+[data-halted] .crawl > span[aria-hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .casting {
+    overflow-x: auto;
+  }
+  .crawl {
+    transform: none;
+    animation: none;
+  }
+  .crawl > span[aria-hidden] {
+    display: none;
+  }
+}
+.poster-credit {
+  min-height: 44px;
+  align-items: center;
+}
+.edit-clock {
+  flex-wrap: wrap;
+}
+.edit-clock [data-edit-resume] {
+  min-height: 44px;
+  order: 1;
+  text-align: left;
+  color: #efd9b7;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (max-width: 760px) {
+  .mast .mast-in {
+    gap: 8px;
+    min-width: 0;
+  }
+  .mast .brand {
+    min-width: 0;
+  }
+  .mast .mast-end {
+    flex: none;
+  }
+  .mast .guest-link {
+    min-height: 44px;
+  }
+  .mobile-nav:not([hidden]) {
+    max-height: calc(100dvh - 105px);
+    overflow-y: auto;
+  }
+  .edition-switch a {
+    text-align: center;
+    justify-content: center;
+    flex: 1 1 0;
+    overflow-wrap: anywhere;
+  }
+  .editing-row {
+    flex-wrap: wrap;
+  }
+  .edit-clock {
+    flex-direction: row;
+    gap: 0 6px;
+    align-items: center;
+  }
+  .edit-chapters {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 440px) {
+  .mast .mast-end .guest-link {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .fact-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fact-band > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .fact-band :is(small, span) {
+    white-space: normal;
+  }
+}
