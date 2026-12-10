@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sujet//Mission Metropol//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:20270116-1900-mission-metropol@sujet.local
+DTSTAMP:20261210T000000Z
+DTSTART:20270116T160000Z
+SUMMARY:Сюжет — Миссия Метрополь
+LOCATION:Шаляпин Бар\, Театральный проезд\, 2\, 
+ Москва
+DESCRIPTION:Сбор гостей в 19:00 по Москве. Дресс-к
+ од Black Tie.
+END:VEVENT
+END:VCALENDAR

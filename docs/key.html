@@ -1,0 +1,521 @@
+<!doctype html>
+
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="#160c0c" name="theme-color" />
+    <meta
+      content="Миссия Метрополь — иммерсивный вечер Сюжет по мотивам «Казино Рояль». 16 января 2027, Шаляпин Бар, Москва."
+      name="description"
+    />
+    <title>Ночной ключ — Миссия Метрополь</title>
+    <link href="assets/mark.svg" rel="icon" type="image/svg+xml" />
+    <link href="assets/fonts/fonts.css" rel="stylesheet" />
+    <link href="style.css" rel="stylesheet" />
+    <link as="image" href="assets/hotel-key.webp" rel="preload" />
+    <script defer="" src="motion.js"></script>
+    <link href="assets/fonts/oswald.css" rel="stylesheet" />
+    <link href="editions.css" rel="stylesheet" />
+    <script defer="" src="editions.js"></script>
+    <link href="show.css" rel="stylesheet" />
+    <script defer="" src="show.js"></script>
+  </head>
+  <body class="key-page">
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="mast">
+      <div class="mast-in">
+        <a aria-label="Сюжет — главная" class="brand" href="index.html"
+          ><svg
+            aria-hidden="true"
+            class="monogram"
+            fill="none"
+            viewbox="0 0 58 58"
+          >
+            <g stroke="currentColor">
+              <circle cx="28" cy="29" r="21.5" stroke-width="1"></circle>
+              <path
+                d="M39 18c-12-9-24 0-23 13 1 13 15 16 24 7-9 5-18 2-19-8-1-12 9-17 18-12Z"
+                fill="currentColor"
+                stroke-width=".5"
+              ></path>
+              <path
+                d="m28 0 1.3 14-1.3 6-1.4-6zM0 29l13-1.2 8 1.2-8 1.2zm28 29-1.4-13 1.4-7 1.3 7zm30-29-14 1.3-7-1.3 7-1.3z"
+                fill="currentColor"
+                stroke-width=".4"
+              ></path>
+              <path d="M28 9v40M9 29h40" stroke-width=".55"></path>
+            </g></svg
+          ><span>СЮЖЕТ</span></a
+        >
+        <nav aria-label="Основная навигация" class="desktop-nav">
+          <a href="index.html#evening">О вечере</a
+          ><a href="programme.html">Программа</a
+          ><a href="artists.html">Артисты</a><a href="films.html">Кинозал</a>
+        </nav>
+        <div class="mast-end">
+          <button
+            aria-label="Приостановить движение"
+            aria-pressed="false"
+            class="motion-toggle"
+            data-motion=""
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="icon"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.55"
+              viewbox="0 0 24 24"
+            >
+              <path d="M8 5v14m8-14v14"></path>
+            </svg>
+          </button>
+          <a class="guest-link" href="guest.html"
+            >Гостям
+            <svg
+              aria-hidden="true"
+              class="icon"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+              viewbox="0 0 24 24"
+            >
+              <path d="M6 18 18 6M6 6h12v12"></path></svg></a
+          ><button
+            aria-controls="mobile-nav"
+            aria-expanded="false"
+            aria-label="Открыть меню"
+            class="menu-button round"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="icon"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+              viewbox="0 0 24 24"
+            >
+              <path d="M3 8h18M3 16h18"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <nav aria-label="Меню" class="mobile-nav" hidden="" id="mobile-nav">
+        <a href="index.html#evening">О вечере</a
+        ><a href="programme.html">Программа</a><a href="artists.html">Артисты</a
+        ><a href="films.html">Кинозал</a><a href="guest.html">Гостям</a
+        ><a href="#editions">Три афиши</a>
+      </nav>
+      <nav class="edition-switch" aria-label="Выбрать афишу">
+        <a href="index.html">Рулетка</a><a href="cinema.html">Титры</a
+        ><a href="key.html" aria-current="page">Ночной ключ</a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="night-desk" data-stage="key">
+        <div aria-hidden="true" class="key-field"></div>
+        <div class="key-title">
+          <p>16 января 2027 · Шаляпин Бар</p>
+          <h1>Миссия<br /><em>Метрополь</em></h1>
+          <p class="desk-blurb">
+            Поверните ключ, чтобы увидеть,<br />как пройдёт ночь в отеле.
+          </p>
+        </div>
+        <div class="key-clock">
+          <svg
+            aria-hidden="true"
+            class="engraving"
+            fill="none"
+            stroke="currentColor"
+            stroke-width=".28"
+            viewbox="0 0 100 100"
+          >
+            <circle cx="50" cy="50" r="49"></circle>
+            <circle cx="50" cy="50" r="42.5"></circle>
+            <path d="M50.00 6.40L50.00 3.00"></path>
+            <path d="M54.75 4.85L54.91 3.26"></path>
+            <path d="M59.44 5.59L59.77 4.03"></path>
+            <path d="M64.03 6.82L64.52 5.30"></path>
+            <path d="M68.47 8.53L69.12 7.06"></path>
+            <path d="M71.80 12.24L73.50 9.30"></path>
+            <path d="M76.69 13.27L77.63 11.98"></path>
+            <path d="M80.38 16.26L81.45 15.07"></path>
+            <path d="M83.74 19.62L84.93 18.55"></path>
+            <path d="M86.73 23.31L88.02 22.37"></path>
+            <path d="M87.76 28.20L90.70 26.50"></path>
+            <path d="M91.47 31.53L92.94 30.88"></path>
+            <path d="M93.18 35.97L94.70 35.48"></path>
+            <path d="M94.41 40.56L95.97 40.23"></path>
+            <path d="M95.15 45.25L96.74 45.09"></path>
+            <path d="M93.60 50.00L97.00 50.00"></path>
+            <path d="M95.15 54.75L96.74 54.91"></path>
+            <path d="M94.41 59.44L95.97 59.77"></path>
+            <path d="M93.18 64.03L94.70 64.52"></path>
+            <path d="M91.47 68.47L92.94 69.12"></path>
+            <path d="M87.76 71.80L90.70 73.50"></path>
+            <path d="M86.73 76.69L88.02 77.63"></path>
+            <path d="M83.74 80.38L84.93 81.45"></path>
+            <path d="M80.38 83.74L81.45 84.93"></path>
+            <path d="M76.69 86.73L77.63 88.02"></path>
+            <path d="M71.80 87.76L73.50 90.70"></path>
+            <path d="M68.47 91.47L69.12 92.94"></path>
+            <path d="M64.03 93.18L64.52 94.70"></path>
+            <path d="M59.44 94.41L59.77 95.97"></path>
+            <path d="M54.75 95.15L54.91 96.74"></path>
+            <path d="M50.00 93.60L50.00 97.00"></path>
+            <path d="M45.25 95.15L45.09 96.74"></path>
+            <path d="M40.56 94.41L40.23 95.97"></path>
+            <path d="M35.97 93.18L35.48 94.70"></path>
+            <path d="M31.53 91.47L30.88 92.94"></path>
+            <path d="M28.20 87.76L26.50 90.70"></path>
+            <path d="M23.31 86.73L22.37 88.02"></path>
+            <path d="M19.62 83.74L18.55 84.93"></path>
+            <path d="M16.26 80.38L15.07 81.45"></path>
+            <path d="M13.27 76.69L11.98 77.63"></path>
+            <path d="M12.24 71.80L9.30 73.50"></path>
+            <path d="M8.53 68.47L7.06 69.12"></path>
+            <path d="M6.82 64.03L5.30 64.52"></path>
+            <path d="M5.59 59.44L4.03 59.77"></path>
+            <path d="M4.85 54.75L3.26 54.91"></path>
+            <path d="M6.40 50.00L3.00 50.00"></path>
+            <path d="M4.85 45.25L3.26 45.09"></path>
+            <path d="M5.59 40.56L4.03 40.23"></path>
+            <path d="M6.82 35.97L5.30 35.48"></path>
+            <path d="M8.53 31.53L7.06 30.88"></path>
+            <path d="M12.24 28.20L9.30 26.50"></path>
+            <path d="M13.27 23.31L11.98 22.37"></path>
+            <path d="M16.26 19.62L15.07 18.55"></path>
+            <path d="M19.62 16.26L18.55 15.07"></path>
+            <path d="M23.31 13.27L22.37 11.98"></path>
+            <path d="M28.20 12.24L26.50 9.30"></path>
+            <path d="M31.53 8.53L30.88 7.06"></path>
+            <path d="M35.97 6.82L35.48 5.30"></path>
+            <path d="M40.56 5.59L40.23 4.03"></path>
+            <path d="M45.25 4.85L45.09 3.26"></path>
+          </svg>
+          <div aria-hidden="true" class="clock-arm"><i></i></div>
+          <button
+            aria-label="Повернуть ключ к следующей сцене"
+            class="pendulum"
+            data-key=""
+          >
+            <span class="key-swing" aria-hidden="true"
+              ><span class="key-flip"
+                ><span class="key-face">
+                  <img
+                    alt=""
+                    draggable="false"
+                    fetchpriority="high"
+                    src="assets/hotel-key.webp" /></span
+                ><span class="key-face key-reverse"
+                  ><img
+                    src="assets/hotel-key-reverse.webp"
+                    alt=""
+                    draggable="false"
+                  /><span class="fob-stamp"><time>19:00</time></span></span
+                ></span
+              ></span
+            >
+          </button>
+        </div>
+        <div class="concierge">
+          <div class="ledger-heading">Журнал вечера</div>
+          <div aria-atomic="true" aria-live="polite" class="time-card">
+            <time data-act-time="">19:00</time>
+            <h2 data-act-name="">Красная дорожка</h2>
+            <p data-act-copy="">Встреча гостей, крупье и перформанс DIKINS.</p>
+          </div>
+          <div class="act-control">
+            <button
+              aria-label="Предыдущая сцена"
+              class="round"
+              data-act-prev=""
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="icon"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.55"
+                viewbox="0 0 24 24"
+              >
+                <path d="m15 6-6 6 6 6"></path>
+              </svg></button
+            ><span data-act-index="">01 / 04</span
+            ><button
+              aria-label="Следующая сцена"
+              class="round"
+              data-act-next=""
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="icon"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.55"
+                viewbox="0 0 24 24"
+              >
+                <path d="m9 6 6 6-6 6"></path>
+              </svg>
+            </button>
+          </div>
+          <a class="key-programme" href="programme.html#set-dikins"
+            >К выступлению
+            <svg
+              aria-hidden="true"
+              class="icon"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.55"
+              viewbox="0 0 24 24"
+            >
+              <path d="M4 12h16m-7-7 7 7-7 7"></path></svg
+          ></a>
+        </div>
+      </section>
+      <div class="casting">
+        <div aria-hidden="true" class="crawl">
+          <span
+            >DIKINS <i>✦</i> RISK AGENTS <i>✦</i> АНАСТАСИЯ КРЫЛОВА
+            <i>✦</i> ЛИОНА ФИЛЬ <i>✦</i> EKA MOON <i>✦</i> AIWASKA <i>✦</i> ZIAD
+            <i>✦</i> MUNIQA <i>✦</i> </span
+          ><span
+            >DIKINS <i>✦</i> RISK AGENTS <i>✦</i> АНАСТАСИЯ КРЫЛОВА
+            <i>✦</i> ЛИОНА ФИЛЬ <i>✦</i> EKA MOON <i>✦</i> AIWASKA <i>✦</i> ZIAD
+            <i>✦</i> MUNIQA <i>✦</i>
+          </span>
+        </div>
+        <a class="sr" href="programme.html">Состав вечера и программа</a>
+      </div>
+      <div class="fact-band">
+        <div><small>Дата</small><span>16 января 2027</span></div>
+        <svg
+          aria-hidden="true"
+          class="icon"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          viewbox="0 0 24 24"
+        >
+          <path
+            d="m12 0 1.8 9.6L22 12l-8.2 1.9L12 24l-1.8-10.1L2 12l8.2-2.4z"
+            fill="currentColor"
+            stroke="none"
+          ></path>
+        </svg>
+        <div><small>Начало</small><span>19:00</span></div>
+        <svg
+          aria-hidden="true"
+          class="icon"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          viewbox="0 0 24 24"
+        >
+          <path
+            d="m12 0 1.8 9.6L22 12l-8.2 1.9L12 24l-1.8-10.1L2 12l8.2-2.4z"
+            fill="currentColor"
+            stroke="none"
+          ></path>
+        </svg>
+        <div><small>Место</small><span>Шаляпин Бар</span></div>
+        <svg
+          aria-hidden="true"
+          class="icon"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          viewbox="0 0 24 24"
+        >
+          <path
+            d="m12 0 1.8 9.6L22 12l-8.2 1.9L12 24l-1.8-10.1L2 12l8.2-2.4z"
+            fill="currentColor"
+            stroke="none"
+          ></path>
+        </svg>
+        <div><small>Дресс-код</small><span lang="en">Black Tie</span></div>
+      </div>
+      <section class="key-salon wrap">
+        <h2>Полночь в <em>Метрополе</em></h2>
+        <div>
+          <p>
+            Когда заканчивается лайв EKA MOON, за пульт встаёт AIWASKA. За ним
+            ночь продолжают ZIAD и MUNIQA.
+          </p>
+          <a class="watch" data-trailer="" href="films.html#teaser"
+            ><i
+              ><svg
+                aria-hidden="true"
+                class="icon"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.55"
+                viewbox="0 0 24 24"
+              >
+                <path
+                  d="M7 4 20 12 7 20z"
+                  fill="currentColor"
+                  stroke="none"
+                ></path></svg></i
+            ><span>Смотреть тизер</span></a
+          >
+        </div>
+      </section>
+      <section class="editions" id="editions">
+        <div class="edition-heading">
+          <h2>Три <em>афиши</em></h2>
+          <span>Миссия Метрополь</span>
+        </div>
+        <div class="edition-links">
+          <a class="edition-card ruby-ed" href="index.html"
+            ><div>
+              <img alt="" loading="lazy" src="assets/roulette-overhead.webp" />
+            </div>
+            <span
+              >Рулетка<svg
+                aria-hidden="true"
+                class="icon"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.55"
+                viewbox="0 0 24 24"
+              >
+                <path d="m6 18 12-12M6 6h12v12"></path></svg></span></a
+          ><a class="edition-card print-ed" href="cinema.html"
+            ><div>
+              <img alt="" loading="lazy" src="assets/paper-mask.webp" />
+            </div>
+            <span
+              >Титры<svg
+                aria-hidden="true"
+                class="icon"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.55"
+                viewbox="0 0 24 24"
+              >
+                <path d="m6 18 12-12M6 6h12v12"></path></svg></span></a
+          ><a class="edition-card key-ed" href="key.html"
+            ><div>
+              <img alt="" loading="lazy" src="assets/hotel-key.webp" />
+            </div>
+            <span
+              >Ночной ключ<svg
+                aria-hidden="true"
+                class="icon"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.55"
+                viewbox="0 0 24 24"
+              >
+                <path d="m6 18 12-12M6 6h12v12"></path></svg></span
+          ></a>
+        </div>
+      </section>
+      <dialog aria-label="Тизер вечера" class="trailer-dialog">
+        <section>
+          <div class="screen-head">
+            <span>Миссия Метрополь <i>/</i> Тизер</span
+            ><button aria-label="Закрыть тизер" class="round" data-close="">
+              <svg
+                aria-hidden="true"
+                class="icon"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                viewbox="0 0 24 24"
+              >
+                <path d="m6 6 12 12M18 6 6 18"></path>
+              </svg>
+            </button>
+          </div>
+          <video
+            aria-label="Тизер вечера"
+            controls=""
+            playsinline=""
+            poster="assets/television.webp"
+            preload="none"
+            src="assets/teaser.mp4"
+          ></video
+          ><a href="films.html"
+            >В кинозал
+            <svg
+              aria-hidden="true"
+              class="icon"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+              viewbox="0 0 24 24"
+            >
+              <path d="M5 12h14m-6-6 6 6-6 6"></path></svg
+          ></a>
+        </section>
+      </dialog>
+    </main>
+    <footer>
+      <div class="footer-top">
+        <a aria-label="Сюжет — главная" class="brand" href="index.html"
+          ><svg
+            aria-hidden="true"
+            class="monogram"
+            fill="none"
+            viewbox="0 0 58 58"
+          >
+            <g stroke="currentColor">
+              <circle cx="28" cy="29" r="21.5" stroke-width="1"></circle>
+              <path
+                d="M39 18c-12-9-24 0-23 13 1 13 15 16 24 7-9 5-18 2-19-8-1-12 9-17 18-12Z"
+                fill="currentColor"
+                stroke-width=".5"
+              ></path>
+              <path
+                d="m28 0 1.3 14-1.3 6-1.4-6zM0 29l13-1.2 8 1.2-8 1.2zm28 29-1.4-13 1.4-7 1.3 7zm30-29-14 1.3-7-1.3 7-1.3z"
+                fill="currentColor"
+                stroke-width=".4"
+              ></path>
+              <path d="M28 9v40M9 29h40" stroke-width=".55"></path>
+            </g></svg
+          ><span>СЮЖЕТ</span></a
+        >
+        <div class="footer-links">
+          <a href="programme.html">Программа</a
+          ><a href="artists.html">Артисты</a><a href="films.html">Кинозал</a
+          ><a href="guest.html">Гостям</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Шаляпин Бар · Москва · 16.01.2027</span>
+        <nav aria-label="Афиши вечера" class="edition-nav">
+          <a href="index.html">Рулетка</a><a href="cinema.html">Титры</a
+          ><a href="key.html">Ночной ключ</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

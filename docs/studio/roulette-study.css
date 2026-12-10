@@ -1,0 +1,349 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: light;
+  --paper: #f0e9db;
+  --ink: #221c18;
+  --red: #780a1a;
+}
+html {
+  background: #e8e4dc;
+  color: var(--ink);
+  font:
+    500 15px/1.5 Manrope,
+    Arial,
+    sans-serif;
+}
+body {
+  margin: 0;
+}
+main {
+  width: min(100%, 1520px);
+  margin: auto;
+  padding: 0 clamp(16px, 4.2vw, 70px) 40px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+[hidden] {
+  display: none !important;
+}
+.review-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+.review-head a {
+  text-decoration: none;
+}
+.study {
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--red);
+  color: var(--paper);
+  height: clamp(420px, 39vw, 620px);
+}
+.plate {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.crop,
+.ring {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  width: 76%;
+  left: 44%;
+  top: 50%;
+  translate: 0 -50%;
+}
+.crop {
+  background: #68121a url(../assets/scarlet-wheel.webp) right center / auto 134%
+    no-repeat;
+}
+.ring {
+  width: 78.5%;
+  left: 42.75%;
+  border: 1px solid #e5bc7b9c;
+}
+.first,
+.running {
+  position: absolute;
+  inset: 0;
+  padding: clamp(20px, 3vw, 51px) clamp(22px, 4.1vw, 65px);
+}
+.first {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.edition {
+  display: flex;
+  position: relative;
+  z-index: 1;
+  align-items: baseline;
+  gap: clamp(14px, 2.1vw, 35px);
+  font-size: clamp(11px, 1vw, 15px);
+}
+.edition span:first-child {
+  font:
+    400 1.6em/1.2 Prata,
+    Georgia,
+    serif;
+  letter-spacing: 0.01em;
+}
+.first h1 {
+  position: relative;
+  margin: auto 0 0;
+  font:
+    400 clamp(50px, 7.05cqw, 107px) / 0.99 Prata,
+    Georgia,
+    serif;
+  letter-spacing: -0.043em;
+}
+.first h1 em {
+  font-family: "Brygada 1918", Georgia, serif;
+  font-weight: 400;
+}
+.first p {
+  margin: 1em 0 auto;
+  font-size: clamp(12px, 1.25cqw, 18px);
+}
+.open,
+.running > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
+  width: fit-content;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: clamp(13px, 1.25cqw, 18px);
+  text-decoration: underline;
+  text-underline-offset: 7px;
+}
+.open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.open:focus-visible {
+  outline-offset: 0;
+}
+.running {
+  background: var(--paper);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.running h2 {
+  margin: auto 0 0;
+  font:
+    500 clamp(14px, 1.45cqw, 22px) / 1.2 Manrope,
+    Arial,
+    sans-serif;
+}
+.running h2:focus {
+  outline: none;
+}
+.cue {
+  display: flex;
+  gap: clamp(9px, 1.9cqw, 28px);
+  align-items: center;
+}
+.cue time {
+  font:
+    400 clamp(72px, 12.4cqw, 187px) / 1.03 Prata,
+    Georgia,
+    serif;
+  letter-spacing: -0.075em;
+}
+.ink,
+.ball {
+  display: block;
+  width: clamp(15px, 2.25cqw, 36px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.ink {
+  background: var(--red);
+}
+.ball {
+  position: absolute;
+  left: 64%;
+  top: 18%;
+  background: radial-gradient(at 28% 22%, #fffdf3 2%, #e7d3af 43%, #907557 84%);
+  box-shadow: 2px 6px 6px #260b0e60;
+  pointer-events: none;
+  z-index: 2;
+}
+.act {
+  margin-left: clamp(25px, 4.25cqw, 65px);
+  margin-bottom: auto;
+}
+.act h3 {
+  margin: 0;
+  font:
+    400 clamp(24px, 3.8cqw, 62px) / 1.22 "Brygada 1918",
+    Georgia,
+    serif;
+}
+.act span,
+.following {
+  font-size: clamp(12px, 1.05cqw, 17px);
+}
+.following {
+  position: absolute;
+  top: 44%;
+  right: 5%;
+  width: 24%;
+  border-top: 1px solid #b5aea2;
+  padding-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.following time {
+  text-align: right;
+}
+.following b {
+  grid-column: span 2;
+  font-size: clamp(16px, 2.2cqw, 34px);
+  font-weight: 550;
+}
+.caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+}
+.caption h2 {
+  font:
+    400 clamp(23px, 2.45vw, 38px) / 1.2 Prata,
+    Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.caption p {
+  max-width: 70ch;
+  margin: 9px 0 0;
+  color: #504a43;
+}
+.replay {
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  padding: 0;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+}
+@media (max-width: 650px) {
+  .study {
+    height: clamp(450px, 70svh, 575px);
+  }
+  .first,
+  .running {
+    padding: 21px;
+  }
+  .crop {
+    width: 112%;
+    top: 23%;
+    left: 32%;
+  }
+  .ring {
+    width: 116%;
+    top: 23%;
+    left: 30%;
+  }
+  .first h1 {
+    margin: auto 0 0;
+    font-size: clamp(50px, 12cqw, 72px);
+    text-shadow: 0 2px 10px #530812;
+  }
+  .first p {
+    margin: 12px 0 15px;
+  }
+  .ball {
+    left: 58%;
+    top: 35%;
+  }
+  .running h2 {
+    margin: auto 0 8px;
+  }
+  .cue time {
+    font-size: clamp(73px, 22cqw, 110px);
+  }
+  .act {
+    margin: 0 0 auto 24px;
+  }
+  .following {
+    position: static;
+    width: 100%;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .following time {
+    margin-left: auto;
+  }
+  .following b {
+    font-size: 14px;
+  }
+  .caption {
+    display: block;
+  }
+  .replay {
+    margin-top: 8px;
+  }
+  .edition {
+    gap: 12px;
+  }
+  .edition span:last-child {
+    padding: 2px 4px;
+    background: var(--red);
+  }
+  .running .edition span:last-child {
+    background: transparent;
+  }
+}
+@media (max-width: 370px) {
+  .review-head {
+    font-size: 11px;
+  }
+  .following {
+    gap: 8px;
+  }
+  .first h1 {
+    font-size: 47px;
+  }
+}
+::selection {
+  background: #812630;
+  color: white;
+}
