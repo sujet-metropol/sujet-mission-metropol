@@ -1,0 +1,159 @@
+/* The stage clips only the perimeter of the whole print. Sections share a
+   stacking context. Each object has one position and an independent clock. */
+.stage{--velvet:#190508;background:radial-gradient(ellipse 96% 28% at 70% 41%,#590608,transparent),linear-gradient(90deg,#120409,#290407 74%,#210609)}
+.stage>:is(section,footer){isolation:auto;overflow:visible;background:transparent;z-index:auto}
+.stage .sound-print .salon,.stage .toast-print .salon{mask-image:none;overflow:visible;background:none;z-index:auto}
+.stage .salon:after{display:none}
+#premiere{background:linear-gradient(#100a0c 46%,transparent 100%)}
+#premiere:after{display:none}
+#brand,.synopsis,.titles,.story-copy,.message-copy,.night-key{z-index:7}
+.synopsis{pointer-events:none}
+#premiere .mask{z-index:0}
+.stage:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:6;background:var(--grain) 0 0/4px 4px;opacity:.13}
+@media(min-aspect-ratio:1/1){
+  #premiere .mask{mask-image:linear-gradient(90deg,transparent 0%,#0005 18%,#000 41%),linear-gradient(black 68%,transparent 99%);mask-composite:intersect}
+}
+/* The scarlet sectors follow the hem of the poster and wrap around the dial. */
+.track{position:absolute;z-index:1;left:0;top:-50svh;width:100%;height:130svh;pointer-events:none;
+  mask-image:linear-gradient(transparent 8%,#0008 33%,black 45%,#000b 65%,transparent 98%)}
+.ribbon{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
+.slim{display:none}
+.moving .toast-print .coupe{mask-image:linear-gradient(transparent,black 22% 69%,transparent 99%);z-index:1}
+.moving .toast-print .dial{z-index:2;opacity:.9}
+.moving .toast-print .titles{z-index:7}
+.toast-print .night-key{z-index:8}
+@media(max-aspect-ratio:1/1){
+  .scope{display:none}
+  .slim{display:block}
+  .track{height:91svh;top:-47svh;mask-image:linear-gradient(transparent 6%,#0006 23%,#0007 43%,#000 57%,transparent 96%)}
+  .synopsis{text-shadow:0 2px 6px #160206,0 1px 18px #120208}
+  .moving .toast-print .coupe{mask-image:linear-gradient(transparent 2%,black 23% 60%,transparent 100%)}
+}
+/* Real cable geometry extends up into the previous scene. The mic pivots
+   at its jack, so its body can swing without disconnecting the plug. */
+.lead{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.live-fleck{animation:run-light 8s linear infinite;animation-play-state:var(--idle-state,running)}
+@keyframes run-light{to{stroke-dashoffset:784}}
+.stage .moving-plate{position:absolute;inset:0}
+.moving .story.sound-print:not([hidden]) .mic:not([hidden]){
+  animation:none;mask-image:none;overflow:visible;background:none;container-type:size
+}
+.moving .sound-print .mic:after{display:none}
+.sound-print .mic:before{content:'';position:absolute;inset:-22% 0 -12%;background:radial-gradient(ellipse at 68% 48%,#b31010,#590205 38%,transparent 68%)}
+.sound-print .follow{z-index:0;opacity:.84;mask-image:linear-gradient(transparent 4%,#000 25%,black 66%,transparent)}
+.sound-print .recital{z-index:2}
+.voice{transform-origin:64.95% 89.1%;--tilt:-9.5deg;--sway:0}
+.moving .sound-print .cord{display:none}
+.voice:after{display:none}
+.sound-print .sleeve{mask-image:linear-gradient(black,transparent 95%)}
+@media(min-aspect-ratio:1/1){
+ .voice{mask-image:linear-gradient(black 89%,transparent 112%)}
+ .sound-print .grip{top:7%;bottom:-2%}
+}
+@media(max-aspect-ratio:1/1){
+ .voice{mask-image:linear-gradient(black 81%,transparent 104%)}
+ .sound-print .grip{top:4%;bottom:-1%}
+ .sound-print .story-copy{margin-top:62svh}
+ .sound-print .recital{width:120cqh;left:80.4%}
+}
+/* One continuous swath of velvet beneath the hand and the roulette table. */
+.drape{position:absolute;inset:auto 0 -39svh;height:93svh;z-index:2;pointer-events:none;overflow:hidden;
+ mask-image:linear-gradient(transparent 0%,#000 29% 68%,transparent)}
+.velour{position:absolute;inset:-7% -4%;background:url(velour.webp) center / 100% 100% no-repeat;
+ animation:velour 7.8s ease-in-out infinite;animation-play-state:var(--idle-state,running)}
+@keyframes velour{50%{transform:translate(1%,1.9%) scale(1.055)}}
+.drape:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,#190309b2 4%,#20020922 42%,transparent 70%)}
+@media(max-aspect-ratio:1/1){
+ .drape{bottom:-34svh;height:81svh}
+ .velour{inset:-3% -17%}
+ .drape:after{background:linear-gradient(115deg,#140109ce 19%,#36040955 52%,transparent 74%)}
+ .story-copy{text-shadow:0 2px 12px #100105,0 1px 4px #130204}
+}
+/* Let the mahogany rim and the engraved numbers run behind the first hand. */
+.stage .dispatch{min-height:94svh}
+.stage .casino{z-index:3;overflow:visible;background:none;mask-image:none;pointer-events:none}
+.stage .dispatch .table{
+ --diameter:min(84vw,133svh);top:55%;left:69%;
+ mask-image:radial-gradient(circle closest-side at 50% 47.6%,black 86%,#000b 96%,transparent 106%)}
+.stage .table .wheel{mask-image:none}
+.stage .table .wheel:after{background:linear-gradient(90deg,#1c0309 0%,#21050844 13%,transparent 41%)}
+.stage .message-copy{z-index:6}
+.has-deck #cast{z-index:auto;background:none;overflow:visible}
+.has-deck #cast:before{z-index:3;inset:-13% -6% -8%;background:radial-gradient(ellipse at 50% 49%,var(--tone,#a82619),transparent 68%)}
+.has-deck #cast:after{display:none}
+.has-deck #cast .packet,.has-deck #cast .deal-controls{z-index:8}
+@media(max-aspect-ratio:1/1){
+ .stage .dispatch{min-height:91svh}
+ .stage .dispatch .table{--diameter:111svh;left:max(82%,45.5svh);top:59svh}
+ .stage .table .wheel:after{background:linear-gradient(128deg,#21050766,transparent 33%)}
+ .stage .casino{mask-image:radial-gradient(ellipse 92% 43% at 10% 89%,transparent 29%,#0007 74%,black 105%)}
+ .message-copy{margin-top:62svh;margin-bottom:8.4svh;text-shadow:0 2px 6px #0e0203,0 2px 15px #100308}
+ .message-copy h2{background:#200507bf}
+}
+/* The same real feather from the intro rises behind both the stack and the invitation. */
+.train{position:absolute;inset:0;pointer-events:none;z-index:4}
+.ostrich{--side:-1;--reach:32deg;position:absolute;top:44%;left:49%;height:98svh;aspect-ratio:1/3;
+ transform-origin:50% 100%;transform:translateX(-50%) rotate(calc(var(--side)*var(--reach))) scaleX(var(--side));
+ background:url(fan.webp) center /contain no-repeat;animation:plume-rest 6.7s ease-in-out infinite;
+ animation-play-state:var(--idle-state,running);mask-image:linear-gradient(black 34%,transparent 82%)}
+.ostrich.right{--side:1;left:51%;top:51%;animation-delay:-.8s}
+.ostrich.inside{--reach:19deg;top:66%;height:90svh;animation-delay:-1.6s}
+.ostrich.inside.right{top:62%;animation-delay:-3.2s}
+@keyframes plume-rest{50%{rotate:calc(var(--side)*3.1deg)}}
+@media(max-aspect-ratio:1/1){
+ .ostrich{--reach:17.5deg;top:45%;height:82svh}
+ .ostrich.right{top:47%}
+ .ostrich.inside{--reach:13deg;top:67%;height:69svh}
+ .ostrich.inside.right{top:63%}
+}
+.opening-film:not(.prints-ready) :is(.velour,.ostrich){background-image:none}
+@media(prefers-reduced-motion:reduce){
+ .live-fleck{display:none}
+}
+/* Type, hands and the top card sit in front of the connecting arcs. */
+.stage #cast,.stage #premiere{isolation:auto}
+.stage #cast:before{opacity:.56}
+.stage .sound-print .recital{z-index:2}
+.stage .deal-controls{filter:drop-shadow(0 1px 3px #0e0101) drop-shadow(0 1px 8px #080305)}
+@media(min-aspect-ratio:1/1){
+ .track{mask-image:linear-gradient(transparent 20%,#0007 32%,black 42%,#000a 68%,transparent 93%)}
+ .stage .drape{bottom:-56svh;height:87svh;mask-image:linear-gradient(transparent 7%,#000 38%,#000 63%,transparent)}
+ .sound-print .story-copy{margin-left:max(9.5vw,var(--gutter))}
+ .stage .dispatch .table{top:59%}
+ .stage .sound-print .voice{mask-image:linear-gradient(black 95%,transparent 117%)}
+ .has-deck #cast{padding-top:10svh}
+}
+@media(max-aspect-ratio:1/1){
+ .stage .casino{bottom:-48svh;mask-image:radial-gradient(ellipse 96vw 39svh at 10% 81svh,transparent 31%,#0004 61%,black 105%)}
+ .stage .dispatch .table{top:59svh;left:max(79%,43svh)}
+ .has-deck #cast{padding-top:6svh}
+ .ostrich{--reach:24deg;top:43%}
+ .ostrich.inside{--reach:16deg;top:66%}
+ .ostrich.inside.right{top:65%}
+}
+/* The lettering and socket need separate breathing room on shorter prints. */
+@media(max-aspect-ratio:1/1){
+ .stage .casino{mask-image:radial-gradient(ellipse 96vw 39svh at 22% 81svh,transparent 30%,#0004 61%,black 104%)}
+ .stage .message-copy p{text-shadow:0 2px 3px #100205,0 1px 14px #100205}
+ .moving .toast-print .titles{top:55%;height:39%}
+}
+@media(min-aspect-ratio:1/2) and (max-aspect-ratio:1/1){
+ .sound-print .grip{top:3%;bottom:-1%}
+ .moving .sound-print .recital{width:111cqh;left:77%;transform:translateX(-77%)}
+ .sound-print .story-copy{margin-bottom:5.7svh}
+ .moving .toast-print .titles{font-size:min(19vw,11.3svh);top:54%}
+}
+@media(min-aspect-ratio:7/10) and (max-aspect-ratio:1/1){
+ .moving .sound-print .recital{left:69%;transform:translateX(-69%)}
+ .stage .dispatch .table{left:74%}
+}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:13/10){
+ .stage .dispatch .table{--diameter:119svh;left:76%;top:61%}
+ .moving .sound-print .recital{left:60%;transform:translate(-60%,-18%)}
+ .stage .dispatch .table .wheel:after{background:linear-gradient(90deg,#170408 0%,#1d020ada 14%,transparent 34%)}
+}
+@keyframes tint-in{from{opacity:0}}
+.moving:not(.opening-film) .track{animation:tint-in .54s ease both;animation-play-state:var(--idle-state,running)}
+@media(min-aspect-ratio:7/10) and (max-aspect-ratio:1/1){
+ .sound-print .story-copy{margin-top:64.5svh}
+}

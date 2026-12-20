@@ -1,0 +1,121 @@
+/* The first ace hides the stranger's smile, as in the message on the wheel.
+   Stop and start all four layers with the poster, including during replay. */
+.underprint,.gesture,.ace-hand{position:absolute;inset:0;width:100%;height:100%}
+.ace-hand{background:var(--mask) 0 0/100% 100% no-repeat;clip-path:url(#wrist)}
+.gesture{transform-origin:32.55% 100%;animation:kiss 6.6s cubic-bezier(.42,0,.34,1) infinite;animation-play-state:var(--idle-state,running)}
+.eyelid,.ace-light{animation-duration:6.6s}
+@keyframes kiss{
+  0%,91%,100%{transform:none}
+  8%{transform:translate(.1%,.25%) rotate(.5deg)}
+  24%{transform:translate(-.6%,11.2%) rotate(9.8deg)}
+  32%{transform:translate(-.4%,10.5%) rotate(9.4deg)}
+  46%{transform:translate(-.2%,11.7%) rotate(9.7deg)}
+  66%{transform:translate(.15%,.4%) rotate(.25deg)}
+  76%{transform:translate(0,.9%) rotate(.7deg)}
+}
+.slip{position:absolute;inset:0;width:100%;height:100%}
+
+/* The mic leans to the room, the cord swings behind it. The wrist is the pivot. */
+.follow,.recital{display:none}
+.moving .mic{background:radial-gradient(ellipse at 63% 45%,#870309 0%,#4b0305 33%,#150205 77%);overflow:hidden}
+.moving .follow{display:block;position:absolute;top:-40%;left:58%;width:min(35%,51svh);height:156%;
+ background:radial-gradient(ellipse closest-side,#fa2924 1%,#cb120ea8 68%,#af03057c 82%,transparent);
+ transform-origin:30% 68%}
+.moving .recital{display:block;position:absolute;aspect-ratio:1672/941;--tilt:-13deg}
+.voice,.singer,.cord,.sleeve{position:absolute;inset:0}
+.voice{transform-origin:68.06% 61.64%}
+.singer,.sleeve,.cord{background:url(cast-mic.webp) center /100% 100%}
+.singer{clip-path:url(#singer)}
+.cord{clip-path:url(#jack);transform-origin:65% 90%}
+.sleeve{transform:translateY(99.9%) scaleY(-1);clip-path:polygon(80.25% 100%,83% 85%,100% 85%,100% 100%)}
+.shine-mic{position:absolute;left:77%;top:3%;width:9%;opacity:0}
+.moving .story:not([hidden]) .mic:not([hidden]) .voice{animation:lean-in 5.4s cubic-bezier(.36,.03,.24,1) infinite;animation-play-state:var(--idle-state,running)}
+.moving .story:not([hidden]) .mic:not([hidden]) .cord{animation:sound-check 5.4s ease-in-out infinite;animation-play-state:var(--idle-state,running)}
+.moving .story:not([hidden]) .mic:not([hidden]) .follow{animation:follow-spot 5.4s ease-in-out infinite;animation-play-state:var(--idle-state,running)}
+.moving .story:not([hidden]) .mic:not([hidden]) .shine-mic{animation:head-light 5.4s ease-in-out infinite;animation-play-state:var(--idle-state,running)}
+@keyframes lean-in{
+  0%,100%{rotate:0deg}
+  24%{rotate:var(--tilt);translate:0 calc(1.3% * var(--sway,1))}
+  38%{rotate:calc(.63 * var(--tilt))}
+  53%{rotate:calc(.85 * var(--tilt));translate:0 calc(.9% * var(--sway,1))}
+  78%{rotate:calc(.1 * var(--tilt))}
+  92%{rotate:calc(.2 * var(--tilt))}
+}
+@keyframes sound-check{
+  0%,100%{rotate:0deg}
+  33%{rotate:12deg}
+  50%{rotate:6deg}
+  64%{rotate:9deg}
+  86%{rotate:-2deg}
+}
+@keyframes follow-spot{
+  0%,100%{transform:translate(1%,4%) rotate(42deg);opacity:.84}
+  32%{transform:translate(-5%,0) rotate(5deg);opacity:1}
+  60%{transform:translate(-15%,2%) rotate(18deg);opacity:.83}
+  84%{transform:translate(10%,2%) rotate(45deg);opacity:.6}
+}
+@keyframes head-light{
+  0%,12%,35%,100%{opacity:0;transform:rotate(0) scale(.05)}
+  21%{opacity:.94;transform:rotate(60deg) scale(1.05)}
+  34%{opacity:0;transform:rotate(140deg) scale(.1)}
+}
+@media(max-aspect-ratio:1/1){
+  .moving .mic:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 46%,#17030440 57%,#160508 70.7%)}
+  .moving .follow{left:32%;width:58%;height:124%}
+}
+.opening-film:not(.prints-ready) .mic :is(.cord,.singer,.sleeve){background-image:none}
+.moving .story:not([hidden]) .mic:not([hidden]){animation-name:call}
+@keyframes call {50%{scale:1.021}}
+.sleeve{background-image:linear-gradient(transparent 78%,#200205 88%,#23020600 100%),url(cast-mic.webp)}
+/* A pour enters from the other side of the table. The condensed crop keeps
+   the glass on the phone and leaves an undisturbed patch behind the type. */
+.toast{display:none}
+.moving .coupe{background-size:cover,auto max(134svh,97vw);background-position:center,16% 21%;
+  background-image:linear-gradient(90deg,#28030963,#270209b2 55%,#2b00057d),url(guest-coupe.webp)}
+.moving .toast{display:block;position:absolute;top:3%;right:-18%;width:min(53vw,82svh);aspect-ratio:600/850;transform-origin:98% 56%}
+.glass,.bubbles{position:absolute;inset:0;width:100%;height:100%}
+.glass{background:linear-gradient(#44050428,#36020666 33%,#26030980 65%,#230007a8),url(guest-coupe.webp) 100% 0 /278.6667% auto no-repeat;clip-path:url(#champagne)}
+.clink{position:absolute;width:21%;top:-.8%;left:17%;opacity:0}
+.moving .story:not([hidden]) .dial{animation:wheel-turn 28s linear infinite reverse;animation-play-state:var(--idle-state,running)}
+.moving .story:not([hidden]) .coupe:not([hidden]) .toast{animation:cheers 5.2s cubic-bezier(.39,.01,.28,1) infinite;animation-play-state:var(--idle-state,running)}
+.moving .story:not([hidden]) .coupe:not([hidden]) .clink{animation:ring-out 5.2s ease-out infinite;animation-play-state:var(--idle-state,running)}
+@keyframes cheers{
+  from,to{transform:translate(13%,11%) rotate(5deg)}
+  30%{transform:translate(-5%,0) rotate(-3deg)}
+  42%{transform:translate(-2%,1%) rotate(-1deg)}
+  59%{transform:translate(-4%,0) rotate(-2deg)}
+  84%{transform:translate(8%,12%) rotate(4deg)}
+}
+@keyframes ring-out{
+  0%,21%{opacity:0;transform:scale(.3) rotate(-36deg)}
+  30%{opacity:1;transform:scale(1) rotate(34deg)}
+  46%,100%{opacity:0;transform:scale(.1) rotate(94deg)}
+}
+.moving .story:not([hidden]) .coupe:not([hidden]) .fizz{
+  animation:fizz 1.32s linear infinite;animation-play-state:var(--idle-state,running)}
+.moving .story:not([hidden]) .coupe:not([hidden]) .fizz:nth-child(2n){animation-delay:-.39s}
+.moving .story:not([hidden]) .coupe:not([hidden]) .fizz:nth-child(3n){animation-delay:-.88s}
+.moving .story:not([hidden]) .coupe:not([hidden]) .fizz:nth-child(5n){animation-delay:-1.16s}
+.moving .story:not([hidden]) .coupe:not([hidden]) .fizz:nth-child(7n){animation-delay:-.65s}
+@keyframes fizz{
+  0%{opacity:0;transform:translate(0,0)}
+  31%,60%{opacity:1}
+  100%{opacity:0;transform:translate(8px,-99px)}
+}
+@media(max-aspect-ratio:1/1){
+  .moving .toast{width:min(86vw,56svh);right:-25%;top:5%}
+  .moving .coupe{background-position:center,30% 31%}
+}
+.opening-film:not(.prints-ready) .coupe .glass{background-image:none}
+.moving .coupe:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 62%,#24010599)}
+@media(max-aspect-ratio:1/1){
+  .moving .toast{mask-image:linear-gradient(#000 61%,transparent 86%)}
+}
+
+/* A free-running spindle keeps its momentum as the wheel stops. Its axis is slightly off the wheel's axis. */
+.moving .dispatch:not([hidden]) .rotor:after{
+ content:'';position:absolute;left:29.77%;top:27.07%;width:40.2%;aspect-ratio:1;
+ background:var(--wheel) 49.7826% 45.2676% /248.75622% auto no-repeat;
+ border-radius:50%;animation:wheel-turn 10.2s linear infinite;
+ animation-play-state:var(--idle-state,running)
+}

@@ -73,17 +73,69 @@ async function check(browser) {
     assert(Math.min(fan, feathers, whole) >= 52, 'Check for sustained GPU frame drops')
   }
 
-  await page.tap('.onward')
-  await page.waitForFunction('Math.abs(scrollY-layout.start)<2')
+  // Compare rendered positions while touch and scroll input are idle.
+  async function checkIdle(moving, fixed) {
+    const [before, after] = await page.evaluate(async (moving, fixed) => {
+      function sample() {
+        const bounds = selector => document.querySelector(selector).getBoundingClientRect().toJSON()
+        return { art: moving.map(bounds), text: bounds(fixed), scrollY }
+      }
+      const start = sample()
+      await new Promise(resolve => setTimeout(resolve, 320))
+      return [start, sample()]
+    }, moving, fixed)
+    assert.equal(before.scrollY, after.scrollY)
+    assert.deepEqual(before.text, after.text, fixed + ' must stay readable')
+    moving.forEach((selector, i) => assert.notDeepEqual(before.art[i], after.art[i], selector + ' stopped'))
+  }
+  const idleAnimations = () => page.evaluate(() =>
+    [...document.querySelectorAll('#premiere,.story,.dispatch,.company')].flatMap(el =>
+      el.getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation).map(a => a.animationName)))
+  assert.equal(await page.$$eval('.stage a[href^="#"]:not([href="#intro"])', els => els.length), 0)
+  async function showPoster(selector) {
+    await page.$eval(selector, el => el.scrollIntoView({ block: 'center' }))
+    await page.waitForFunction(selector => {
+      const el = document.querySelector(selector)
+      const box = el.getBoundingClientRect()
+      return box.bottom > 0 && box.top < innerHeight && !el.classList.contains('resting')
+    }, {}, selector)
+  }
+  async function checkCopy(selector) {
+    const readable = await page.$eval(selector, el => {
+      const box = el.getBoundingClientRect()
+      return !el.closest('[inert],[hidden]') && getComputedStyle(el).opacity === '1' &&
+        box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth
+    })
+    assert(readable, selector + ' must fit on the phone')
+  }
+  await showPoster('#premiere')
+  await checkIdle(['.gesture'], '.synopsis')
+  await showPoster('.toast-print')
+  await checkIdle(['.swing', '.bow-key i', '.toast'], '.titles')
+  await showPoster('#sujet')
+  await checkCopy('.story-copy')
+  await checkIdle(['.voice'], '.story-copy')
+  await showPoster('#message')
+  await checkCopy('.message-copy')
+  // The wheel holds on 16 for a portion of the loop.
+  await page.waitForFunction(() => {
+    const animation = document.querySelector('.rotor').getAnimations()[0]
+    const progress = animation.effect.getComputedTiming().progress
+    return progress > .10 && progress < .60
+  })
+  await checkIdle(['.rotor', '.orbit i'], '.message-copy')
+  await showPoster('#cast')
+  await page.waitForFunction('inView && cw > 0')
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('.resting')]
+    .some(el => el.getAnimations({ subtree: true }).some(a => a.playState === 'running'))), false)
   const rates = []
   for (let i = 0; i < 8; i++) {
-    await page.evaluate(i => scrollTo(0, layout.start + layout.step * i), i)
+    if (i) await page.tap('button[data-deal="1"]')
     await page.waitForFunction(i => {
       const card = cards[i]
-      return !card.el.hidden && card.el.classList.contains('in-film') &&
+      return index === i && !flight && !card.el.hidden && card.el.classList.contains('in-film') &&
         document.querySelectorAll('.act:not([hidden])').length === 1
     }, {}, i)
-    await page.touchscreen.tap(195, 422)
     await page.evaluate(i => framesPainted.delete(cards[i].film.frame), i)
     await page.waitForFunction((i, count) => framesPainted.get(cards[i].film.frame)?.length >= count,
       {}, i, vulkan ? 60 : 32)
@@ -94,8 +146,9 @@ async function check(browser) {
     if (i === 5) {
       for (const viewport of [{ ...phone, width: 844, height: 390, isLandscape: true }, phone]) {
         await page.setViewport(viewport)
-        await page.waitForFunction(w => layout.W === w, {}, viewport.width)
-        assert.equal(await page.evaluate(() => Math.round((scrollY-layout.start)/layout.step)), i)
+        await page.waitForFunction(w => innerWidth === w, {}, viewport.width)
+        await showPoster('#cast')
+        assert.equal(await page.evaluate(() => index), i)
       }
     }
   }
@@ -119,8 +172,24 @@ async function check(browser) {
     await page.waitForFunction('framesPainted.get(cards[7].film.frame)?.length >= 5')
   }
   assert(rates.slice().sort((a, b) => a - b)[3] >= 24, 'Check for sustained portrait frame drops')
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
-  await page.waitForFunction('!document.querySelector(".company").hidden')
+  await showPoster('#guests')
+  await checkIdle(['.bows img'], '.goodnight')
+  const links = await page.$$eval('.company a', els => els.map(el => {
+    const r = el.getBoundingClientRect()
+    return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight &&
+      el.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2))
+  }))
+  assert.deepEqual(links, [true, true, true], 'All invitation links must be reachable')
+  // The final lid must obscure the entire logo before the glint can appear.
+  await page.waitForFunction(() => {
+    const lid = document.querySelector('.opening.ink-move')
+    const pupil = document.querySelector('.reel-pupil circle')
+    const area = pupil.getBoundingClientRect()
+    const { x, y } = new DOMPoint(area.x + area.width / 2, area.bottom)
+      .matrixTransform(document.querySelector('.etching').getScreenCTM().inverse())
+    return !lid.isPointInFill(new DOMPoint(x, y))
+  })
+  await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.reel-glint')).opacity) > .8)
   await page.tap('.endseal')
   await page.waitForFunction('live && elapsed > 0.1 && page.classList.contains("exposed")')
   if (vulkan) {
@@ -136,7 +205,16 @@ async function check(browser) {
   await page.waitForFunction('!live && scrollY === 0')
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
   await page.waitForFunction('!playing && !live')
-  assert.equal(await page.$$eval('.act:not([hidden])', els => els.length), 8)
+  assert.deepEqual(await idleAnimations(), [], 'Reduced motion must keep every scene still')
+  await showPoster('#cast')
+  const before = await page.evaluate(() => index)
+  await page.tap('button[data-deal="1"]')
+  assert.equal(await page.evaluate(() => index), (before + 1) % 8)
+  assert.equal(await page.$$eval('.act:not([hidden])', els => els.length), 1)
+  await page.setViewport({ ...phone, width: phone.height, height: phone.width })
+  await page.waitForFunction(() => innerWidth > innerHeight)
+  await showPoster('#guests')
+  await checkCopy('.goodnight')
   assert.deepEqual(errors, [])
 }
 

@@ -1,0 +1,34 @@
+.casino{position:absolute;inset:0;overflow:hidden;background:#160508}
+/* Locate the spindle, so zooming the print never pushes the orbit into the type. */
+.table{--wheel:url(roulette-overhead.webp);--diameter:min(78vw,118svh);position:absolute;
+  top:max(50%,.458 * var(--diameter));left:max(70.5%,100% - .46 * var(--diameter));
+  width:var(--diameter);aspect-ratio:1;translate:-50% -47.6%;transform-origin:50% 47.6%}
+.wheel,.rotor,.orbit{position:absolute;inset:0}
+.wheel,.rotor{background:var(--wheel) center/100% no-repeat}
+.wheel:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#160508 0%,#16050844 13%,transparent 35%)}
+.rotor{clip-path:circle(33.55% at 50% 47.6%);transform-origin:50% 47.6%}
+.orbit{transform-origin:50% 47.6%}
+.orbit i{position:absolute;top:12%;left:49%;width:2%;aspect-ratio:1;border-radius:100%;background:radial-gradient(circle at 35% 32%,white 6%,#ffe8bf 34%,#b27847 76%);box-shadow:2px 6px 6px #190505,0 0 10px #ffcf8075}
+.moving .dispatch:not([hidden]) .rotor{animation:wheel-turn 44s linear infinite;animation-play-state:var(--idle-state,running)}
+.moving .dispatch:not([hidden]) .orbit{animation:wheel-turn 7s linear infinite reverse;animation-play-state:var(--idle-state,running)}
+@keyframes wheel-turn{to{rotate:1turn}}
+.opening-film:not(.prints-ready) .table{--wheel:none}
+
+.orbit svg{position:absolute;inset:-140%;width:380%;height:380%;opacity:0}
+.message-copy{width:min(36vw,22em)}
+.message-copy h2{width:max-content;color:#ff8261;border:double .13em;text-transform:uppercase;
+  font:700 min(2.84vw,5.6svh)/1.15 Cut,sans-serif;letter-spacing:.035em;
+  padding:.2em .48em .28em;margin:0 0 1.44em;transform:rotate(-6deg)}
+.message-copy p{text-wrap:balance}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:7/5){
+  .wheel{mask-image:linear-gradient(transparent,black 10% 90%,transparent)}
+}
+@media(min-aspect-ratio:19/25) and (max-aspect-ratio:1/1){
+  .wheel{mask-image:linear-gradient(90deg,transparent,black 8% 92%,transparent)}
+}
+@media(max-aspect-ratio:1/1){
+  .table{--diameter:76svh;top:calc(.476 * var(--diameter));left:max(50%,10% + .4 * var(--diameter))}
+  .wheel:after{background:linear-gradient(transparent 48svh,#16050855 61svh,#160508 76svh)}
+  .message-copy{width:min(82vw,19em)}
+  .message-copy h2{font-size:min(6.45vw,4.35svh)}
+}

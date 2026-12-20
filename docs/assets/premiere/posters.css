@@ -1,0 +1,155 @@
+/* One ribbon of prints. Native document flow owns all vertical movement. */
+:root{--velvet:#160508}
+.stage{background:var(--velvet)}
+.stage>:is(section,footer){position:relative;isolation:isolate}
+.stage .resting{--idle-state:paused}
+.story,.dispatch{min-height:100svh}
+#premiere{height:100svh;overflow:hidden}
+#premiere:after{content:"";position:absolute;inset:auto 0 0;height:9%;background:linear-gradient(transparent,var(--velvet));pointer-events:none}
+.story .salon{mask-image:linear-gradient(transparent,black 10%,black 90%,transparent)}
+.moving .toast-print{--ax:29.4%;--ay:49%;min-height:96svh}
+.moving .dial{left:var(--ax);top:var(--ay);translate:-50% -50%;opacity:.77}
+.moving .night-key{left:var(--ax);top:var(--ay);translate:-43% -50%;--arc:5.7deg}
+.moving .toast-print .reverse{display:block;transform:rotateY(180deg)}
+.toast-print .fob{backface-visibility:hidden}
+.toast-print .brass{transform-style:preserve-3d;animation:turn-tag 7.6s cubic-bezier(.58,.04,.32,.99) infinite;animation-play-state:var(--idle-state,running)}
+@keyframes turn-tag{
+  0%,32%,89%,100%{transform:perspective(1400px) rotateY(0)}
+  48%,73%{transform:perspective(1400px) rotateY(180deg)}
+}
+.moving .key-light{opacity:0;animation:glint 7.6s ease infinite;animation-play-state:var(--idle-state,running)}
+@keyframes glint{
+  0%,40%,58%,100%{opacity:0;transform:scale(.05)}
+  49%{opacity:.98;transform:scale(.9) rotate(72deg)}
+}
+.titles>*{animation:title-accent 6.2s ease-in-out infinite;animation-play-state:var(--idle-state,running)}
+.titles em{animation-delay:.26s;--lean:-1}
+.titles b:last-child{animation-delay:.52s}
+@keyframes title-accent{
+  0%,14%,100%{transform:none}
+  6%{transform:translateX(calc(var(--lean,1)*.056em)) scale(1.048) rotate(-1deg)}
+}
+.moving .toast-print .coupe{transform:translateX(-6%) scale(1.12)}
+/* Fit the microphone art by its source proportions, even without script. */
+.moving .mic{container-type:size}
+.moving .recital{width:max(100cqw,177.683cqh);top:18%;left:77%;transform:translate(-77%,-18%)}
+.sound-print .story-copy{margin-top:0}
+.sound-print .salon{mask-image:linear-gradient(transparent,black 6%,black 86%,transparent)}
+.moving .sound-print .salon{z-index:0}
+.story-copy,.message-copy{text-shadow:0 2px 12px #160304a6}
+@media(min-aspect-ratio:1/1){
+  #premiere:after{height:14%}
+  .sound-print .story-copy{margin-top:-6svh}
+  .sound-print .grip{top:3%;bottom:-3%}
+  .sound-print .salon{mask-image:linear-gradient(transparent,black 5%,black 91%,transparent)}
+}
+@media(max-aspect-ratio:1/1){
+  .moving .toast-print{--ax:50%;--ay:32%;min-height:91svh}
+  .moving .toast-print .titles{top:57%;height:39%}
+  .moving .toast-print .toast{top:9%}
+  .moving .recital{width:126.154cqh;left:80.4%;top:0;transform:translateX(-80.4%)}
+  .sound-print .grip{top:5%;bottom:-3%}
+  .story-copy,.message-copy{margin-bottom:max(6.7svh,env(safe-area-inset-bottom))}
+  .sound-print .story-copy{margin-top:61svh}
+  .moving .mic:after{background:linear-gradient(transparent 46%,#17030452 56%,#160508 70.7%)}
+}
+@media(max-aspect-ratio:1/1) and (min-aspect-ratio:7/10){
+  .moving .toast-print .titles{font-size:min(17vw,11.8svh)}
+  .moving .recital{left:70%;transform:translateX(-70%)}
+}
+/* The number at 196.2 degrees on the print meets the pearl at -18.
+   Ball and rim travel in opposing directions, dwell together, then separate. */
+.dispatch{background:var(--velvet);isolation:isolate}
+.casino{mask-image:linear-gradient(transparent,black 9%,black 85%,transparent)}
+.moving .dispatch:not([hidden]) .rotor{animation:roll-wheel 8s linear infinite;animation-play-state:var(--idle-state,running)}
+.moving .dispatch:not([hidden]) .orbit{animation:roll-ball 8s linear infinite;animation-play-state:var(--idle-state,running)}
+.orbit i{animation:drop-ball 8s ease-in-out infinite;animation-play-state:var(--idle-state,running)}
+.orbit svg{animation:hit-sixteen 8s ease-in-out infinite;animation-play-state:var(--idle-state,running)}
+@keyframes roll-wheel{
+  0%,8%{rotate:-214.2deg;animation-timing-function:cubic-bezier(.43,0,.33,1)}
+  73%,100%{rotate:145.8deg}
+}
+@keyframes roll-ball{
+  0%,8%{rotate:-18deg;animation-timing-function:cubic-bezier(.35,.03,.35,1)}
+  73%,100%{rotate:-738deg}
+}
+@keyframes drop-ball{
+  0%,8%,71%,100%{transform:translateY(575%)}
+  17%,59%{transform:translateY(0)}
+  65%{transform:translateY(369%)}
+  68%{transform:translateY(303%)}
+}
+@keyframes hit-sixteen{
+  0%,71%,86%,100%{opacity:0;transform:scale(.1)}
+  77%{opacity:.92;transform:scale(1.2) rotate(85deg)}
+}
+@media(max-aspect-ratio:1/1){
+  .dispatch{min-height:94svh}
+  .dispatch .table{top:calc(.476 * var(--diameter) + 2svh)}
+  .message-copy{margin-top:66svh}
+  .casino{mask-image:linear-gradient(transparent,black 7%,black 89%,transparent)}
+}
+@media(min-aspect-ratio:1/1){
+  .dispatch .table{--diameter:min(74vw,104svh)}
+  .wheel:after{background:linear-gradient(90deg,#160508 0%,#16050844 13%,transparent 35% 92%,#160508)}
+}
+/* The stack remains a readable list when JavaScript is unavailable. */
+.moving .deck,.deal-controls{display:none}
+#cast{background:var(--velvet);overflow:hidden}
+.has-deck #cast{
+  --width:min(72vw,47svh);--fan:12deg;
+  min-height:min(100svh,calc(var(--width)*1.98 + 90px));
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:clamp(44px,11svh,155px) 0 clamp(22px,6svh,98px);
+}
+.has-deck #cast:before{background:radial-gradient(ellipse at 50% 49%,var(--tone,#a82619),transparent 70%);opacity:.69}
+.has-deck #cast:after{content:'';position:absolute;inset:0;z-index:-1;background:var(--grain) 0 0/4px 4px;opacity:.24;pointer-events:none}
+.has-deck .packet{position:relative;width:min(100%,var(--width)*1.65);height:calc(var(--width)*1.5);
+  touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:grab;
+  -webkit-tap-highlight-color:transparent;isolation:isolate}
+.has-deck .packet.dragging{cursor:grabbing}
+.has-deck .act,.has-deck .deck{display:grid;position:absolute;inset:0;height:100%;min-height:0;place-items:center;overflow:visible;pointer-events:none}
+.has-deck .act{isolation:auto}
+.has-deck .act:before,.has-deck .act:after{display:none}
+.has-deck .wings{width:100vw;left:50%;translate:-50% 0;z-index:-2}
+.has-deck .deck{z-index:-1}
+.has-deck .back{transform-origin:50% 70%;pointer-events:none;background-color:#451113}
+.has-deck .card{transform-origin:50% 74%;pointer-events:none}
+.has-deck .act:not([hidden]) .sideword{animation:shadow-step 6s ease-in-out infinite;animation-play-state:var(--idle-state,running)}
+.has-deck .act .sideword:last-child{animation-direction:reverse;animation-delay:-2.7s}
+@keyframes shadow-step{50%{translate:3% 3%}}
+.has-deck .deal-controls{position:relative;display:flex;align-items:center;gap:clamp(16px,2.4vw,36px);margin-top:max(31px,7.3svh);color:#eec28d}
+.deal-controls button{display:grid;place-items:center;width:68px;height:48px;color:inherit;cursor:pointer;
+  background:none;border:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.deal-controls svg{width:50px;fill:none;stroke:currentColor;stroke-width:1.55;transition:transform .18s ease}
+.deal-controls button:hover{color:#fff3d4}
+.deal-controls button:hover svg{transform:translateX(4px)}
+.deal-controls button:first-child:hover svg{transform:translateX(-4px)}
+.number{display:flex;align-items:center;gap:12px;font:italic 400 clamp(18px,2.8svh,23px)/1 Pen,serif;font-variant-numeric:tabular-nums}
+.number b{font-weight:400;color:#fff4db}
+.number i{width:1px;height:1.06em;rotate:26deg;background:#cf9d67}
+@media(max-aspect-ratio:1/1){
+  .has-deck #cast{--width:min(73vw,49svh);--fan:7deg;padding:8svh 0 4svh}
+}
+@media(max-height:500px) and (min-aspect-ratio:1/1){
+  .has-deck #cast{--width:44svh;padding:6svh 0 2svh}
+  .has-deck .deal-controls{margin-top:4svh}
+}
+@media(prefers-reduced-motion:reduce){
+ .stage *,.stage *:before,.stage *:after{animation:none!important;transition:none!important}
+ .moving .reverse{visibility:hidden}
+ .moving .in-film .solo,.moving .trick{display:none}
+ .moving .in-film .player,.moving .in-film .shadow{display:block}
+}
+/* Let the pools of light meet across each boundary. */
+.sound-print .salon{background:var(--velvet)}
+.moving .sound-print .mic{mask-image:linear-gradient(transparent,black 6%,black 91%,transparent)}
+.dispatch .table{mask-image:linear-gradient(transparent,black 6%,black 92%,transparent)}
+@media(max-aspect-ratio:1/1){
+  .sound-print .grip{top:2.4%;bottom:-1%}
+  .dispatch .table{mask-image:linear-gradient(transparent,black 8%,black 89%,transparent)}
+  .has-deck #cast{min-height:min(100svh,calc(var(--width)*2.12 + 142px))}
+}
+.has-deck .packet:not(.dragging){cursor:pointer}
+.has-deck .packet:not(.dragging) .act[aria-hidden="false"] .card{pointer-events:auto;cursor:grab}
+.has-deck .act[aria-hidden="false"] .card *{pointer-events:none}

@@ -236,7 +236,12 @@ addEventListener('keydown',e=>{
   if(!live||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
   if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();skipOpening()}
 })
+function pauseIdleMotion(){
+  page.style.setProperty('--idle-state',document.hidden?'paused':'running')
+}
+pauseIdleMotion()
 document.addEventListener('visibilitychange',()=>{
+  pauseIdleMotion()
   if(document.hidden){cancelAnimationFrame(raf);raf=0}
   else resume()
 })
@@ -258,7 +263,7 @@ const fanLoaded=Promise.all([logo.decode(),stills[1].decode()]).then(()=>{
 // From the last red feather to the first card. All timings below are in seconds.
 const main=q('main'), brand=q('#brand'), edition=q('#premiere')
 const portrait=q('.mask'), shot=new Image(), artText=[...document.querySelectorAll('.synopsis>*')]
-const revealSteps=[3.78,3.85,3.94,4.01,4.08]
+const revealSteps=[3.78,3.85,3.94]
 let watchdog=0,geometry
 
 // Let the fan and crest finish before the two full-size prints compete for bandwidth.
@@ -285,7 +290,10 @@ async function loadPrint(key,image,url){
     image.src=url
     await image.decode()
   }
-  if(key==='shot')portrait.classList.add('ready')
+  if(key==='shot'){
+    for(const ink of portrait.querySelectorAll('.paper-grain'))ink.setAttribute('href',image.src)
+    portrait.classList.add('ready')
+  }
   await introPaint.load({[key]:bitmap||image})
 }
 const printsLoaded=fanLoaded.then(()=>Promise.all([
@@ -387,6 +395,7 @@ addEventListener('keydown',e=>{
 addEventListener('hashchange',()=>{
   if(location.hash==='#intro'||location.hash==='#top'){start();return}
   if(live)arrive(location.hash||'#premiere')
+  else if(location.hash==='#premiere')scrollTo(0,0)
   requestAnimationFrame(syncDeal)
 })
 
@@ -412,6 +421,7 @@ Promise.all([printsLoaded,fontsLoaded]).then(()=>{
   clearTimeout(watchdog)
   if(failed)return
   ready=true
+  page.classList.add('prints-ready')
   if(live){
     if(skipRequested){finishOpening();return}
     measure()
@@ -448,7 +458,7 @@ const screenActs=(()=>{
     })
     await paint.load({pic})
     c.film={id,paint,get frame(){return paint.frame},last:-1}
-    if(!live&&!c.el.hidden)invalidateDeal()
+    if(!live&&!c.el.hidden)syncDeal()
   }
   function render(c,u,cw){
     if(!c.film)return
@@ -528,56 +538,22 @@ function createPortraitPlayer(cards){
   return {update}
 }
 
-// Cross a midpoint to deal one card to completion. The outer handoff from
-// the poster and the closing tableau still track the scroll continuously.
-function createDealer(count){
-  let from=0,target=0,value=0,start=0,span=0
-  return function deal(raw,now){
-    const next=clamp(Math.round(raw),0,count-1)
-    // A flick can finish a little beyond the first or last index. Finish
-    // the deal there before handing the stage to the poster or ensemble.
-    if(raw<-.24||raw>count-1+.28){
-      target=value=next
-      span=0
-      return raw
-    }
-    if(next!==target&&Math.abs(raw-target)>.515){
-      from=value
-      target=next
-      start=now
-      // Long jumps go straight to the requested area. Never queue unseen acts.
-      if(Math.abs(from-target)>1.65){value=target;span=0}
-      else span=680*clamp(Math.abs(target-from),.25,1)
-    }
-    if(span){
-      const u=clamp((now-start)/span)
-      // The peel already eases along the arc. Spend more of the deal mid-turn.
-      const distance=u+.075*sin(tau*u)
-      value=mix(from,target,distance)
-      if(u<1)invalidateDeal()
-      else {span=0;value=target}
-    }
-    return raw<0&&value===0||raw>count-1&&value===count-1?raw:value
-  }
-}
 
-// Native scrolling selects the next card. The portrait player owns its motion.
-const reel=q('#reel'), stage=q('.stage'), cast=q('#cast'), hand=q('.ace')
-const deck=q('.deck'), backs=[...deck.children], glints=q('.glints')
-const company=q('.company'), group=q('.group'), glow=q('.glow'), ending=q('.goodnight')
+const cast=q('#cast'), deck=q('.deck'), backs=[...deck.children]
+// A second, lower fan spreads out of the eye towards both edges of the velvet.
 const bows=q('.bows')
-for(const sign of [-1,1])for(let n=0;n<6;n++){
+for(const sign of [-1,1])for(const [n,tilt] of [15,31,47,62,76,92,111].entries()){
   const feather=document.createElement('img')
   feather.alt=''
   feather.src=stills[1].src
-  feather.style.setProperty('--tilt',sign*(23+11*n)+'deg')
-  feather.style.setProperty('--size',(1-n*.042))
+  feather.style.setProperty('--tilt',sign*tilt+'deg')
+  feather.style.setProperty('--length',[.78,.91,1.05,1.21,1.29,1.18,1.01][n])
+  feather.style.setProperty('--lag',(-.57*n+(sign>0?-.64:0))+'s')
   feather.style.setProperty('--side',sign)
   bows.append(feather)
 }
 const cards=[...cast.querySelectorAll('.act')].map((el,i)=>{
   const one=sel=>el.querySelector(sel)
-  el.style.zIndex=10-i
   return {el,face:one('.card'),title:one('.inktype'),person:one('.player'),
    signature:one('.caption'),foil:one('.foil'),shine:one('.shine'),
    wings:[...el.querySelectorAll('.sideword')],
@@ -608,178 +584,228 @@ async function prep(){
     // Let the eye upload finish before rasterising the ornate card back.
     if(card===cards[0])prepareEngraving().catch(()=>{})
   }
-  // The finale was hidden while the opening played. Warm its image before
-  // the last card lifts so that the cast appears on cue on slower networks.
-  const finale=new Image()
-  finale.fetchPriority='low'
-  finale.src='assets/premiere/ensemble.webp'
-  await finale.decode().catch(()=>{})
 }
-const onward=q('.onward'),anchor=q('#artists')
-let playing=false, prepared=false, layout, tick=0
+/* One hand of cards, independent of the vertical document. Positive turns
+   peel left to reveal the next artist. A drag can change its mind mid-turn. */
+const packet=q('.packet'),count=q('.number b'),announce=q('.current')
 const portraits=createPortraitPlayer(cards)
-const dealPosition=createDealer(cards.length)
-function visible(el,on){
-  if(el.hidden===!on)return
-  el.hidden=!on
-}
-function px(x){return x.toFixed(2)+'px'}
-function opacity(el,f){el.style.opacity=clamp(f).toFixed(3)}
+let playing=!reduced.matches,prepared=false,inView=false
+let index=0,turn=0,cw=0,fan=11,flight=null,pointer=null
+const wrap=i=>(i+cards.length)%cards.length
+const opacity=(el,value)=>el.style.opacity=clamp(value).toFixed(3)
 function syncDeal(){
-  cancelAnimationFrame(tick); tick=0
-  if(!playing||!layout)return
-  const {W,H,step,start,cw,x,y,cardW,cardH}=layout
-  const offset=live?0:Math.max(0,scrollY-layout.top)
-  layout.offset=offset
-  const opening=clamp(offset/start)
-  const pos=dealPosition((offset-start)/step,performance.now())
-  const lastIndex=cards.length-1
-  const end=clamp(pos-lastIndex)
-  const lift=ramp(.17,.55,opening)
-  const turn=ramp(.36,.79,opening)
-  const dim=ramp(.14,.433,opening)
-  const heat=ramp(.38,.72,opening)*(1-ramp(.12,.49,end))
-  visible(edition,opening<.63)
-  if(opening<.63){
-    opacity(edition,1-dim)
-    edition.style.transform='translateY('+px(-H*.044*ramp(.07,.53,opening))+')'
-    // Small points of light travel across the black mask.
-    opacity(glints,Math.pow(sin(Math.PI*clamp(opening/.35)),2))
-    glints.style.transform='translate('+px(cardW*(1.9*opening/.35))+','+px(-cardW*.32*opening/.35)+')'
+  const direction=Math.sign(turn)
+  const under=wrap(index+direction),f=Math.abs(turn)
+  const lift=ramp(0,1,f),arc=sin(pi*lift)
+  const visible=[]
+  for(const [i,c] of cards.entries()){
+    const top=i===index
+    const show=top||i===under
+    if(c.el.hidden===show)c.el.hidden=!show
+    if(!show)continue
+    visible.push(c)
+    c.el.setAttribute('aria-hidden',String(!top))
+    c.face.style.zIndex=top?'2':'1'
+    const wash=top?1-lift:lift
+    c.el.style.setProperty('--wash',wash)
+    opacity(c.el.querySelector('.wings'),wash)
+    if(top){
+      const x=-direction*cw*(f+f*f*.38)
+      const y=-cw*(.13*f+.078*arc)
+      c.face.style.transform='translate3d('+x+'px,'+y+'px,0) perspective('+(cw*3)+'px) rotateZ('+(-direction*f*24)+'deg) rotateY('+(direction*arc*12)+'deg)'
+      opacity(c.face,1-ramp(.62,1,f))
+      opacity(c.foil,.3*arc)
+      c.foil.style.transform='translateX('+(-direction*(lift*170-85))+'%)'
+    }else{
+      const spring=1-lift-.43*sin(pi*lift)
+      c.face.style.transform='translate3d('+(direction*cw*.078*spring)+'px,'+(cw*.045*spring)+'px,0) rotate('+(direction*5.5*spring)+'deg) scale('+(1-.067*spring+.024*arc)+')'
+      opacity(c.face,ramp(0,.085,f))
+      c.foil.style.opacity=0
+    }
   }
-  visible(cast,opening>0&&end<.99)
-  visible(company,end>.16)
-  if(end>.16){
-    const come=ramp(.29,.83,end)
-    opacity(company,come)
-    bows.style.setProperty('--open',ramp(.22,.96,end))
-    group.style.transform='scale('+(1.28-.28*come)+')'
-    opacity(glow,Math.pow(sin(Math.PI*ramp(.42,.98,end)),3)*.65)
-    const written=ramp(.51,.97,end)
-    opacity(ending,written)
-    ending.style.transform='translateY('+px((1-written)*H*.08)+') rotate(-5deg)'
+  for(const [i,back] of backs.entries()){
+    const side=i%2?1:-1,near=i>=2
+    const roll=side*(near?.052:.094)*(fan/12)
+    const lean=side*(near?.49:1)*fan
+    back.style.transform='translate('+(roll*cw)+'px,'+(cw*(near?.034:.064))+'px) rotate('+(lean-direction*arc*(near?1:2.6))+'deg) scale('+(near?.982:.947)+')'
   }
-  if(opening<=0||end>=.99){
-    portraits.update([],cw)
+  portraits.update(playing&&inView&&!live?visible:[],cw)
+}
+function selectCard(i){
+  index=wrap(i)
+  turn=0
+  count.textContent=String(index+1).padStart(2,'0')
+  const c=cards[index]
+  announce.textContent=(index+1)+' из '+cards.length+'. '+c.signature.innerText.trim()
+  cast.style.setProperty('--tone',c.el.style.getPropertyValue('--ink'))
+  syncDeal()
+}
+function endDeal(){
+  if(!flight)return
+  cancelAnimationFrame(flight.id)
+  const {step}=flight
+  flight=null
+  selectCard(index+step)
+}
+function settle(step,velocity=0){
+  if(flight)endDeal()
+  if(!playing||!inView||live||document.hidden){selectCard(index+step);return}
+  if(!turn&&!step)return
+  const from=turn
+  const duration=step?clamp(470*(1.07-Math.abs(turn))-.064*Math.abs(velocity),170,490):230
+  const start=performance.now()
+  function frame(now){
+    const t=clamp((now-start)/duration)
+    if(t>=1){endDeal();return}
+    const ease=step?(from===0?ramp(0,1,t):1-(1-t)**2):1-(1-t)**3
+    turn=mix(from,step,ease)
+    syncDeal()
+    flight.id=requestAnimationFrame(frame)
+  }
+  flight={step,id:requestAnimationFrame(frame)}
+}
+function deal(step){
+  if(pointer||live)return
+  if(flight)endDeal()
+  settle(step)
+}
+function releasePointer(cancel=false){
+  if(!pointer)return
+  const p=pointer
+  pointer=null
+  packet.classList.remove('dragging')
+  if(packet.hasPointerCapture(p.id))packet.releasePointerCapture(p.id)
+  if(!p.drag){
+    if(!cancel&&p.edge)deal(p.edge)
     return
   }
-  cast.style.setProperty('--heat',heat)
-  // The sleeve and the hero crop are in the same local coordinate system.
-  visible(hand,turn<.5)
-  if(turn<.5){
-    const grow=ramp(.006,.505,opening)
-    const dx=mix(x-W/2,0,lift),dy=mix(y-H/2,0,lift)
-    const sx=mix(cardW/cw,1.08,grow),sy=mix(cardH/(cw*1.5),1.08,grow)
-    opacity(hand,ramp(.004,.09,opening))
-    hand.style.setProperty('--detail',ramp(.12,.39,opening))
-    hand.style.transform='translate('+px(dx)+','+px(dy)+') perspective('+px(cw*3)+') rotateZ('+(-7*(1-lift)-9*lift)+'deg) rotateY('+(180*turn)+'deg) skewX('+(-20*(1-lift))+'deg) scale('+sx+','+sy+')'
-  }
-  const spread=ramp(.45,.9,opening)*(1-ramp(.11,.48,end))
-  opacity(deck,ramp(0,.57,spread))
-  deck.style.transform='rotate('+(.86*sin(pos*Math.PI))+'deg)'
-  if(spread>0)backs.forEach((card,j)=>{
-    const dir=j%2===0?-1:1, near=j>=2
-    const fan=(near?6.6:13.6)*spread
-    card.style.transform='translate('+px(dir*cw*(near?.061:.148)*spread)+','+px(cw*(near?.018:.059))+') rotate('+(dir*fan)+'deg) scale('+(near?.971:.937)+')'
-  })
-  const onScreen=[]
-  cards.forEach((c,i)=>{
-    const t=pos-i
-    const isFirst=i===0,isLast=i===lastIndex
-    const active=(isFirst?turn>=.5:t>-.91)&&t<.98
-    visible(c.el,active)
-    if(!active)return
-    const enter=isFirst?ramp(.57,.91,opening):ramp(-.83,-.27,t)
-    const out=ramp(.275,.785,t)
-    const sign=i%2?-1:1
-    const arrive=1-enter
-    const wash=enter*(1-ramp(.22,.65,t))
-    c.el.style.setProperty('--wash',wash)
-    opacity(c.el,isFirst?1-ramp(.74,.97,t):ramp(-.91,-.65,t)*(1-ramp(.69,.97,t)))
-    // The top card peels away in an arc while the next one settles underneath.
-    const flip=isFirst?180*(turn-1):sign*arrive*11
-    const tilt=(isFirst?-9:sign*-11)*arrive+sign*(out*30)
-    const z=isFirst?1+arrive*.06:1-arrive*.094
-    const sx=isFirst?0:sign*-cw*.17*arrive
-    const tx=sx+sign*Math.min(cw*1.23,W*.56)*Math.pow(out,1.5)
-    const ty=(isFirst?0:arrive*H*.068)-H*1.21*Math.pow(out,isLast?1.12:1.46)
-    c.face.style.transform='translate('+px(tx)+','+px(ty)+') perspective('+px(3*cw)+') rotateZ('+tilt+'deg) rotateY('+(flip+sign*21*out)+'deg) scale('+(z+sin(Math.PI*out)*.061)+')'
-    const ink=isFirst?ramp(.56,.89,opening):ramp(-.77,-.014,t)
-    c.title.style.transform='translate('+((1-ink)*sign*31-out*sign*8)+'%,'+((1-ink)*-23+out*8)+'%) rotate(-5deg)'
-    if(t>-.80 && t<.69)onScreen.push(c)
-    for(let k=0;k<2;k++){
-      const direction=k===0?-1:1
-      c.wings[k].style.transform='translate('+(direction*(6+26*(1-ink)+out*12))+'%,'+((k?-45:-5)+direction*24*(1-ink))+'%) rotate(-7deg)'
-    }
-    const autograph=isFirst?ramp(.715,.96,opening):ramp(-.45,-.08,t)
-    c.signature.style.clipPath=autograph>=1?'none':'inset(-50% '+(100-100*autograph)+'% -50% -10%)'
-    c.shine.style.left=(-8+autograph*93)+'%'
-    opacity(c.shine,sin(Math.PI*autograph))
-    const shineTime=out>0?out:ink
-    c.foil.style.transform='translateX('+(-89+shineTime*178)+'%)'
-    opacity(c.foil,.42*sin(Math.PI*shineTime))
-  })
-  portraits.update(onScreen,cw)
+  const v=performance.now()-p.time>115?0:p.v
+  const fling=Math.abs(v)>420&&Math.abs(p.dx)>12
+  const accept=Math.abs(p.dx)>cw*.21||fling
+  settle(cancel||!accept?0:Math.sign(-p.dx),v)
 }
-function invalidateDeal(){
-  if(!tick&&playing)tick=requestAnimationFrame(syncDeal)
-}
-function measureDeal(){
-  if(!playing)return
-  // Use offsets unaffected by the scroll transforms, even half way through a turn.
-  const W=stage.clientWidth,H=stage.clientHeight
-  const ratio=shot.naturalWidth/shot.naturalHeight||1.5
-  const width=Math.max(portrait.offsetWidth,portrait.offsetHeight*ratio)
-  const height=width/ratio
-  const edge=portrait.offsetLeft+(portrait.offsetWidth-width)*parseFloat(getComputedStyle(portrait).backgroundPositionX)/100
-  const top=portrait.offsetTop+(portrait.offsetHeight-height)*.5
-  const start=anchor.offsetTop
-  const x=edge+width*985/1536,y=top+height*317/1024,cardW=width*116/1536,cardH=height*190/1024
-  const cw=parseFloat(getComputedStyle(backs[0]).width)
-  const previous=layout
-  const step=(reel.offsetHeight-H-1.08*start)/cards.length
-  layout={W,H,x,y,start,cw,cardW,cardH,step,top:reel.offsetTop}
-  // On rotation the sticky reel changes length. Preserve the active card
-  // and its fractional progress instead of clamping to the end of the page.
-  if(!live && previous?.offset>0 && previous.W!==W){
-    const position=(previous.offset-previous.start)/previous.step
-    if(position<=cards.length){
-      const offset=position<0?start*previous.offset/previous.start:start+step*position
-      scrollTo(0,layout.top+offset)
-    }
+packet.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||pointer||live)return
+  if(flight)endDeal()
+  const box=cards[index].face.getBoundingClientRect()
+  const edge=e.clientX<box.left?-1:e.clientX>box.right?1:0
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,time:performance.now(),drag:false,v:0,edge}
+  packet.setPointerCapture(e.pointerId)
+})
+function follow(e){
+  const p=pointer
+  if(!p||p.id!==e.pointerId)return
+  const dx=e.clientX-p.x,dy=e.clientY-p.y
+  if(!p.drag){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<7)return
+    if(Math.abs(dy)>Math.abs(dx)){releasePointer(true);return}
+    p.drag=true
+    packet.classList.add('dragging')
   }
-  Object.assign(glints.style,{width:px(cardW*.85),height:px(cardW*.85),left:px(x+cardW*.4),top:px(y-cardH*.06)})
+  if(dx===p.dx)return
+  const now=performance.now()
+  p.v=(dx-p.dx)*1000/Math.max(8,now-p.time)
+  p.dx=dx;p.time=now
+  if(playing){
+    turn=clamp(-dx/cw,-.92,.92)
+    syncDeal()
+  }
+}
+packet.addEventListener('pointermove',follow)
+packet.addEventListener('pointerup',e=>{
+  if(e.pointerId!==pointer?.id)return
+  follow(e)
+  releasePointer()
+})
+for(const type of ['pointercancel','lostpointercapture'])packet.addEventListener(type,e=>{
+  if(e.pointerId===pointer?.id)releasePointer(true)
+})
+packet.addEventListener('dragstart',e=>e.preventDefault())
+for(const button of cast.querySelectorAll('button')){
+  button.addEventListener('click',()=>deal(Number(button.dataset.deal)))
+}
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||live||!inView)return
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+  const r=packet.getBoundingClientRect()
+  if(!cast.contains(document.activeElement)&&(r.bottom<innerHeight*.32||r.top>innerHeight*.68))return
+  e.preventDefault()
+  deal(e.key==='ArrowRight'?1:-1)
+})
+// Horizontal trackpad gestures get a single deal. A vertical wheel scroll
+// is never cancelled, including when the pointer is over a card.
+let horizontal=0,wheelTime=0,consumed=false
+packet.addEventListener('wheel',e=>{
+  if(e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY)*1.5)return
+  if(e.cancelable)e.preventDefault()
+  const now=performance.now()
+  if(now-wheelTime>155){horizontal=0;consumed=false}
+  wheelTime=now;horizontal+=e.deltaX*(e.deltaMode===1?16:1)
+  if(!consumed&&Math.abs(horizontal)>44){
+    consumed=true;deal(Math.sign(horizontal))
+  }
+},{passive:false})
+
+function measureCards(){
+  if(live)return
+  const width=parseFloat(getComputedStyle(backs[0]).width)
+  if(!width)return
+  cw=width
+  fan=parseFloat(getComputedStyle(cast).getPropertyValue('--fan'))
   syncDeal()
 }
 function adapt(){
-  playing=!reduced.matches&&innerHeight>=315&&CSS.supports('height: 1svh')
-  page.classList.toggle('moving',playing)
-  if(playing){
-    measureDeal()
-    if(!prepared){prepared=true;prep()}
-  }
-  else{
-    layout=null
-    bows.style.setProperty('--open',1)
-    for(const node of stage.querySelectorAll('[hidden]'))node.hidden=false
-    portraits.update([],0)
-    for(const node of stage.querySelectorAll('[style]')){
-      if(node.matches('.act')){node.style.removeProperty('--wash');node.style.removeProperty('opacity');continue}
-      if(node.matches('.trick i,.bows,.bows img,.back'))continue
-      node.removeAttribute('style')
-    }
-  }
+  playing=!reduced.matches
+  if(playing&&!prepared){prepared=true;prep()}
+  releasePointer(true)
+  endDeal()
+  measureCards()
 }
-addEventListener('scroll',invalidateDeal,{passive:true})
-addEventListener('resize',adapt)
-reduced.addEventListener('change',adapt)
-onward.addEventListener('click',event=>{
-  if(!playing||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
-  event.preventDefault()
-  history.pushState(null,'','#artists')
-  anchor.focus({preventScroll:true})
-  anchor.scrollIntoView({behavior:'smooth'})
+page.classList.add('has-deck')
+cast.setAttribute('aria-roledescription','Карусель')
+selectCard(0)
+if('IntersectionObserver' in window){
+  const watcher=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      const on=entry.isIntersecting
+      if(entry.target!==cast)entry.target.classList.toggle('resting',!on)
+      if(entry.target===cast){
+        inView=on
+        if(!on){releasePointer(true);endDeal()}
+        measureCards()
+        if(!on)portraits.update([],cw)
+      }
+    }
+  })
+  for(const panel of [edition,cast])watcher.observe(panel)
+  // These plates extend above or below their parents. Observe both the
+  // printed area and its overflow, while leaving vertical flow untouched.
+  const plates=new Map()
+  const extended=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      const panel=entry.target.closest('section,footer')
+      const visible=plates.get(panel)
+      if(entry.isIntersecting)visible.add(entry.target)
+      else visible.delete(entry.target)
+    }
+    for(const [panel,visible] of plates)panel.classList.toggle('resting',!visible.size)
+  })
+  for(const [panel,extras] of [
+    [q('.toast-print'),'.track'],
+    [q('#sujet'),'.drape'],
+    [q('#message'),'.table'],
+    [cast,'.ostrich'],
+    [q('#guests'),'.bows img']
+  ]){
+    plates.set(panel,new Set())
+    extended.observe(panel)
+    for(const element of panel.querySelectorAll(extras))extended.observe(element)
+  }
+}else inView=true
+if('ResizeObserver' in window)new ResizeObserver(measureCards).observe(packet)
+else addEventListener('resize',measureCards)
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){releasePointer(true);endDeal()}
 })
+reduced.addEventListener('change',adapt)
 adapt()
-if('ResizeObserver' in window)new ResizeObserver(measureDeal).observe(stage)
-addEventListener('pageshow',measureDeal)

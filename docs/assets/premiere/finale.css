@@ -1,0 +1,109 @@
+/* The invitation is printed directly on velvet. The socket of the feather
+   fan, the painted pupil and the crest share one centre on every screen. */
+.stage #guests{
+ --eye:min(88vw,50.5svh);
+ --accent:#ff815e;
+ color:#fff0d3;min-height:100svh;height:auto;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;text-align:center;isolation:auto;
+ padding:max(4svh,24px) var(--gutter) max(4.5svh,28px,env(safe-area-inset-bottom));
+ background:none;overflow:visible
+}
+.stage #guests:before{
+ content:"";position:absolute;inset:-9svh 0 0;z-index:3;pointer-events:none;
+ background:radial-gradient(ellipse 52% 64% at 50% 70%,#1b0308ed 7%,#21040bd9 53%,transparent 99%),
+ linear-gradient(0deg,#0d0507b5,transparent 58%),url(velour.webp) center/100% 100% no-repeat;
+ mask-image:linear-gradient(transparent,#000 38%)
+}
+.eye-theatre{width:var(--eye);height:calc(var(--eye)*.672);position:relative;display:grid;place-items:center;flex:none;isolation:isolate;z-index:5}
+.bows{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.bows img{
+ position:absolute;bottom:40%;left:50%;width:calc(40% * var(--length));aspect-ratio:1/3;
+ transform-origin:center bottom;
+ transform:translateX(-50%) rotate(var(--tilt)) scaleX(var(--side));
+ mask-image:linear-gradient(black 11%,#000b 48%,transparent 91%);
+ animation:rustle 6.8s ease-in-out var(--lag) infinite;animation-play-state:var(--idle-state,running)
+}
+.bows:after{content:'';position:absolute;inset:-80% -115% -82%;
+ background:radial-gradient(ellipse 49% 47% at 50% 52%,transparent 20%,#25030935 60%,transparent 99%)}
+@keyframes rustle{
+ 0%,100%{rotate:calc(var(--side)*-1.6deg)}
+ 50%{rotate:calc(var(--side)*2deg)}
+}
+.ink-eye{position:absolute;inset:0;pointer-events:none}
+.ink-eye:before{
+ content:'';position:absolute;inset:-41% -28%;
+ background:radial-gradient(ellipse closest-side,#ed311b 12%,#e82b15 40%,#c6180ecc 54%,#65070a77 74%,transparent 100%)
+}
+.ink-eye:after{content:'';position:absolute;inset:-23% -20%;background:var(--grain) 0 0 / 3px 3px;opacity:.24;
+ mask-image:radial-gradient(ellipse closest-side,black 46%,transparent 91%)}
+.etching{position:absolute;width:100%;height:auto;left:50%;top:50%;transform:translate(-49.04%,-50.64%);overflow:visible}
+.etching{--blink-period:6.6s}
+.ink-move{animation:closing-blink var(--blink-period) cubic-bezier(.39,.06,.37,1) infinite;animation-play-state:var(--idle-state,running)}
+@keyframes closing-blink{
+ 0%,30%,40.5%,100%{d:var(--raised)}
+ 33.25%,34.75%{d:var(--lower)}
+}
+/* The replay target stays in place even during the closed hold. */
+.endseal{
+ width:33.15%;aspect-ratio:1;display:block;position:relative;z-index:2;
+ border-radius:50%;outline-offset:7px
+}
+.reel-glint{
+ transform-origin:0 0;opacity:0;
+ animation:reel-glint var(--blink-period) ease-in-out infinite;animation-play-state:var(--idle-state,running)
+}
+@keyframes reel-glint{
+ 0%,38.25%,49%,100%{opacity:0;transform:scale(.04) rotate(-45deg)}
+ 42%{opacity:1;transform:scale(1) rotate(8deg)}
+}
+.endseal:focus-visible{outline:2px solid #ffdc92}
+.goodnight{z-index:8;position:relative;flex:none;text-shadow:0 2px 8px #17020898;display:flex;flex-direction:column;align-items:center}
+#ending{font:400 min(15vw,11.6svh)/1 Cut,sans-serif;letter-spacing:-.04em;margin:0 0 .47em}
+#ending em{display:block;font:400 1em/.78 Sign,serif;letter-spacing:0;position:relative;color:var(--accent);transform:rotate(-6deg) translate(-.19em,.05em);z-index:1}
+#ending b{text-transform:uppercase;display:block}
+.arrive,.where h3,.where p,.attire,.goodnight .actions{
+ font:500 clamp(13px,min(3.84vw,2.38svh),24px)/1.47 Body,sans-serif
+}
+.arrive{display:flex;align-items:center;gap:.77em;white-space:nowrap;justify-content:center}
+.arrive time{font-weight:770}
+.arrive span{font:italic 400 1.07em/1.3 Pen,serif}
+.lozenge{width:.32em;aspect-ratio:1;rotate:45deg;background:#ffb36b}
+.where{margin-top:1.75svh}
+.where h3{font-weight:720}
+.where h3 i{color:var(--gold);font-style:normal;padding:0 .12em}
+.where p{color:#edd4bf}
+.attire{font:italic 400 clamp(16px,min(4.55vw,2.78svh),28px)/1.34 Pen,serif;color:#ffcb90;margin-top:1.68svh}
+.attire i{color:inherit}
+.goodnight .actions{display:flex;align-items:center;justify-content:center;gap:2.1em;position:relative;margin-top:3svh;
+ border-top:1px solid #cc955d78;padding-top:.45em}
+.goodnight .actions:before{content:'';position:absolute;width:.44em;height:.44em;top:0;left:50%;transform:translate(-50%,-50%) rotate(45deg);background:#f3c07d;box-shadow:0 0 0 4px #210407}
+.goodnight .actions a{color:var(--gold);font:730 .96em/1.35 Body,sans-serif;gap:.49em;min-height:48px;white-space:nowrap}
+.goodnight .actions a:hover{color:#fff3dc}
+.goodnight .actions svg{height:1.1em;width:1.1em}
+@media(min-aspect-ratio:1/1) and (min-height:591px){.eye-theatre{margin-top:2svh}}
+@media(max-aspect-ratio:1/1){
+ .stage #guests{--eye:min(92vw,56svh);padding-inline:4vw}
+ .stage #guests:before{background-size:100% 100%,100% 100%,185% 100%}
+ .eye-theatre{margin-bottom:3.2svh}
+ .bows img{width:calc(32% * var(--length))}
+ .where{margin-top:2svh}
+ .attire{margin-top:2.2svh}
+ .goodnight .actions{margin-top:4svh}
+}
+@media(min-aspect-ratio:1/1) and (max-height:590px){
+ .stage #guests{flex-direction:row;gap:6.5vw;--eye:min(42vw,68svh);padding:4svh 3vw}
+ #ending{font-size:min(7vw,12svh)}
+ .where{margin-top:2svh}
+ .eye-theatre .bows{opacity:.92}
+ .eye-theatre:after{content:'';position:absolute;inset:-83% -160% -86% 60%;pointer-events:none;
+  background:linear-gradient(90deg,transparent 11%,#1d0209de 42%,#1d020996 75%,transparent 100%);z-index:-1}
+ .goodnight .actions{gap:1.5em}
+}
+@media(min-aspect-ratio:53/100) and (max-aspect-ratio:1/1){
+ .stage #guests{--eye:48.5svh;padding-top:9svh}
+ .eye-theatre{margin-bottom:2svh}
+ .arrive,.where h3,.where p,.goodnight .actions{font-size:clamp(13px,2.1svh,24px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .ink-move,.bows img,.reel-glint{animation:none}
+}

@@ -1,0 +1,95 @@
+/* The number on the date line and the engraving share one centre. */
+.day{display:inline-block;font:inherit}
+.cue{height:0;pointer-events:none}
+/* Keep the words in the negative space of each print. */
+.story,.dispatch{position:relative;display:flex;align-items:center;min-height:var(--height);isolation:isolate;overflow:hidden}
+.story-copy,.message-copy{position:relative;z-index:3;margin-left:var(--gutter);color:#fff1d2;
+  font:500 clamp(15px,min(1.63vw,3svh),28px)/1.52 Body,sans-serif}
+.story-copy{margin-top:14svh}
+.story-copy h2{width:max-content;font:700 min(5.6vw,10svh)/1 Cut,sans-serif;letter-spacing:-.03em;
+  white-space:nowrap;transform:rotate(-4deg);margin:0 0 .92em}
+.story-copy span{display:inline-block;text-transform:uppercase}
+.story-copy em{display:block;color:#ff8261;transform:rotate(-3deg);font:400 1.53em/.9 Sign,serif;
+  letter-spacing:0;margin-left:.32em}
+.story-copy i{font:italic 400 1.16em/1.48 Pen,serif;color:#ffcf95}
+.salon{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 38% 41%,#650e14,#460910 48%,#180609 89%)}
+.grip{position:absolute;inset:0}
+.coupe,.mic{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
+.mic{transform-origin:inherit;background:linear-gradient(90deg,#20050799,transparent 58%),url(cast-mic.webp) 77% 18% / cover no-repeat}
+.coupe,.titles,.dial,.key-light{display:none}
+.salon:after{content:'';position:absolute;inset:0;background:var(--grain) 0 0/4px 4px;opacity:.22;pointer-events:none}
+.night-key{position:absolute;z-index:4;width:min(12vw,15svh);aspect-ratio:2/3;left:var(--gutter);top:4%;transform:rotate(-9deg);pointer-events:none;transform-origin:43% 60%}
+.swing,.bow-key,.bow-key i,.bow-key:before,.brass,.fob{position:absolute;inset:0}
+.swing{
+  /* The two archived faces have the same silhouette. Trace the join between
+     the hanging plate and its fittings so only the plate turns on its link. */
+  --plate:40% 25.8%,46% 25.8%,50% 27.1%,51.8% 30%,65.8% 59.8%,66% 61.6%,47% 97%,44% 100%,41% 100%,37.5% 97%,18% 61.3%,18.1% 59.4%,36.2% 28.5%;
+  transform-origin:45% 11%;filter:drop-shadow(3px 10px 6px #16030688)
+}
+.bow-key,.reverse{display:none}
+.brass{transform-origin:42.65% 60%}
+.bow-key:before,.bow-key i,.fob{content:'';background:center / 100% 100% no-repeat url(hotel-key.webp)}
+.reverse{background-image:url(hotel-key-reverse.webp)}
+.reverse b{position:absolute;top:60.5%;left:42.5%;transform:translate(-50%,-50%);font:700 12cqw/1 Cut,sans-serif;color:#462106;letter-spacing:.045em;text-shadow:0 1px 1px #ffdb8d}
+@media(max-aspect-ratio:1/1){
+  .story,.dispatch{align-items:flex-end}
+  .story-copy,.message-copy{margin-block:0 max(env(safe-area-inset-bottom),9svh);font-size:clamp(14px,min(4.35vw,2.52svh),23px)}
+  .story-copy h2{font-size:min(10.55vw,7.2svh)}
+  .mic{background:linear-gradient(transparent 46%,#17030440 57%,#160508 71%),url(cast-mic.webp) 80.4% 0 / auto 71% no-repeat #160508}
+  .night-key{width:min(27vw,14.4svh);left:2%;top:5%}
+}
+
+.moving .salon{z-index:1}
+.moving .coupe{display:block;background-image:linear-gradient(90deg,#21000638,#2d0004a6 52%,#1d020799),url(guest-coupe.webp);background-position:68% 47%}
+.moving .night-key{left:0;top:0;width:min(40vw,44svh);transform:none}
+.moving .dial{display:block;position:absolute;width:min(55vw,87svh);left:0;top:0;aspect-ratio:1;color:#ffca7b}
+.moving .titles{display:flex;position:absolute;flex-direction:column;justify-content:center;align-items:flex-start;left:52%;height:100%;color:#fff1d2;
+ font:700 min(10.6vw,18svh)/1 Cut,sans-serif;letter-spacing:-.038em;transform:rotate(-5deg);text-shadow:0 3px 20px #1b0406a6}
+.titles b{text-transform:uppercase}
+.titles em{font:400 1.18em/.82 Sign,serif;color:#ff7553;margin:-.05em 0 -.03em .24em;letter-spacing:0;position:relative;z-index:1}
+.titles b:last-child{font-size:.875em;margin-left:-.29em}
+.moving .brass.turned .front{display:none}
+.moving .brass.turned .reverse{display:block}
+.moving .fob{container-type:inline-size;clip-path:polygon(var(--plate))}
+.moving .bow-key{display:block;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--plate),40% 25.8%,0 0)}
+.moving .swing:after{content:'';position:absolute;inset:26% auto 1% 41.8%;width:1.7%;border-radius:50%;background:linear-gradient(#80501b,#f5c46e 43%,#8c5318 51%,#e0ad68);opacity:var(--edge,0)}
+.moving .key-light{display:block;position:absolute;top:-8%;left:40%;width:35%;aspect-ratio:1}
+.moving .bow-key:before{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 81%,26% 81%,25% 73%,19% 61%,25% 47%,30% 36%,15% 32%,0 32%)}
+.moving .bow-key i{clip-path:polygon(0 30%,15% 30%,30% 35.6%,25% 47%,19% 61%,25% 73%,26% 81%,0 81%);transform-origin:22% 33%}
+/* Scroll turns the key via transform. Individual rotation adds a pendulum
+   about the same ring, with the loose silk following a little later. */
+.moving .story:not([hidden]) .swing{
+  --period:3.8s;
+  animation:pendulum var(--period) cubic-bezier(.37,0,.63,1) -.95s infinite;
+  animation-play-state:var(--idle-state,running)
+}
+.moving .story:not([hidden]) .bow-key i{
+  --arc:2.3deg;
+  animation:pendulum var(--period) cubic-bezier(.37,0,.63,1) -.71s infinite;
+  animation-play-state:var(--idle-state,running)
+}
+@keyframes pendulum{
+  from,to{rotate:calc(-1 * var(--arc))}
+  50%{rotate:var(--arc)}
+}
+.moving .story:not([hidden]) :is(.coupe,.mic):not([hidden]){
+  animation:toast 10s ease-in-out infinite;
+  animation-play-state:var(--idle-state,running)
+}
+@keyframes toast{
+  from,to{scale:1}
+  50%{scale:1.055}
+}
+@media(max-aspect-ratio:1/1){
+  .moving .night-key{width:min(65vw,31svh)}
+  .moving .dial{width:min(106vw,55svh)}
+  .moving .titles{left:0;right:0;top:54%;height:40%;font-size:min(19vw,12svh);align-items:center}
+  .titles b:first-child{margin-left:-1.1em}
+  .titles em{margin-left:.5em}
+  .titles b:last-child{margin-left:.12em}
+
+  .moving .coupe{background-position:79% center}
+}
+
+.opening-film:not(.prints-ready) .story :is(.mic,.coupe,.fob,.bow-key i),
+.opening-film:not(.prints-ready) .bow-key:before{background-image:none}

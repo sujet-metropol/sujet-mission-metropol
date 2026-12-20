@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head>
+<html class="moving" lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Миссия Метрополь · SUJET</title><meta name="theme-color" content="#10090b">
 <link rel="icon" href="assets/premiere/crest.webp" type="image/webp">
@@ -7,7 +7,7 @@
 const page=document.documentElement
 const navType=performance.getEntriesByType('navigation')[0]?.type
 const premiereRefresh=location.hash==='#premiere' && navType==='reload'
-const shouldPlay=(premiereRefresh||!['#artists','#guests','#premiere'].includes(location.hash)) && !matchMedia('(prefers-reduced-motion: reduce)').matches
+const shouldPlay=(premiereRefresh||!['#sujet','#message','#artists','#guests','#premiere'].includes(location.hash)) && !matchMedia('(prefers-reduced-motion: reduce)').matches
 if(shouldPlay){
   page.classList.add('opening-film')
   // Avoid a second fetch and decode of the large crest while the fan turns.
@@ -20,10 +20,16 @@ if(shouldPlay){
 <meta property="og:image" content="https://sujet-metropol.github.io/sujet-mission-metropol/assets/paper-mask.webp">
 <link rel="preload" as="image" href="assets/premiere/fan.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/premiere/crest.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/premiere/premiere.css?v=3">
+<link rel="stylesheet" href="assets/premiere/premiere.css?v=7">
+<link rel="stylesheet" href="assets/premiere/story.css?v=5">
+<link rel="stylesheet" href="assets/premiere/letter.css?v=3">
+<link rel="stylesheet" href="assets/premiere/encore.css">
 <script defer src="assets/premiere/fan.js"></script>
 <script defer src="assets/premiere/paint.js?v=4" onerror="document.documentElement.classList.remove('opening-film')"></script>
-<script defer src="assets/premiere/premiere.js?v=4" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<link rel="stylesheet" href="assets/premiere/posters.css">
+<script defer src="assets/premiere/premiere.js?v=10" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<link rel="stylesheet" href="assets/premiere/panorama.css">
+<link rel="stylesheet" href="assets/premiere/finale.css">
 </head>
 <body>
 <a id="intro" href="#premiere" aria-label="Пропустить заставку и открыть «Миссия Метрополь»">
@@ -34,7 +40,6 @@ if(shouldPlay){
  <img id="look" data-src="assets/premiere/look.webp" alt="">
 </div>
 <svg height="0" width="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
-  <symbol id="down" viewBox="0 0 16 24"><path d="M8 1V22M1 15L8 22L15 15" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
   <symbol id="save" viewBox="0 0 22 22"><path d="M11 1V15M5 9L11 15L17 9M2 14V20H20V14" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
   <symbol id="out" viewBox="0 0 22 22"><path d="M4 18L18 4M4 4H18V18" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
   <symbol id="heart" viewBox="0 0 100 100"><path d="M50 95C37 68 3 57 3 29C3 1 36 -4 50 21C62 -4 97 1 97 29C97 54 63 69 50 95Z"/></symbol>
@@ -81,23 +86,185 @@ if(shouldPlay){
 <div id="reel">
  <div class="stage">
   <section id="premiere" tabindex="-1" aria-label="Миссия Метрополь">
-   <div class="mask" data-src="assets/paper-mask.webp" role="img" aria-label="Афиша с дамой в чёрной маске и червовым тузом"></div>
-   <div class="glints" aria-hidden="true"><i></i><i></i><i></i></div>
+   <div class="mask" data-src="assets/paper-mask.webp" role="img" aria-label="Афиша с дамой в чёрной маске и червовым тузом">
+    <div class="poster-ink" aria-hidden="true">
+     <svg class="underprint" viewBox="0 0 1536 1024" fill="none">
+      <defs>
+       <pattern id="vermilion" width="128" height="128" patternUnits="userSpaceOnUse">
+        <image class="paper-grain" width="1536" height="1024" x="-717" y="-89"/>
+       </pattern>
+       <pattern id="vellum" width="170" height="170" patternUnits="userSpaceOnUse">
+        <image class="paper-grain" width="1536" height="1024" x="-127" y="-383"/>
+       </pattern>
+       <pattern id="india" width="79" height="62" patternUnits="userSpaceOnUse">
+        <image class="paper-grain" width="1536" height="1024" x="-632" y="-416"/>
+       </pattern>
+       <clipPath id="wrist" clipPathUnits="objectBoundingBox">
+        <path transform="scale(.000651041667 .0009765625) translate(385 174)" fill-rule="evenodd" clip-rule="evenodd" d="M34 850Q79 756 154 552L174 475Q196 428 199 405L232 199Q234 175 269 173Q300 159 406 72L553 86Q559 58 570 57L667 41Q680 40 677 58L639 223Q638 235 620 236L532 245Q522 245 521 236L492 265L526 315L515 311Q496 322 467 294Q426 344 411 388Q391 447 340 476Q334 496 304 522Q249 703 230 850ZM348 341Q345 304 341 281Q358 266 352 259L414 260L429 268Q395 326 348 341ZM375 161L422 121Q495 114 510 119Q538 119 548 112L531 189L515 180L437 151ZM455 234L429 217L377 211L435 200L490 214Z"/>
+       </clipPath>
+      </defs>
+      <g transform="translate(385 174)">
+       <path fill="url(#vermilion)" d="M153 559Q168 477 185 434L221 212L242 172L265 169L399 62L548 79L566 49L665 36L626 240L584 247L555 263L531 275L539 326L468 314L360 486L293 559L226 616L181 621Z"/>
+       <path fill="url(#vellum)" d="M21 850L143 560L152 551Q199 651 249 689L226 850Z"/>
+       <path fill="url(#vellum)" d="M637 43L669 37L672 215L613 255L578 270L611 229L623 100Z"/>
+       <path fill="url(#india)" d="M595 163Q612 71 676 41L700 53L699 205Q645 192 641 227Q637 251 588 247L566 250Q590 215 595 163Z"/>
+       <path fill="#301310" d="M294 557Q222 599 194 632L206 650Q250 605 290 582Z"/>
+      </g>
+     </svg>
+     <div class="gesture"><svg class="slip" viewBox="0 0 1536 1024"><path transform="translate(385 174)" fill="#2c0705" fill-opacity=".54" d="M522 232L557 76Q560 60 578 58L669 42Q684 43 679 61L643 227Q640 239 626 240L534 249Q521 249 522 232Z"/></svg><div class="ace-hand"></div><svg class="ace-light" viewBox="0 0 100 100"><use href="#light"/></svg></div>
+     <svg class="wink" viewBox="0 0 210 125">
+      <pattern id="screenprint" patternUnits="userSpaceOnUse" width="6.6" height="6.6" patternTransform="rotate(-31)">
+       <rect width="6.6" height="6.6" fill="#f8d49f"/>
+       <circle cx="3" cy="3" r="1.45" fill="#372219"/>
+      </pattern>
+      <g transform="translate(15 68) rotate(-14)">
+       <g class="eyelid">
+        <path fill="#181310" d="M5 -1Q82 -14 158 7Q145 43 23 45L-8 44Q-7 12 5 -1"/>
+        <path fill="url(#screenprint)" d="M14 0Q81 -17 161 7Q105 41 5 35Q3 16 14 0"/>
+        <path fill="#181310" d="M5 34Q82 37 168 2L152 16L170 11L141 25L156 23Q93 51 5 34M114 23L138 8L125 23M98 28L117 15L109 28M76 33L97 21L87 33"/>
+       </g>
+      </g>
+     </svg>
+    </div>
+   </div>
    <a id="brand" href="#intro" aria-label="SUJET — повторить заставку"><span class="seal"></span></a>
    <div class="synopsis">
     <h1><em>Миссия</em> <b>Метрополь</b></h1>
     <div class="facts">
-      <time datetime="2027-01-16T19:00:00+03:00">16 января 2027</time>
+      <time datetime="2027-01-16T19:00:00+03:00"><b class="day">16</b> января 2027</time>
       <span>Сбор гостей в 19:00 МСК</span>
     </div>
     <p>Шаляпин Бар <i>·</i> Отель «Метрополь»</p>
-    <a class="onward" href="#artists">Артисты вечера <svg aria-hidden="true"><use href="#down"/></svg></a>
    </div>
   </section>
+  <section class="story toast-print" aria-label="Кино. Театр. Тусовка.">
+    <div class="salon" aria-hidden="true">
+      <div class="coupe">
+        <svg width="0" height="0"><defs>
+         <clipPath id="champagne" clipPathUnits="objectBoundingBox">
+          <path transform="scale(.0016666667 .0011764706)" clip-rule="evenodd" d="M600 43C392 21 51 60 43 96Q30 271 312 331Q343 343 349 409Q262 467 279 483Q293 506 353 481L338 528Q282 587 305 600Q313 607 354 584L353 610Q350 657 330 674L295 694Q354 693 407 728Q430 739 437 783L424 793Q585 804 591 751C595 697 562 715 421 674L405 661L398 637C435 649 523 534 600 614V316L404 384Q405 342 440 328Q540 310 600 270ZM366 507L392 467Q468 420 535 410Q467 447 437 459ZM398 614L396 566Q456 511 544 485Q445 529 398 614Z"/>
+         </clipPath>
+        </defs></svg>
+        <div class="toast">
+          <div class="glass"></div>
+          <svg class="bubbles" viewBox="0 0 600 850" fill="none" stroke="#fff1bc" stroke-width="1.7"><g class="fizz"><circle cx="362" cy="307" r="1.0" opacity="0.37"/><circle cx="389" cy="296" r="3.0100000000000002" opacity="0.55"/><circle cx="380" cy="285" r="2.34" opacity="0.73"/><circle cx="371" cy="274" r="1.67" opacity="0.91"/><circle cx="362" cy="263" r="1.0" opacity="0.37"/><circle cx="389" cy="252" r="3.0100000000000002" opacity="0.55"/></g><g class="fizz"><circle cx="287" cy="267" r="1.67" opacity="0.55"/><circle cx="314" cy="256" r="1.0" opacity="0.73"/><circle cx="305" cy="245" r="3.0100000000000002" opacity="0.91"/><circle cx="296" cy="234" r="2.34" opacity="0.37"/><circle cx="287" cy="223" r="1.67" opacity="0.55"/><circle cx="314" cy="212" r="1.0" opacity="0.73"/></g><g class="fizz"><circle cx="419" cy="290" r="2.34" opacity="0.73"/><circle cx="446" cy="279" r="1.67" opacity="0.91"/><circle cx="437" cy="268" r="1.0" opacity="0.37"/><circle cx="428" cy="257" r="3.0100000000000002" opacity="0.55"/><circle cx="419" cy="246" r="2.34" opacity="0.73"/><circle cx="446" cy="235" r="1.67" opacity="0.91"/></g><g class="fizz"><circle cx="469" cy="257" r="3.0100000000000002" opacity="0.91"/><circle cx="496" cy="246" r="2.34" opacity="0.37"/><circle cx="487" cy="235" r="1.67" opacity="0.55"/><circle cx="478" cy="224" r="1.0" opacity="0.73"/><circle cx="469" cy="213" r="3.0100000000000002" opacity="0.91"/><circle cx="496" cy="202" r="2.34" opacity="0.37"/></g><g class="fizz"><circle cx="236" cy="258" r="1.0" opacity="0.37"/><circle cx="263" cy="247" r="3.0100000000000002" opacity="0.55"/><circle cx="254" cy="236" r="2.34" opacity="0.73"/><circle cx="245" cy="225" r="1.67" opacity="0.91"/><circle cx="236" cy="214" r="1.0" opacity="0.37"/><circle cx="263" cy="203" r="3.0100000000000002" opacity="0.55"/></g><g class="fizz"><circle cx="392" cy="305" r="1.67" opacity="0.55"/><circle cx="419" cy="294" r="1.0" opacity="0.73"/><circle cx="410" cy="283" r="3.0100000000000002" opacity="0.91"/><circle cx="401" cy="272" r="2.34" opacity="0.37"/><circle cx="392" cy="261" r="1.67" opacity="0.55"/><circle cx="419" cy="250" r="1.0" opacity="0.73"/></g><g class="fizz"><circle cx="330" cy="298" r="2.34" opacity="0.73"/><circle cx="357" cy="287" r="1.67" opacity="0.91"/><circle cx="348" cy="276" r="1.0" opacity="0.37"/><circle cx="339" cy="265" r="3.0100000000000002" opacity="0.55"/><circle cx="330" cy="254" r="2.34" opacity="0.73"/><circle cx="357" cy="243" r="1.67" opacity="0.91"/></g></svg>
+          <svg class="clink" viewBox="0 0 100 100"><use href="#light"/></svg>
+        </div>
+      </div>
+      <div class="titles">
+        <b>Кино.</b><em>Театр.</em><b>Тусовка.</b>
+      </div>
+      <svg class="dial" viewBox="-250 -250 500 500" fill="none" stroke="currentColor">
+        <circle r="240" stroke-width=".8"/><circle r="235" stroke-width=".5"/>
+        <circle r="224" stroke-width="9" stroke-dasharray="1 10.7286"/>
+        <circle r="219" stroke-width="20" stroke-dasharray="1.5 55.834"/>
+        <circle r="202" stroke-width=".8"/><circle r="188" stroke-width=".6" stroke-dasharray="1.8 4"/>
+        <path id="needle" d="M-5-213L0-240L5-213L0-180Z" fill="currentColor"/>
+        <use href="#needle" transform="rotate(90)"/><use href="#needle" transform="rotate(180)"/><use href="#needle" transform="rotate(270)"/>
+      </svg>
+    </div>
+    <div class="track" aria-hidden="true"><svg class="ribbon slim" viewBox="0 0 390 800" preserveAspectRatio="none" fill="none" aria-hidden="true">
+     <defs>
+      <path id="loop-slim" d="M-180 269 C-133 4 315 -8 390 107 C508 287 302 404 175 455 Q-42 543 1 723 T212 879"/>
+     </defs>
+     <use href="#loop-slim" stroke="#0f0609" stroke-width="102"/>
+     <use href="#loop-slim" stroke="url(#leaf)" stroke-width="97"/>
+     <use href="#loop-slim" stroke="#6b090b" stroke-width="94"/>
+     <use href="#loop-slim" stroke="#250609" stroke-width="87"/>
+     <use href="#loop-slim" stroke="url(#leaf)" stroke-width="83"/>
+     <use href="#loop-slim" stroke="#140708" stroke-width="81"/>
+     <use href="#loop-slim" stroke="#c9190b" stroke-width="74" stroke-dasharray="53 54"/>
+     <use href="#loop-slim" stroke="#0007" stroke-width="70" stroke-dasharray=".9 2.4"/>
+    </svg><svg class="ribbon scope" viewBox="0 0 1440 1080" preserveAspectRatio="none" fill="none" aria-hidden="true">
+     <defs>
+      <path id="loop-scope" d="M1550 30 C1010 -3 1129 396 572 402 C69 401 -10 614 114 952 Q226 1214 550 1112"/>
+     </defs>
+     <use href="#loop-scope" stroke="#0f0609" stroke-width="102"/>
+     <use href="#loop-scope" stroke="url(#leaf)" stroke-width="97"/>
+     <use href="#loop-scope" stroke="#6b090b" stroke-width="94"/>
+     <use href="#loop-scope" stroke="#250609" stroke-width="87"/>
+     <use href="#loop-scope" stroke="url(#leaf)" stroke-width="83"/>
+     <use href="#loop-scope" stroke="#140708" stroke-width="81"/>
+     <use href="#loop-scope" stroke="#c9190b" stroke-width="74" stroke-dasharray="53 54"/>
+     <use href="#loop-scope" stroke="#0007" stroke-width="70" stroke-dasharray=".9 2.4"/>
+    </svg></div>
+    <div class="night-key" aria-hidden="true">
+      <div class="swing">
+        <div class="bow-key"><i></i></div>
+        <div class="brass">
+          <div class="fob front"></div>
+          <div class="fob reverse"><b>SUJET</b></div>
+        </div>
+        <svg class="key-light" viewBox="0 0 100 100"><use href="#light"/></svg>
+      </div>
+    </div>
+  </section>
+  <section id="sujet" class="story sound-print" tabindex="-1" aria-labelledby="story-title">
+    <div class="salon" aria-hidden="true">
+      <div class="grip"><div class="mic">
+        <svg width="0" height="0"><defs>
+          <clipPath id="singer" clipPathUnits="objectBoundingBox">
+           <path transform="scale(.000598086124 .001062699256) translate(650 0)" clip-rule="evenodd" d="M1023 860Q980 831 921 812Q887 781 834 774L793 736Q775 714 760 711Q742 671 723 685L719 660Q698 652 697 625L671 540L642 498Q734 500 751 377C791 394 807 305 754 308L763 284L814 185Q817 136 769 90C723 42 596 -17 544 74L480 243C414 214 404 301 440 305L423 374Q417 403 431 419L396 473Q392 489 415 525L406 558L410 591L398 613L399 646Q377 687 428 730L437 741L444 760L435 796L443 807L426 849L452 857L478 815L509 771L588 814L626 852L688 914L692 941H1023ZM456 336Q454 377 493 405L436 414Q415 402 456 336ZM470 482L459 466L492 489ZM643 470Q701 461 722 353Q707 466 643 475Z"/>
+          </clipPath>
+          <clipPath id="jack" clipPathUnits="objectBoundingBox">
+           <path transform="scale(.000598086124 .001062699256) translate(650 0)" d="M446 851C330 1050 1 878 62 687C121 517 299 679 350 749L441 855L424 856C348 805 277 638 168 633C28 622 48 818 201 889Q340 962 430 839Z"/>
+          </clipPath>
+        </defs></svg>
+        <div class="follow"></div>
+        <div class="recital">
+<svg class="lead slim" viewBox="0 0 1672 941" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <defs><path id="flex-slim" d="M1088 838 C1029 954 810 844 939 568 C1056 318 624 120 980 -28 C1195 -112 1344 72 1109 69 C874 67 995 -137 1353 -167 C1548 -195 1583 -398 1732 -503"/></defs>
+    <use href="#flex-slim" stroke="#0d0103" stroke-width="19" transform="translate(2 5)" opacity=".55"/>
+    <use href="#flex-slim" stroke="#2b0707" stroke-width="16"/>
+    <use href="#flex-slim" stroke="url(#leaf)" stroke-width="14.8" opacity=".7"/>
+    <use href="#flex-slim" stroke="#0d0505" stroke-width="13"/>
+    <use href="#flex-slim" stroke="#3b160d" stroke-width="10" transform="translate(0 -1)"/>
+    <use href="#flex-slim" stroke="#120504" stroke-width="10"/>
+    <use href="#flex-slim" stroke="#985337" stroke-width="1.5" transform="translate(-1 -5)" stroke-dasharray="2.2 4.3"/>
+    <use href="#flex-slim" stroke="#fff1d2" stroke-width="1.5" transform="translate(-1 -5)" class="live-fleck" stroke-dasharray="44 740" opacity=".62"/>
+   </svg><svg class="lead scope" viewBox="0 0 1672 941" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <defs><path id="flex-scope" d="M1088 838 C984 1005 676 904 677 769 C678 608 936 682 851 807 C744 968 198 974 63 617 C-68 112 108 129 632 51 C1049 -64 907 225 666 90 C384 -70 1122 -82 1383 -209 C1540 -360 1687 -172 1795 -463"/></defs>
+    <use href="#flex-scope" stroke="#0d0103" stroke-width="19" transform="translate(2 5)" opacity=".55"/>
+    <use href="#flex-scope" stroke="#2b0707" stroke-width="16"/>
+    <use href="#flex-scope" stroke="url(#leaf)" stroke-width="14.8" opacity=".7"/>
+    <use href="#flex-scope" stroke="#0d0505" stroke-width="13"/>
+    <use href="#flex-scope" stroke="#3b160d" stroke-width="10" transform="translate(0 -1)"/>
+    <use href="#flex-scope" stroke="#120504" stroke-width="10"/>
+    <use href="#flex-scope" stroke="#985337" stroke-width="1.5" transform="translate(-1 -5)" stroke-dasharray="2.2 4.3"/>
+    <use href="#flex-scope" stroke="#fff1d2" stroke-width="1.5" transform="translate(-1 -5)" class="live-fleck" stroke-dasharray="44 740" opacity=".62"/>
+   </svg>          <div class="voice">
+           <div class="cord"></div><div class="sleeve"></div><div class="singer"></div>
+           <svg class="shine-mic" viewBox="0 0 100 100"><use href="#light"/></svg>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <div class="drape" aria-hidden="true"><div class="velour"></div></div>
+    <div class="story-copy">
+      <h2 id="story-title"><span>Каждый</span> <span>вечер —</span><em>новый сюжет</em></h2>
+      <p>SUJET ставит вечеринки как кино.<br>Каждый раз — в новом месте.<br><i>Сегодня в кадре — вы.</i></p>
+    </div>
+  </section>
+  <section id="message" class="dispatch" aria-labelledby="message-title" tabindex="-1">
+    <div class="casino" aria-hidden="true">
+      <div class="table"><div class="wheel"><div class="rotor"></div></div>
+        <div class="orbit"><i><svg viewBox="0 0 100 100"><use href="#light"/></svg></i></div>
+      </div>
+    </div>
+    <div class="message-copy">
+      <h2 id="message-title">Совершенно секретно</h2>
+      <p>Семь вечера. В «Шаляпине» звенят бокалы. Незнакомка прячет улыбку за&nbsp;червовым тузом.</p>
+    </div>
+  </section>
+  <div id="artists" tabindex="-1" class="cue" role="group" aria-labelledby="cast-title"></div>
   <section id="cast" aria-labelledby="cast-title">
    <h2 class="sr" id="cast-title">Артисты вечера</h2>
+   <div class="train" aria-hidden="true">
+     <div class="ostrich left"></div><div class="ostrich right"></div>
+     <div class="ostrich left inside"></div><div class="ostrich right inside"></div>
+   </div>
+   <div class="packet">
    <div class="deck" aria-hidden="true"><svg aria-hidden="true" class="back"><use href="#reverse"/></svg><svg aria-hidden="true" class="back"><use href="#reverse"/></svg><svg aria-hidden="true" class="back"><use href="#reverse"/></svg><svg aria-hidden="true" class="back"><use href="#reverse"/></svg></div>
-   <div class="ace" aria-hidden="true"><svg><use href="#heart"/></svg><i><svg><use href="#edge"/></svg><svg class="pip"><use href="#heart"/></svg><svg class="pip second"><use href="#heart"/></svg></i></div>
    <article class="act risk" style="--lit:#ff982f;--ink:#ab2b0d;--echo:#ffd679;--sign:16cqw;--portrait:var(--risk)">
       <div class="wings" aria-hidden="true"><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">RISK</text></svg><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">AGENTS</text></svg></div>
       <div class="card">
@@ -234,27 +401,108 @@ if(shouldPlay){
         </div>
       </div>
     </article>
+   </div>
+   <div class="deal-controls">
+     <button type="button" aria-label="Предыдущий артист" data-deal="-1"><svg viewBox="0 0 56 18" aria-hidden="true"><path d="M56 9H3M13 1Q9 7 2 9Q9 11 13 17"/></svg></button>
+     <span class="number" aria-hidden="true"><b>01</b><i></i>08</span>
+     <button type="button" aria-label="Следующий артист" data-deal="1"><svg viewBox="0 0 56 18" aria-hidden="true"><path d="M0 9H53M43 1Q47 7 54 9Q47 11 43 17"/></svg></button>
+   </div>
+   <span class="sr current" role="status" aria-atomic="true"></span>
   </section>
-  <div class="company" role="img" aria-label="Все артисты «Миссии Метрополь»">
-    <div class="bows" aria-hidden="true"></div><div class="group"></div><div class="glow"></div>
-    <div class="goodnight">До встречи<br><em>в Метрополе</em></div>
-  </div>
+  <footer id="guests" class="company" aria-labelledby="ending" tabindex="-1">
+      <div class="eye-theatre">
+        <div class="bows" aria-hidden="true"></div>
+        <div class="ink-eye" aria-hidden="true">
+          <svg class="etching" viewBox="0 0 627 627" fill="#100609">
+            <defs>
+              <clipPath id="lower-lid"><path class="ink-move opening" d="M5 364C86 261 189 212 307 212C401 212 505 268 536 302L627 323V563H0Z" style="--raised:path('M5 364C86 261 189 212 307 212C401 212 505 268 536 302L627 323V563H0Z');--lower:path('M5 370C86 352 187 434 307 434C418 434 511 391 550 314L627 323V563H0Z')"/></clipPath>
+              <radialGradient id="taper" cx="50%" cy="49%" r="49.5%">
+               <stop offset=".65" stop-color="white"/><stop offset=".88" stop-color="white" stop-opacity=".17"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+              </radialGradient>
+              <mask id="stock-edge"><ellipse cx="314" cy="320" rx="316" ry="222" fill="url(#taper)"/></mask>
+            </defs>
+            <!-- The artwork, pupil and highlight all sit under the same moving lid. -->
+            <g clip-path="url(#lower-lid)">
+              <image href="assets/premiere/look.webp" width="627" height="627" mask="url(#stock-edge)"/>
+              <g class="reel-pupil" transform="translate(307.5 317.5)">
+                <circle r="104" fill="#080407"/>
+                <image href="assets/premiere/crest.webp" x="-104" y="-104" width="208" height="208"/>
+                <g transform="translate(0 -74.8)">
+                  <g class="reel-glint"><use href="#light" x="-32" y="-32" width="64" height="64"/></g>
+                </g>
+              </g>
+            </g>
+            <path class="ink-move liner" d="M5 364C86 261 189 212 307 212C401 212 505 268 536 302Q592 275 625 221C535 293 486 187 306 186C197 186 97 233 47 307Q20 330 5 364Z" style="--raised:path('M5 364C86 261 189 212 307 212C401 212 505 268 536 302Q592 275 625 221C535 293 486 187 306 186C197 186 97 233 47 307Q20 330 5 364Z');--lower:path('M5 370C86 352 187 434 307 434C418 434 511 391 550 314Q575 295 600 276C544 295 485 378 409 399C310 425 244 409 162 382Q49 350 5 370Z')"/>
+            <path class="ink-move strokes" d="M29.4 329.5Q19.2 315.0 23.0 304.5Q22.2 317.6 34.6 329.5ZM26.5 334.6Q23.9 320.7 35.6 310.8Q24.3 322.5 28.0 334.6ZM29.6 331.5Q17.7 316.0 22.0 304.5Q18.6 317.7 30.7 331.5ZM49.9 306.7Q29.5 287.7 26.0 272.7Q36.0 291.2 60.1 306.7ZM59.8 301.4Q46.2 283.8 49.5 270.1Q47.8 285.6 61.9 301.4ZM54.4 306.5Q40.3 290.5 41.5 278.6Q41.7 292.3 56.2 306.5ZM62.9 295.3Q51.2 284.3 47.0 277.3Q57.4 288.1 73.1 295.3ZM68.1 294.3Q58.4 285.2 55.8 280.1Q59.9 287.3 70.1 294.3ZM71.8 291.2Q66.8 282.4 68.5 277.6Q68.1 284.6 74.0 291.2ZM76.6 283.2Q51.2 257.7 47.0 236.2Q59.4 261.5 89.4 283.2ZM77.9 286.1Q44.1 261.2 33.3 240.3Q47.3 262.9 80.6 286.1ZM77.6 286.6Q40.8 262.4 26.6 242.2Q44.0 263.9 79.7 286.6ZM87.0 273.7Q69.7 244.2 75.0 218.7Q79.9 248.9 105.0 273.7ZM91.4 275.2Q74.6 250.4 79.0 229.5Q77.8 252.5 96.5 275.2ZM90.9 276.4Q76.2 246.3 88.4 220.2Q77.7 247.8 93.6 276.4ZM102.8 262.6Q76.3 226.6 76.0 194.6Q88.5 231.5 123.2 262.6ZM110.2 263.1Q81.2 232.6 77.0 206.2Q84.6 234.3 114.2 263.1ZM107.2 265.2Q77.0 237.5 69.7 213.8Q80.2 239.1 110.4 265.2ZM121.0 252.7Q98.8 213.2 104.0 177.7Q109.2 217.5 139.0 252.7ZM134.3 249.4Q120.4 220.1 127.9 194.8Q122.6 221.8 138.0 249.4ZM120.4 256.8Q95.7 217.3 102.5 181.8Q98.9 218.8 124.9 256.8ZM135.7 245.4Q125.7 217.9 132.0 194.4Q134.8 222.4 152.3 245.4ZM143.5 244.9Q135.9 224.5 141.9 208.0Q137.8 226.4 146.9 244.9ZM141.9 245.6Q133.5 224.7 139.1 207.8Q135.6 226.7 145.6 245.6ZM150.3 236.0Q130.3 194.0 132.0 156.0Q147.0 200.6 179.7 236.0ZM156.3 238.7Q131.2 197.7 133.6 160.6Q134.5 199.1 160.8 238.7ZM155.5 238.7Q123.7 195.9 120.2 157.1Q128.6 197.6 162.0 238.7ZM179.1 226.9Q148.5 188.9 135.0 154.9Q162.1 194.0 200.9 226.9ZM194.0 224.7Q158.5 190.0 140.6 159.3Q163.8 191.9 199.9 224.7ZM187.9 226.8Q153.8 187.5 141.3 152.2Q158.2 189.0 192.7 226.8ZM204.0 220.3Q182.8 163.8 186.0 111.3Q193.3 167.4 222.0 220.3ZM203.4 222.1Q176.9 163.5 180.4 108.9Q180.7 164.4 208.5 222.1ZM206.6 221.4Q171.5 163.0 165.8 108.7Q175.3 163.6 210.5 221.4ZM216.1 217.0Q207.9 172.0 215.0 131.0Q219.8 176.9 237.9 217.0ZM223.8 217.3Q218.4 178.8 229.2 144.4Q220.4 180.3 228.0 217.3ZM228.1 216.4Q207.3 169.9 205.7 127.5Q210.8 171.1 232.8 216.4ZM245.8 212.2Q253.1 181.7 266.0 155.2Q263.4 186.9 266.2 212.2ZM249.3 212.7Q258.6 187.7 275.2 166.8Q260.7 190.0 255.1 212.7ZM255.4 212.1Q259.8 182.8 273.2 157.5Q260.6 184.3 258.2 212.1ZM261.5 210.4Q262.7 145.9 277.0 85.4Q274.6 150.3 284.5 210.4ZM268.2 210.6Q267.0 163.9 277.8 121.2Q269.6 165.3 273.7 210.6ZM268.8 210.5Q260.4 165.1 263.8 123.6Q263.2 166.4 273.7 210.5ZM285.4 209.2Q284.8 148.7 292.0 92.2Q295.0 152.4 304.6 209.2ZM292.2 209.2Q283.5 154.4 284.8 103.6Q286.3 155.2 296.7 209.2ZM295.1 209.1Q289.2 166.8 290.7 128.4Q290.7 167.7 297.5 209.1ZM306.6 209.3Q323.6 131.8 343.0 58.3Q336.8 136.5 333.4 209.3ZM321.7 209.7Q339.5 144.7 361.3 83.8Q341.7 145.7 328.6 209.7ZM314.0 209.2Q327.6 150.1 346.2 95.0Q330.5 151.5 321.7 209.2ZM326.9 211.3Q350.7 151.3 370.0 95.3Q364.3 156.9 355.1 211.3ZM338.7 211.2Q347.8 148.3 358.2 89.5Q348.9 148.6 342.0 211.2ZM333.5 210.8Q356.1 163.6 379.0 120.5Q358.6 165.5 341.3 210.8ZM342.1 214.3Q378.6 118.3 403.0 26.3Q395.6 124.1 377.9 214.3ZM355.0 214.0Q388.2 142.8 417.2 75.6Q389.6 143.5 362.1 214.0ZM359.6 214.8Q376.9 143.9 389.2 77.1Q378.9 144.4 365.5 214.8ZM375.8 220.3Q405.3 152.8 421.0 89.3Q414.7 156.5 396.2 220.3ZM381.0 219.7Q397.9 161.2 406.0 106.7Q399.8 162.1 386.3 219.7ZM391.0 222.5Q423.5 169.6 446.0 120.8Q424.1 170.7 396.2 222.5ZM383.9 223.8Q436.2 162.8 471.0 105.8Q448.0 168.3 412.1 223.8ZM394.4 223.2Q445.6 160.5 485.0 101.9Q443.7 160.8 397.6 223.2ZM394.9 223.7Q446.6 165.4 486.3 111.0Q446.2 166.4 401.0 223.7ZM399.6 231.9Q469.1 124.4 499.0 20.9Q489.5 131.6 444.4 231.9ZM418.4 231.6Q469.2 124.9 489.6 22.3Q469.2 123.9 423.8 231.6ZM424.4 234.0Q481.4 154.3 513.4 78.6Q481.2 154.5 430.6 234.0ZM426.6 239.9Q490.9 166.9 523.0 97.9Q503.8 172.5 457.4 239.9ZM442.9 241.3Q490.8 176.2 514.2 115.1Q490.6 176.7 447.8 241.3ZM441.1 241.1Q503.2 184.6 543.5 132.1Q503.2 186.0 448.7 241.1ZM437.4 246.2Q518.6 165.2 559.0 88.2Q533.9 171.9 474.6 246.2ZM454.5 247.1Q529.4 167.6 570.4 92.1Q528.4 167.9 461.1 247.1ZM458.8 248.7Q529.7 184.9 572.8 125.0Q527.7 185.4 463.6 248.7ZM454.2 255.2Q526.0 201.2 564.0 151.2Q543.1 209.5 493.8 255.2ZM466.4 252.8Q525.2 203.2 560.6 157.6Q524.7 204.6 472.4 252.8ZM465.9 252.7Q522.6 200.9 554.6 153.1Q522.7 202.3 472.6 252.7ZM474.6 263.0Q553.1 211.0 599.0 163.0Q562.8 216.7 501.4 263.0ZM483.2 261.5Q554.2 208.5 597.5 159.6Q552.0 209.4 487.5 261.5ZM480.7 260.1Q557.2 209.6 607.7 163.1Q554.6 210.6 485.2 260.1ZM487.5 275.7Q556.4 243.7 598.0 215.7Q574.3 253.1 528.5 275.7ZM504.8 275.5Q570.3 242.6 615.6 213.6Q569.1 244.6 510.7 275.5ZM507.5 279.1Q564.2 251.9 602.7 228.7Q566.2 255.1 518.2 279.1ZM516.6 293.0Q581.8 263.5 622.0 238.0Q592.2 270.1 543.4 293.0ZM519.6 287.1Q581.1 257.0 622.2 230.9Q580.9 259.4 526.8 287.1ZM531.0 295.8Q586.5 272.7 626.4 253.7Q584.8 274.7 534.8 295.8Z" style="--raised:path('M29.4 329.5Q19.2 315.0 23.0 304.5Q22.2 317.6 34.6 329.5ZM26.5 334.6Q23.9 320.7 35.6 310.8Q24.3 322.5 28.0 334.6ZM29.6 331.5Q17.7 316.0 22.0 304.5Q18.6 317.7 30.7 331.5ZM49.9 306.7Q29.5 287.7 26.0 272.7Q36.0 291.2 60.1 306.7ZM59.8 301.4Q46.2 283.8 49.5 270.1Q47.8 285.6 61.9 301.4ZM54.4 306.5Q40.3 290.5 41.5 278.6Q41.7 292.3 56.2 306.5ZM62.9 295.3Q51.2 284.3 47.0 277.3Q57.4 288.1 73.1 295.3ZM68.1 294.3Q58.4 285.2 55.8 280.1Q59.9 287.3 70.1 294.3ZM71.8 291.2Q66.8 282.4 68.5 277.6Q68.1 284.6 74.0 291.2ZM76.6 283.2Q51.2 257.7 47.0 236.2Q59.4 261.5 89.4 283.2ZM77.9 286.1Q44.1 261.2 33.3 240.3Q47.3 262.9 80.6 286.1ZM77.6 286.6Q40.8 262.4 26.6 242.2Q44.0 263.9 79.7 286.6ZM87.0 273.7Q69.7 244.2 75.0 218.7Q79.9 248.9 105.0 273.7ZM91.4 275.2Q74.6 250.4 79.0 229.5Q77.8 252.5 96.5 275.2ZM90.9 276.4Q76.2 246.3 88.4 220.2Q77.7 247.8 93.6 276.4ZM102.8 262.6Q76.3 226.6 76.0 194.6Q88.5 231.5 123.2 262.6ZM110.2 263.1Q81.2 232.6 77.0 206.2Q84.6 234.3 114.2 263.1ZM107.2 265.2Q77.0 237.5 69.7 213.8Q80.2 239.1 110.4 265.2ZM121.0 252.7Q98.8 213.2 104.0 177.7Q109.2 217.5 139.0 252.7ZM134.3 249.4Q120.4 220.1 127.9 194.8Q122.6 221.8 138.0 249.4ZM120.4 256.8Q95.7 217.3 102.5 181.8Q98.9 218.8 124.9 256.8ZM135.7 245.4Q125.7 217.9 132.0 194.4Q134.8 222.4 152.3 245.4ZM143.5 244.9Q135.9 224.5 141.9 208.0Q137.8 226.4 146.9 244.9ZM141.9 245.6Q133.5 224.7 139.1 207.8Q135.6 226.7 145.6 245.6ZM150.3 236.0Q130.3 194.0 132.0 156.0Q147.0 200.6 179.7 236.0ZM156.3 238.7Q131.2 197.7 133.6 160.6Q134.5 199.1 160.8 238.7ZM155.5 238.7Q123.7 195.9 120.2 157.1Q128.6 197.6 162.0 238.7ZM179.1 226.9Q148.5 188.9 135.0 154.9Q162.1 194.0 200.9 226.9ZM194.0 224.7Q158.5 190.0 140.6 159.3Q163.8 191.9 199.9 224.7ZM187.9 226.8Q153.8 187.5 141.3 152.2Q158.2 189.0 192.7 226.8ZM204.0 220.3Q182.8 163.8 186.0 111.3Q193.3 167.4 222.0 220.3ZM203.4 222.1Q176.9 163.5 180.4 108.9Q180.7 164.4 208.5 222.1ZM206.6 221.4Q171.5 163.0 165.8 108.7Q175.3 163.6 210.5 221.4ZM216.1 217.0Q207.9 172.0 215.0 131.0Q219.8 176.9 237.9 217.0ZM223.8 217.3Q218.4 178.8 229.2 144.4Q220.4 180.3 228.0 217.3ZM228.1 216.4Q207.3 169.9 205.7 127.5Q210.8 171.1 232.8 216.4ZM245.8 212.2Q253.1 181.7 266.0 155.2Q263.4 186.9 266.2 212.2ZM249.3 212.7Q258.6 187.7 275.2 166.8Q260.7 190.0 255.1 212.7ZM255.4 212.1Q259.8 182.8 273.2 157.5Q260.6 184.3 258.2 212.1ZM261.5 210.4Q262.7 145.9 277.0 85.4Q274.6 150.3 284.5 210.4ZM268.2 210.6Q267.0 163.9 277.8 121.2Q269.6 165.3 273.7 210.6ZM268.8 210.5Q260.4 165.1 263.8 123.6Q263.2 166.4 273.7 210.5ZM285.4 209.2Q284.8 148.7 292.0 92.2Q295.0 152.4 304.6 209.2ZM292.2 209.2Q283.5 154.4 284.8 103.6Q286.3 155.2 296.7 209.2ZM295.1 209.1Q289.2 166.8 290.7 128.4Q290.7 167.7 297.5 209.1ZM306.6 209.3Q323.6 131.8 343.0 58.3Q336.8 136.5 333.4 209.3ZM321.7 209.7Q339.5 144.7 361.3 83.8Q341.7 145.7 328.6 209.7ZM314.0 209.2Q327.6 150.1 346.2 95.0Q330.5 151.5 321.7 209.2ZM326.9 211.3Q350.7 151.3 370.0 95.3Q364.3 156.9 355.1 211.3ZM338.7 211.2Q347.8 148.3 358.2 89.5Q348.9 148.6 342.0 211.2ZM333.5 210.8Q356.1 163.6 379.0 120.5Q358.6 165.5 341.3 210.8ZM342.1 214.3Q378.6 118.3 403.0 26.3Q395.6 124.1 377.9 214.3ZM355.0 214.0Q388.2 142.8 417.2 75.6Q389.6 143.5 362.1 214.0ZM359.6 214.8Q376.9 143.9 389.2 77.1Q378.9 144.4 365.5 214.8ZM375.8 220.3Q405.3 152.8 421.0 89.3Q414.7 156.5 396.2 220.3ZM381.0 219.7Q397.9 161.2 406.0 106.7Q399.8 162.1 386.3 219.7ZM391.0 222.5Q423.5 169.6 446.0 120.8Q424.1 170.7 396.2 222.5ZM383.9 223.8Q436.2 162.8 471.0 105.8Q448.0 168.3 412.1 223.8ZM394.4 223.2Q445.6 160.5 485.0 101.9Q443.7 160.8 397.6 223.2ZM394.9 223.7Q446.6 165.4 486.3 111.0Q446.2 166.4 401.0 223.7ZM399.6 231.9Q469.1 124.4 499.0 20.9Q489.5 131.6 444.4 231.9ZM418.4 231.6Q469.2 124.9 489.6 22.3Q469.2 123.9 423.8 231.6ZM424.4 234.0Q481.4 154.3 513.4 78.6Q481.2 154.5 430.6 234.0ZM426.6 239.9Q490.9 166.9 523.0 97.9Q503.8 172.5 457.4 239.9ZM442.9 241.3Q490.8 176.2 514.2 115.1Q490.6 176.7 447.8 241.3ZM441.1 241.1Q503.2 184.6 543.5 132.1Q503.2 186.0 448.7 241.1ZM437.4 246.2Q518.6 165.2 559.0 88.2Q533.9 171.9 474.6 246.2ZM454.5 247.1Q529.4 167.6 570.4 92.1Q528.4 167.9 461.1 247.1ZM458.8 248.7Q529.7 184.9 572.8 125.0Q527.7 185.4 463.6 248.7ZM454.2 255.2Q526.0 201.2 564.0 151.2Q543.1 209.5 493.8 255.2ZM466.4 252.8Q525.2 203.2 560.6 157.6Q524.7 204.6 472.4 252.8ZM465.9 252.7Q522.6 200.9 554.6 153.1Q522.7 202.3 472.6 252.7ZM474.6 263.0Q553.1 211.0 599.0 163.0Q562.8 216.7 501.4 263.0ZM483.2 261.5Q554.2 208.5 597.5 159.6Q552.0 209.4 487.5 261.5ZM480.7 260.1Q557.2 209.6 607.7 163.1Q554.6 210.6 485.2 260.1ZM487.5 275.7Q556.4 243.7 598.0 215.7Q574.3 253.1 528.5 275.7ZM504.8 275.5Q570.3 242.6 615.6 213.6Q569.1 244.6 510.7 275.5ZM507.5 279.1Q564.2 251.9 602.7 228.7Q566.2 255.1 518.2 279.1ZM516.6 293.0Q581.8 263.5 622.0 238.0Q592.2 270.1 543.4 293.0ZM519.6 287.1Q581.1 257.0 622.2 230.9Q580.9 259.4 526.8 287.1ZM531.0 295.8Q586.5 272.7 626.4 253.7Q584.8 274.7 534.8 295.8Z');--lower:path('M29.4 364.4Q27.3 368.3 24.0 376.2Q30.3 371.6 34.6 364.4ZM26.5 364.4Q25.8 368.0 24.7 375.6Q26.6 370.6 28.0 364.4ZM29.6 364.4Q26.3 368.8 22.8 377.1Q27.2 371.2 30.7 364.4ZM49.9 366.6Q47.7 372.6 43.4 382.6Q53.6 377.0 60.1 366.6ZM59.8 367.6Q57.6 373.0 54.9 382.3Q59.0 375.7 61.9 367.6ZM54.4 366.6Q51.1 371.2 47.5 379.7Q52.4 373.8 56.2 366.6ZM62.9 369.1Q60.7 371.3 56.2 377.5Q66.5 375.6 73.1 369.1ZM68.1 369.3Q63.9 370.7 59.2 376.0Q65.3 373.2 70.1 369.3ZM71.8 370.2Q69.2 371.4 66.0 376.6Q70.6 374.0 74.0 370.2ZM76.6 372.8Q76.3 381.9 73.2 394.9Q83.4 387.0 89.4 372.8ZM77.9 371.8Q72.1 380.6 65.7 393.3Q74.0 383.6 80.6 371.8ZM77.6 371.6Q70.4 380.1 62.7 392.5Q72.1 383.0 79.7 371.6ZM87.0 376.6Q92.4 387.6 93.8 402.5Q101.8 393.9 105.0 376.6ZM91.4 376.0Q92.0 384.7 91.6 397.5Q94.8 388.2 96.5 376.0ZM90.9 375.5Q93.7 386.7 95.9 401.9Q95.0 389.8 93.6 375.5ZM102.8 382.2Q108.1 396.2 109.0 414.1Q119.0 403.1 123.2 382.2ZM110.2 381.9Q108.7 393.3 106.4 408.7Q111.1 396.7 114.2 381.9ZM107.2 380.8Q104.1 390.8 100.2 404.9Q106.1 394.0 110.4 380.8ZM121.0 388.1Q128.6 403.8 132.2 423.4Q137.9 410.3 139.0 388.1ZM134.3 390.3Q137.6 401.2 140.2 416.0Q139.4 404.5 138.0 390.3ZM120.4 385.5Q123.9 401.2 126.4 420.8Q126.1 404.8 124.9 385.5ZM135.7 393.2Q142.8 403.2 146.3 417.2Q151.4 409.2 152.3 393.2ZM143.5 393.6Q145.8 400.3 147.5 410.9Q147.5 403.4 146.9 393.6ZM141.9 393.1Q144.2 400.0 145.7 410.9Q146.1 403.1 145.6 393.1ZM150.3 400.8Q162.2 417.6 167.6 438.4Q177.5 426.5 179.7 400.8ZM156.3 398.5Q160.2 414.8 163.2 435.2Q162.4 418.5 160.8 398.5ZM155.5 398.5Q158.2 415.7 159.5 436.9Q161.6 419.8 162.0 398.5ZM179.1 409.3Q184.3 424.2 184.6 443.2Q195.9 431.5 200.9 409.3ZM194.0 411.6Q192.7 424.9 190.1 442.3Q196.1 428.8 199.9 411.6ZM187.9 409.4Q188.2 424.9 187.5 444.4Q190.8 428.6 192.7 409.4ZM204.0 416.4Q217.2 440.0 226.4 467.6Q226.0 446.8 222.0 416.4ZM203.4 414.3Q212.5 438.9 220.4 467.5Q214.6 443.1 208.5 414.3ZM206.6 415.1Q212.4 439.6 217.3 468.1Q214.1 443.5 210.5 415.1ZM216.1 420.2Q231.0 438.4 241.2 460.6Q241.9 445.8 237.9 420.2ZM223.8 419.9Q233.5 435.0 242.3 454.1Q235.1 438.6 228.0 419.9ZM228.1 421.0Q235.1 439.9 241.1 462.8Q237.1 443.7 232.8 421.0ZM245.8 426.4Q261.5 437.8 272.7 453.2Q271.5 444.6 266.2 426.4ZM249.3 425.7Q260.7 434.5 270.7 447.3Q262.9 438.1 255.1 425.7ZM255.4 426.5Q265.7 437.3 275.3 452.2Q266.4 440.4 258.2 426.5ZM261.5 428.9Q285.0 456.3 303.5 487.7Q295.9 464.3 284.5 428.9ZM268.2 428.6Q282.0 447.6 294.5 470.6Q283.9 451.6 273.7 428.6ZM268.8 428.7Q279.6 447.1 289.4 469.5Q281.4 451.0 273.7 428.7ZM285.4 430.7Q306.0 456.2 322.5 485.7Q315.0 463.4 304.6 430.7ZM292.2 430.7Q305.2 453.5 317.2 480.4Q306.6 457.5 296.7 430.7ZM295.1 430.8Q305.3 447.7 315.0 468.7Q305.9 451.0 297.5 430.8ZM306.6 430.8Q338.7 464.3 365.0 501.8Q351.0 473.4 333.4 430.8ZM321.7 430.6Q346.3 458.2 369.4 489.8Q348.2 462.8 328.6 430.6ZM314.0 430.9Q336.1 455.7 356.5 484.5Q338.5 460.4 321.7 430.9ZM326.9 429.6Q357.3 454.9 381.4 484.1Q370.4 463.9 355.1 429.6ZM338.7 429.7Q358.8 456.3 378.2 486.9Q359.0 460.1 342.0 429.7ZM333.5 429.9Q355.7 449.1 376.3 472.4Q358.2 453.6 341.3 429.9ZM342.1 427.6Q385.9 469.8 422.0 515.9Q402.2 481.1 377.9 427.6ZM355.0 427.8Q385.7 458.3 414.9 492.9Q387.2 463.1 362.1 427.8ZM359.6 427.2Q384.4 457.6 408.0 492.0Q385.7 462.1 365.5 427.2ZM375.8 423.1Q407.1 451.9 434.0 484.7Q415.9 459.5 396.2 423.1ZM381.0 423.6Q402.7 448.2 423.3 476.7Q403.9 452.4 386.3 423.6ZM391.0 421.5Q416.8 443.3 441.5 469.2Q417.6 447.4 396.2 421.5ZM383.9 420.4Q423.4 446.1 456.7 475.9Q435.8 455.2 412.1 420.4ZM394.4 420.9Q427.9 447.4 460.7 477.9Q427.0 451.2 397.6 420.9ZM394.9 420.4Q428.4 444.9 460.7 473.4Q429.1 449.3 401.0 420.4ZM399.6 413.5Q456.6 461.0 503.7 512.6Q476.7 474.5 444.4 413.5ZM418.4 413.8Q459.5 460.9 499.4 512.1Q459.2 466.0 423.8 413.8ZM424.4 411.6Q463.1 446.1 500.3 484.6Q463.4 450.8 430.6 411.6ZM426.6 406.0Q472.1 419.6 510.9 437.2Q485.4 428.7 457.4 406.0ZM442.9 404.5Q475.4 416.4 506.8 432.3Q475.5 420.0 447.8 404.5ZM441.1 404.7Q477.7 414.7 512.6 428.7Q478.9 418.8 448.7 404.7ZM437.4 399.6Q491.1 415.0 536.6 434.4Q507.3 425.5 474.6 399.6ZM454.5 398.7Q498.5 413.8 541.1 432.8Q498.6 417.9 461.1 398.7ZM458.8 397.0Q498.6 408.6 537.4 424.2Q498.1 412.2 463.6 397.0ZM454.2 389.9Q501.0 399.4 539.2 412.8Q519.2 410.2 493.8 389.9ZM466.4 392.6Q500.3 401.0 532.8 413.5Q500.9 404.7 472.4 392.6ZM465.9 392.7Q499.5 401.6 531.7 414.6Q500.5 405.5 472.6 392.7ZM474.6 380.9Q520.3 389.9 560.1 402.9Q531.5 398.0 501.4 380.9ZM483.2 382.8Q521.1 392.0 558.1 405.2Q520.5 395.3 487.5 382.8ZM480.7 384.3Q520.3 393.0 558.9 405.7Q519.6 396.4 485.2 384.3ZM487.5 365.1Q530.8 369.7 565.2 378.3Q550.0 380.6 528.5 365.1ZM504.8 365.4Q538.8 370.2 571.4 379.0Q539.3 373.7 510.7 365.4ZM507.5 360.7Q539.0 364.2 568.1 371.8Q542.3 368.7 518.2 360.7ZM516.6 342.0Q555.2 346.1 587.9 354.1Q566.9 354.0 543.4 342.0ZM519.6 350.0Q552.3 354.2 583.4 362.4Q553.6 358.0 526.8 350.0ZM531.0 338.3Q560.2 340.9 588.6 347.6Q560.0 343.9 534.8 338.3Z')"/>
+          </svg>
+        </div>
+        <a href="#intro" aria-label="SUJET — повторить заставку" class="endseal"></a>
+        <script>
+        // WebKit can interpolate SVG paths even where the CSS d property is unavailable.
+        if (!CSS.supports('d', 'path("M0 0L10 10")')) {
+          const eye = document.querySelector('#guests .etching')
+          const footer = eye.closest('footer')
+          const glint = eye.querySelector('.reel-glint')
+          const motion = matchMedia('(prefers-reduced-motion: reduce)')
+          const period = getComputedStyle(eye).getPropertyValue('--blink-period').trim()
+          eye.pauseAnimations()
+          function playPart(target, settings) {
+            const tag = settings.type ? 'animateTransform' : 'animate'
+            const part = document.createElementNS(eye.namespaceURI,tag)
+            const options = {dur:period, repeatCount:'indefinite', calcMode:'spline', ...settings}
+            for (const [name,val] of Object.entries(options)) part.setAttribute(name,val)
+            target.append(part)
+          }
+          for (const stroke of eye.querySelectorAll('.ink-move')) {
+            const open = stroke.getAttribute('d')
+            const closed = stroke.style.getPropertyValue('--lower').match(/M.*Z/)[0]
+            playPart(stroke, {
+              attributeName:'d',
+              values:[open,open,closed,closed,open,open].join(';'),
+              keyTimes:'0;.30;.3325;.3475;.405;1',
+              keySplines:'0 0 1 1;.39 .06 .37 1;0 0 1 1;.39 .06 .37 1;0 0 1 1'
+            })
+          }
+          // Keep the sparkle on the very same SVG clock as the lashes.
+          const flash = {
+            keyTimes:'0;.3825;.42;.49;1',
+            keySplines:'0 0 1 1;.42 0 .58 1;.42 0 .58 1;0 0 1 1'
+          }
+          glint.style.animation = 'none'
+          playPart(glint, {...flash, attributeName:'opacity', values:'0;0;1;0;0'})
+          playPart(glint, {...flash, attributeName:'transform', type:'scale', values:'.04;.04;1;.04;.04'})
+          playPart(glint, {...flash, attributeName:'transform', type:'rotate', additive:'sum', values:'-45;-45;8;-45;-45'})
+          const syncLid = () => {
+            if (document.hidden || motion.matches || footer.classList.contains('resting')) eye.pauseAnimations()
+            else eye.unpauseAnimations()
+            if (motion.matches) eye.setCurrentTime(0)
+          }
+          new MutationObserver(syncLid).observe(footer, {attributes:true,attributeFilter:['class']})
+          motion.addEventListener('change',syncLid)
+          document.addEventListener('visibilitychange',syncLid)
+          syncLid()
+        }
+        </script>
+      </div>
+    <div class="goodnight">
+      <h2 id="ending"><em>До встречи в</em> <b>Метрополе</b></h2>
+      <div class="arrive">
+        <time datetime="2027-01-16T19:00:00+03:00">16 января 2027</time>
+        <i class="lozenge" aria-hidden="true"></i>
+        <span>Сбор гостей в 19:00 МСК</span>
+      </div>
+      <div class="where">
+        <h3>Шаляпин Бар <i>·</i> Отель «Метрополь»</h3>
+        <p>Москва, Театральный проезд, 2</p>
+      </div>
+      <p class="attire">Дресс-код <i lang="en">Black Tie</i></p>
+      <div class="actions">
+        <a href="https://yandex.ru/maps/-/CHeteWL4" target="_blank" rel="noopener">Открыть карту <svg aria-hidden="true"><use href="#out"/></svg></a>
+        <a href="assets/sujet.ics" download="sujet-metropol.ics">В календарь <svg aria-hidden="true"><use href="#save"/></svg></a>
+      </div>
+    </div>
+  </footer>
  </div>
- <div id="artists" tabindex="-1" role="group" aria-labelledby="cast-title"></div>
 </div>
-<footer id="guests" tabindex="-1">
- <a href="#intro" aria-label="SUJET — повторить заставку" class="endseal"><span class="seal"></span></a>
- <div class="where">
-  <h2>Шаляпин Бар</h2>
-  <p>Отель «Метрополь»</p><p>Москва, Театральный проезд, 2</p>
- </div>
- <div class="arrive">
-  <time datetime="2027-01-16T19:00:00+03:00">16 января 2027</time>
-  <p>Сбор гостей в 19:00 МСК</p><p>Дресс-код <i lang="en">Black Tie</i></p>
- </div>
- <div class="actions">
-  <a href="https://yandex.ru/maps/-/CHeteWL4" target="_blank" rel="noopener">Открыть карту <svg aria-hidden="true"><use href="#out"/></svg></a>
-  <a href="assets/sujet.ics" download="sujet-metropol.ics">В календарь <svg aria-hidden="true"><use href="#save"/></svg></a>
- </div>
-</footer></main>
+</main>
 </body></html>
