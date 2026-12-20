@@ -2,23 +2,28 @@
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Миссия Метрополь · SUJET</title><meta name="theme-color" content="#10090b">
+<link rel="icon" href="assets/premiere/crest.webp" type="image/webp">
 <script>
 const page=document.documentElement
 const navType=performance.getEntriesByType('navigation')[0]?.type
 const premiereRefresh=location.hash==='#premiere' && navType==='reload'
 const shouldPlay=(premiereRefresh||!['#artists','#guests','#premiere'].includes(location.hash)) && !matchMedia('(prefers-reduced-motion: reduce)').matches
-if(shouldPlay) page.classList.add('opening-film')
+if(shouldPlay){
+  page.classList.add('opening-film')
+  // Avoid a second fetch and decode of the large crest while the fan turns.
+  document.querySelector('link[rel=icon]').href='data:,'
+}
 </script>
 <meta name="description" content="Миссия Метрополь · Иммерсивный вечер SUJET. 16 января 2027, Шаляпин Бар, отель «Метрополь», Москва. Сбор гостей в 19:00 МСК.">
 <meta property="og:title" content="Миссия Метрополь · SUJET">
 <meta property="og:description" content="16 января 2027 · Шаляпин Бар, отель «Метрополь», Москва · 19:00 МСК">
 <meta property="og:image" content="https://sujet-metropol.github.io/sujet-mission-metropol/assets/paper-mask.webp">
-<link rel="icon" href="assets/premiere/crest.webp" type="image/webp">
 <link rel="preload" as="image" href="assets/premiere/fan.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/premiere/crest.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/premiere/premiere.css?v=2">
-<script defer src="assets/premiere/paint.js" onerror="document.documentElement.classList.remove('opening-film')"></script>
-<script defer src="assets/premiere/premiere.js?v=2" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<link rel="stylesheet" href="assets/premiere/premiere.css?v=3">
+<script defer src="assets/premiere/fan.js"></script>
+<script defer src="assets/premiere/paint.js?v=3" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<script defer src="assets/premiere/premiere.js?v=3" onerror="document.documentElement.classList.remove('opening-film')"></script>
 </head>
 <body>
 <a id="intro" href="#premiere" aria-label="Пропустить заставку и открыть «Миссия Метрополь»">

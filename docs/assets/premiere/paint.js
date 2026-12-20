@@ -13,8 +13,8 @@ function surface(width,height) {
   return c
 }
 
-function makeIntro(canvas,images){
-  const ctx=canvas.getContext('2d')
+function makeIntro(canvas,images,gpu=null){
+  const ctx=gpu?null:canvas.getContext('2d')
   let w,h,d,unit,diagonal,poster,mark,pupil,geometry
   let featherTexture, lightStamp, layers=[]
   function size(width,height,ratio) {
@@ -26,9 +26,12 @@ function makeIntro(canvas,images){
     mark=Math.min(poster*.15,unit*.29)
   }
   function disk(x,y,r,fill) {
+    if(gpu)return gpu.circle(x,y,r,fill)
     ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill()
   }
-  function ring(x,y,r,color,width=1) {
+  function ring(x,y,r,color,width=1,opacity=1) {
+    if(gpu)return gpu.circle(x,y,r,color,width,opacity)
+    ctx.globalAlpha=opacity
     ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke()
   }
   function halo(x,y,r,stops) {
@@ -60,21 +63,28 @@ function makeIntro(canvas,images){
   }
   function spark(x,y,r,a=1,angle=0) {
     if(a<.018 || r<.3)return
+    if(gpu)return gpu.spark(x,y,r,clamp(a),angle)
     ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=clamp(a)
     ctx.globalCompositeOperation='lighter'
     ctx.drawImage(lightStamp,-r,-r,r*2,r*2)
     ctx.restore()
   }
   function seal(x,y,r,t) {
-    ctx.save()
-    ctx.translate(x,y)
-    ctx.drawImage(images.logo,-r,-r,r*2,r*2)
+    if(gpu){
+      x-=w/2;y-=h/2
+      gpu.rect(2,x-r,y-r,r*2,r*2)
+    }else{
+      ctx.save()
+      ctx.translate(x,y)
+      ctx.drawImage(images.logo,-r,-r,r*2,r*2)
+      x=y=0
+    }
     const k=.5+.5*cos(t*4-2.7)
     const a=-tau*.24 + t*1.0
-    spark(r*.006,-r*.668,r*(.09+.46*k**4),.76+.22*k)
-    spark(.941*r*cos(a),.941*r*sin(a),r*(.09+.18*(.5+.5*sin(t*3))),.98,.11)
-    spark(-r*.34,r*.164,r*(.08+.22*(1-k)**5),.64,-.08)
-    ctx.restore()
+    spark(x+r*.006,y-r*.668,r*(.09+.46*k**4),.76+.22*k)
+    spark(x+.941*r*cos(a),y+.941*r*sin(a),r*(.09+.18*(.5+.5*sin(t*3))),.98,.11)
+    spark(x-r*.34,y+r*.164,r*(.08+.22*(1-k)**5),.64,-.08)
+    if(!gpu)ctx.restore()
   }
 
   // From twelve o'clock, clockwise. The root, bend and tip of a stroke in the printed eye.
@@ -181,25 +191,40 @@ function makeIntro(canvas,images){
     const growth=primary?ramp(.95,3.14,k):opening
     const length=mix(mix(f.len*scale*(1+.045*cos(t*4+a*5)),halfOpen*body,growth),reach*body,drawIn)
     const bend=mix(f.bend*scale,0,full)
-    p.save()
-    p.translate(x,y)
-    p.rotate(pitch)
-    if(primary&&full<1)quill(length,bend,grow,full,t,i)
+    if(!gpu){
+      p.save()
+      p.translate(x,y)
+      p.rotate(pitch)
+    }
+    const unfurl=primary&&full<1
+    if(unfurl){
+      if(gpu)gpu.quill(x,y,pitch,length,bend,grow,full,t,i,scale)
+      else quill(length,bend,grow,full,t,i)
+    }
     if(opening>.001){
       // A fan pivots from edge-on to face-on. The inner row swings back against the outer rows.
       const roll=opening*(1.39+.155*cos(2*t+a*4))
       const breadth=length*(front?.416:.369)*sin(roll)
-      if(primary)p.scale(-1,1)
-      p.drawImage(featherTexture,-.45*breadth,-length,breadth,length)
-      if(primary&&full<1){
-        p.strokeStyle='#ffae52';p.lineWidth=Math.max(.46,scale*.76)
-        p.globalAlpha=sin(Math.PI*full)*.91
-        p.beginPath();p.moveTo(0,-length*.05);p.lineTo(0,-length*.85);p.stroke()
-        p.globalAlpha=1
-        spark(0,-length*(.86-full*.74),length*.10,sin(full*Math.PI)*.74,t*.3)
+      if(gpu)gpu.feather(x,y,pitch,primary?-breadth:breadth,length)
+      else{
+        if(primary)p.scale(-1,1)
+        p.drawImage(featherTexture,-.45*breadth,-length,breadth,length)
+      }
+      if(unfurl){
+        const light=sin(Math.PI*full),dist=length*(.86-full*.74)
+        if(gpu){
+          gpu.shaft(x,y,pitch,length,Math.max(.46,scale*.76),light*.91)
+          spark(x+sin(pitch)*dist,y-cos(pitch)*dist,length*.10,light*.74,pitch-t*.3)
+        }else{
+          p.strokeStyle='#ffae52';p.lineWidth=Math.max(.46,scale*.76)
+          p.globalAlpha=light*.91
+          p.beginPath();p.moveTo(0,-length*.05);p.lineTo(0,-length*.85);p.stroke()
+          p.globalAlpha=1
+          spark(0,-dist,length*.10,light*.74,t*.3)
+        }
       }
     }
-    p.restore()
+    if(!gpu)p.restore()
   }
 
   // Outer feathers settle into two concentric rows. Cache their final shapes once,
@@ -215,7 +240,7 @@ function makeIntro(canvas,images){
     layers[bank]=sheet
   }
   function row(bank,t,clock) {
-    if(bank!==2 && clock>5.98){
+    if(!gpu && bank!==2 && clock>5.98){
       makeRow(bank)
       const extent=diagonal*1.025
       ctx.save()
@@ -234,12 +259,14 @@ function makeIntro(canvas,images){
     const r=mark
     disk(0,0,rim,'#060306')
     if(!strength)return
-    ctx.save()
-    ctx.globalAlpha=strength
-    ring(0,0,rim,'#d79353',r*.012)
-    ring(0,0,rim*1.025,'#ffdea6',r*.004)
-    halo(0,0,mark,[[0,'#40150f9a'],[1,'#15020300']])
-    ctx.restore()
+    if(!gpu)ctx.save()
+    ring(0,0,rim,'#d79353',r*.012,strength)
+    ring(0,0,rim*1.025,'#ffdea6',r*.004,strength)
+    if(gpu)gpu.shade(8,mark,strength)
+    else{
+      halo(0,0,mark,[[0,'#40150f9a'],[1,'#15020300']])
+      ctx.restore()
+    }
     for(let row=0;row<3;row++){
       const n=[64,38,19][row]
       for(let i=0;i<n;i++){
@@ -263,6 +290,7 @@ function makeIntro(canvas,images){
       const r=mix(f.radius*scale*.976,mark*.67,close)
       return [sin(f.base)*r,-cos(f.base)*r]
     })
+    if(gpu)return gpu.liner(shape,poster,.45*ramp(3.76,5.25,clock))
     ctx.beginPath()
     const n=shape.length
     ctx.moveTo((shape[n-1][0]+shape[0][0])*.5,(shape[n-1][1]+shape[0][1])*.5)
@@ -274,6 +302,14 @@ function makeIntro(canvas,images){
   }
   function paper(scale,clock) {
     const close=ramp(3.21,4.52,clock)
+    if(gpu){
+      if(close<1)gpu.rect(3,-615*scale,-635*scale,poster,poster)
+      if(close>0){
+        gpu.rect(4,-w/2,-h/2,w,h,close,0,0,0,0x160608)
+        if(clock<=5.9)liner(scale,clock)
+      }
+      return
+    }
     if(close<1)ctx.drawImage(images.eye,-615*scale,-635*scale,poster,poster)
     if(close===0)return
     ctx.globalAlpha=close
@@ -299,8 +335,7 @@ function makeIntro(canvas,images){
     const wave=ramp(3.92,5.41,clock)
     const fan=ramp(3.91,5.93,clock)
     const scale=poster/1254
-    ctx.save()
-    ctx.translate(w/2,h/2)
+    if(!gpu){ctx.save();ctx.translate(w/2,h/2)}
     paper(scale,clock)
     for(let bank=0;bank<3;bank++){
       if((bank===2 && clock<3.32)||(bank===0 && clock<=2.13))continue
@@ -308,18 +343,20 @@ function makeIntro(canvas,images){
       const shade=bank===2?fan:bank===1?ramp(4.45,5.81,clock):ramp(4.36,5.51,clock)
       if(shade>.01){
         const size=[unit*.94,Math.max(unit*.596,mark*2.08),mark*1.44][bank]
+        if(gpu){gpu.shade(9,size,shade*.9);continue}
         ctx.globalAlpha=shade*.9
         halo(0,0,size,[[0,'#140007f8'],[.56,'#1c0005ea'],[.79,'#3703078d'],[1,'#1c000700']])
         ctx.globalAlpha=1
       }
     }
-    if(wave>0){
+    if(gpu&&wave>0)gpu.shade(7,.54*diagonal,wave*.9)
+    else if(wave>0){
       ctx.save();ctx.globalAlpha=wave*.90;ctx.globalCompositeOperation='multiply'
       halo(0,0,.54*diagonal,[[0,'#ffdde4'],[.53,'#fa858b'],[1,'#290310']])
       ctx.restore()
     }
     regalia(t,fan)
-    ctx.restore()
+    if(!gpu)ctx.restore()
   }
 
   // A blink drawn with two ink arcs. The gold reel stays over the eyelids.
@@ -346,6 +383,11 @@ function makeIntro(canvas,images){
     const W=mix(from,g.W,land), H=W*images.shot.height/images.shot.width
     const left=mix(w*.5-from*.692,g.x,land)
     const top=mix(h*.5-from*.242,g.y,land)
+    if(gpu){
+      gpu.picture(radius,left,top,W,H,land<1?ramp(3.60,4.04,s):-1,g)
+      if(flight<.95)ring(0,0,radius,'#ffc274',Math.max(1,pupil*.011),(1-ramp(3.49,3.85,s))*.83)
+      return
+    }
     ctx.save()
     ctx.beginPath();ctx.arc(w/2,h/2,radius,0,tau);ctx.clip()
     ctx.clearRect(0,0,w,h)
@@ -370,8 +412,7 @@ function makeIntro(canvas,images){
     ctx.restore()
     if(flight<.95){
       ctx.save()
-      ctx.globalAlpha=(1-ramp(3.49,3.85,s))*.83
-      ring(w/2,h/2,radius,'#ffc274',Math.max(1,pupil*.011))
+      ring(w/2,h/2,radius,'#ffc274',Math.max(1,pupil*.011),(1-ramp(3.49,3.85,s))*.83)
       ctx.restore()
     }
   }
@@ -379,10 +420,12 @@ function makeIntro(canvas,images){
   return function render({width,height,ratio,s,t,clock,scene}){
     if(w!==width||h!==height)size(width,height,ratio)
     if(!featherTexture)makeTextures()
-    ctx.setTransform(d,0,0,d,0,0)
+    if(gpu)gpu.begin(w,h,d,featherTexture,lightStamp,images)
+    else ctx.setTransform(d,0,0,d,0,0)
     if(!scene){
       drawLashes(t,clock)
       seal(w*.5,h*.5,mark,t)
+      gpu?.finish()
       return
     }
     geometry=scene
@@ -391,25 +434,33 @@ function makeIntro(canvas,images){
     const lid=before+after
     const flight=ramp(3.38,4.20,s)
     const zoom=Math.pow(diagonal*.556/pupil,flight)
-    ctx.clearRect(0,0,w,h)
+    if(!gpu)ctx.clearRect(0,0,w,h)
     if(s<4.24 && pupil*.957*zoom<diagonal*.5+2){
-      ctx.save()
-      if(lid<1)eyelids(lid)
-      ctx.save()
-      ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-w/2,-h/2)
+      if(gpu)gpu.transform(zoom)
+      else{
+        ctx.save()
+        if(lid<1)eyelids(lid)
+        ctx.save()
+        ctx.translate(w/2,h/2);ctx.scale(zoom,zoom);ctx.translate(-w/2,-h/2)
+      }
       drawLashes(t,clock)
-      ctx.restore()
+      if(gpu)gpu.transform(1)
+      else ctx.restore()
       if(s>2.82)enterPicture(s,zoom,flight)
-      ctx.restore()
+      if(gpu){
+        if(lid<1)gpu.eyelids(lid)
+      }else ctx.restore()
     }
     // Keep the emblem fixed until the blink, then land it on the printed seal.
     const dock=ramp(2.80,3.67,s)
     const g=geometry
     const slide=mix(h/2,g.logoY,dock),x=mix(w/2,g.logoX,dock)
     const r=mix(mark,g.logoR,1-Math.pow(1-dock,1.42))
-    if(dock>0)disk(x,slide,r*mix(1.02,g.base/g.logoR,dock),'#100a0c')
+    const cx=gpu?x-w*.5:x,cy=gpu?slide-h*.5:slide
+    if(dock>0)disk(cx,cy,r*mix(1.02,g.base/g.logoR,dock),'#100a0c')
     seal(x,slide,r,t)
-    if(dock>.96) spark(x,slide-r*.66,r*.82,Math.pow(sin(Math.PI*clamp((s-3.66)/.85)),3))
+    if(dock>.96)spark(cx,cy-r*.66,r*.82,Math.pow(sin(Math.PI*clamp((s-3.66)/.85)),3))
+    gpu?.finish()
   }
 }
 

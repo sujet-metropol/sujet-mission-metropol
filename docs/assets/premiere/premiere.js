@@ -1,5 +1,5 @@
 const q=s=>document.querySelector(s)
-const canvas=q('#screen')
+let canvas=q('#screen')
 const stills=[q('#look'),q('#plume')]
 const logo=q('#gold'),entry=q('#intro')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -18,7 +18,7 @@ function useMainThread(){
 if(window.Worker && window.createImageBitmap && window.OffscreenCanvas &&
    OffscreenCanvas.prototype.transferToImageBitmap){
   try{
-    worker=new Worker('assets/premiere/paint.js')
+    worker=new Worker('assets/premiere/paint.js?v=3')
     worker.onmessage=({data:{id,bitmap,version}})=>players.get(id).present(bitmap,version)
     worker.onerror=worker.onmessageerror=useMainThread
   }catch{useMainThread()}
@@ -86,9 +86,9 @@ function createPlayer(id,target,onPaint){
     current=queued=drawLocal=null
     target.width=target.height=0
   }
-  async function reload(){
+  async function reload(parts=images){
     loading=true
-    await load(images)
+    await load(parts)
     loading=false
     flush()
   }
@@ -96,10 +96,54 @@ function createPlayer(id,target,onPaint){
   players.set(id,player)
   return player
 }
-const introPaint=createPlayer('intro',canvas,frame=>{
+// Draw straight into the visible surface on accelerated browsers. The worker
+// stays available for the deck and can take over at any point in the opening.
+function openingPlayer(onPaint){
+  const images={}
+  let gpu,paint,backup
+  function fallback(){
+    if(backup)return
+    const replacement=canvas.cloneNode(false)
+    canvas.replaceWith(replacement)
+    canvas=replacement
+    gpu=paint=null
+    backup=createPlayer('intro',canvas,onPaint)
+    backup.reload(images)
+  }
+  try{
+    if(!reduced.matches && typeof createFanRenderer==='function')gpu=createFanRenderer(canvas)
+  }catch{fallback()}
+  if(!gpu)return backup||createPlayer('intro',canvas,onPaint)
+  canvas.addEventListener('webglcontextlost',fallback,{once:true})
+  return {
+    get busy(){return !!backup?.busy},
+    get renderer(){return gpu?'webgl':'canvas'},
+    load(parts){
+      Object.assign(images,parts)
+      return backup?.load(parts)
+    },
+    draw(frame){
+      if(gpu){
+        try{
+          paint??=makeIntro(canvas,images,gpu)
+          paint(frame)
+          onPaint(frame)
+          return
+        }catch{fallback()}
+      }
+      backup.draw(frame)
+    },
+    release(){
+      if(backup)backup.release()
+      else{gpu.release();paint=null}
+    },
+    reload(){return backup?.reload()}
+  }
+}
+const introPaint=openingPlayer(frame=>{
   if(!live)return
   if(!page.classList.contains('exposed'))page.classList.add('exposed')
-  if(frame.scene)captions(frame.s)
+  if(frame.scene&&frame.s>=revealSteps[0])captions(frame.s)
 })
 
 // Advance the opening as the eye, poster and type finish loading.
@@ -129,10 +173,11 @@ function render(){
   introPaint.draw({width:innerWidth,height:innerHeight,ratio:devicePixelRatio,
     s:elapsed,...selectFrame(elapsed),scene:ready?geometry:null})
 }
-function run(now){
+function run(){
   raf=0
   if(!live||!fanReady||document.hidden)return
   if(introPaint.busy){raf=requestAnimationFrame(run);return}
+  const now=performance.now()
   const dt=last?Math.min(.125,(now-last)/1000):0
   last=now
   // Only fold the fan when the eye is decoded. Hold the feathered eye until
@@ -146,8 +191,8 @@ function run(now){
   raf=requestAnimationFrame(run)
 }
 function resume(){
-  last=0
   if(!live||!fanReady||document.hidden||raf)return
+  last=performance.now()
   raf=requestAnimationFrame(run)
 }
 function mountFan(){
@@ -188,22 +233,48 @@ const revealSteps=[3.78,3.85,3.94,4.01,4.08]
 let watchdog=0,geometry
 
 // Let the fan and crest finish before the two full-size prints compete for bandwidth.
-const printsLoaded=fanLoaded.then(()=>{
-  stills[0].src=stills[0].dataset.src
-  shot.src=portrait.dataset.src
-  return Promise.all([
-    stills[0].decode().then(()=>introPaint.load({eye:stills[0]})).then(()=>{eyeReady=true}),
-    shot.decode().then(()=>introPaint.load({shot}))
-  ])
-})
+async function loadPrint(key,image,url){
+  // Decode from the original response outside the animation callback. A DOM
+  // image can otherwise be decoded again on the UI thread during texImage2D.
+  let bitmap
+  if(live && introPaint.renderer==='webgl' && window.createImageBitmap){
+    try{
+      const response=await fetch(url)
+      if(!response.ok)throw Error('Missing artwork')
+      const file=await response.blob()
+      bitmap=await createImageBitmap(file,{premultiplyAlpha:'premultiply'})
+      if(key==='shot'){
+        // Use the very same bytes for the CSS poster at the end of the zoom.
+        const local=URL.createObjectURL(file)
+        portrait.style.setProperty('--mask','url("'+local+'")')
+        image.src=local
+        await image.decode()
+      }
+    }catch{bitmap=null}
+  }
+  if(!bitmap){
+    image.src=url
+    await image.decode()
+  }
+  if(key==='shot')portrait.classList.add('ready')
+  await introPaint.load({[key]:bitmap||image})
+}
+const printsLoaded=fanLoaded.then(()=>Promise.all([
+  loadPrint('eye',stills[0],stills[0].dataset.src).then(()=>{eyeReady=true}),
+  loadPrint('shot',shot,portrait.dataset.src)
+]))
 
-function measure(){
-  // Classic scrollbars take horizontal space. Overlay scrollbars measure zero.
+// Check the scrollbar before animation starts. Inserting a temporary element
+// while the eye texture uploads can force an extra layout in that frame.
+function measureGutter(){
   const gauge=document.createElement('div')
   gauge.style.cssText='position:fixed;visibility:hidden;width:100px;height:100px;overflow:scroll;pointer-events:none'
   document.body.append(gauge)
   page.style.setProperty('--scrollbar',(gauge.offsetWidth-gauge.clientWidth)+'px')
   gauge.remove()
+}
+measureGutter()
+function measure(){
   const b=brand.getBoundingClientRect(),sealBox=q('.seal').getBoundingClientRect()
   const rect=portrait.getBoundingClientRect()
   const imageRatio=shot.naturalWidth/shot.naturalHeight
@@ -230,6 +301,8 @@ function captions(s){
 function arrive(target='#premiere',focus=false){
   live=false
   introPaint.release()
+  const icon=q('link[rel=icon]')
+  if(icon.href!==logo.src)icon.href=logo.src
   entry.removeAttribute('aria-busy')
   main.removeAttribute('aria-busy')
   cancelAnimationFrame(raf);raf=0;last=0
@@ -263,7 +336,7 @@ function start(force=false){
   syncDeal()
   captions(0)
   if(ready){
-    measure();captions(0);render()
+    measure();render()
     resume()
   }else if(fanReady)mountFan()
 }
@@ -288,7 +361,7 @@ addEventListener('hashchange',()=>{
   requestAnimationFrame(syncDeal)
 })
 
-addEventListener('resize',()=>{reframe()})
+addEventListener('resize',()=>{if(live){measureGutter();reframe()}})
 if(live){
   main.inert=true
   main.setAttribute('aria-busy','true')
@@ -312,7 +385,7 @@ Promise.all([printsLoaded,fontsLoaded]).then(()=>{
   ready=true
   if(live){
     if(skipRequested){finishOpening();return}
-    reframe()
+    measure()
     resume()
   }
 }).catch(failOpen)
@@ -497,10 +570,11 @@ async function prepareEngraving(){
 }
 async function prep(){
   if(live)await printsLoaded.catch(()=>{})
-  prepareEngraving().catch(()=>{})
   for(const card of cards){
     await screenActs.prepare(card).catch(()=>{})
     await new Promise(resolve=>requestAnimationFrame(resolve))
+    // Let the eye upload finish before rasterising the ornate card back.
+    if(card===cards[0])prepareEngraving().catch(()=>{})
   }
   // The finale was hidden while the opening played. Warm its image before
   // the last card lifts so that the cast appears on cue on slower networks.

@@ -7,7 +7,8 @@
 .opening-film .synopsis>*{opacity:0;will-change:opacity,transform}
 .opening-film body{padding-inline-end:var(--scrollbar,0px)}
 /* Keep the initial fetch focused on the first frame. */
-.opening-film:not(.exposed) .mask{background-image:none}
+.opening-film .mask{background-image:none}
+.opening-film .mask.ready{background-image:var(--mask)}
 .opening-film .act,.opening-film .company{display:none!important}
 
 @font-face{font-family:Body;src:url(../fonts/manrope-latin.woff2)}
