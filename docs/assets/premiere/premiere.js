@@ -18,14 +18,25 @@ function useMainThread(){
 if(window.Worker && window.createImageBitmap && window.OffscreenCanvas &&
    OffscreenCanvas.prototype.transferToImageBitmap){
   try{
-    worker=new Worker('assets/premiere/paint.js?v=3')
-    worker.onmessage=({data:{id,bitmap,version}})=>players.get(id).present(bitmap,version)
+    worker=new Worker('assets/premiere/paint.js?v=4')
+    worker.onmessage=({data:{id,bitmap,version,accelerated}})=>players.get(id).present(bitmap,version,accelerated)
     worker.onerror=worker.onmessageerror=useMainThread
   }catch{useMainThread()}
 }
 function createPlayer(id,target,onPaint){
   const images={}
-  let drawLocal,current,queued,loading=false,version=0
+  let drawLocal,current,queued,loading=false,version=0,renderer='canvas'
+  let display
+  // A canvas cannot switch from bitmaprenderer to 2D. Keep the last frame
+  // visible until we actually need to paint locally after a worker failure.
+  function useCanvas(){
+    if(display){
+      const local=target.cloneNode(false)
+      target.replaceWith(local)
+      target=local
+    }
+    display=null
+  }
   async function load(sources){
     Object.assign(images,sources)
     if(!worker)return
@@ -44,6 +55,8 @@ function createPlayer(id,target,onPaint){
   function draw(frame){
     if(loading||current){queued=frame;return}
     if(!worker){
+      useCanvas()
+      renderer='canvas'
       drawLocal??=createPainter(target,id,images)
       drawLocal(frame)
       onPaint(frame)
@@ -60,17 +73,28 @@ function createPlayer(id,target,onPaint){
       draw(next)
     }
   }
-  function present(bitmap,sequence){
+  function present(bitmap,sequence,accelerated){
     if(sequence!==version){bitmap.close();return}
     if(current){
+      renderer=accelerated?'webgl':'canvas'
       if(target.width!==bitmap.width||target.height!==bitmap.height){
         target.width=bitmap.width
         target.height=bitmap.height
       }
-      const g=target.getContext('2d')
-      g.globalCompositeOperation='copy'
-      g.drawImage(bitmap,0,0)
-      g.globalCompositeOperation='source-over'
+      // Hand over the finished portrait without copying a full image back
+      // through the CPU. Two such images can be visible during a turn.
+      if(id!=='intro'&&display===undefined){
+        try{display=target.getContext('bitmaprenderer')}catch{display=null}
+      }
+      if(display){
+        try{display.transferFromImageBitmap(bitmap)}catch{useCanvas()}
+      }
+      if(!display){
+        const g=target.getContext('2d')
+        g.globalCompositeOperation='copy'
+        g.drawImage(bitmap,0,0)
+        g.globalCompositeOperation='source-over'
+      }
       onPaint(current)
     }
     bitmap.close()
@@ -92,7 +116,12 @@ function createPlayer(id,target,onPaint){
     loading=false
     flush()
   }
-  const player={draw,load,present,fallback,release,reload,get busy(){return !!current||loading}}
+  const player={
+    draw,load,present,fallback,release,reload,
+    get busy(){return !!current||loading},
+    get renderer(){return renderer},
+    get frame(){return target}
+  }
   players.set(id,player)
   return player
 }
@@ -418,7 +447,7 @@ const screenActs=(()=>{
       if(c.magic.length)trick(c,u)
     })
     await paint.load({pic})
-    c.film={id,paint,frame,last:-1}
+    c.film={id,paint,get frame(){return paint.frame},last:-1}
     if(!live&&!c.el.hidden)invalidateDeal()
   }
   function render(c,u,cw){
@@ -456,7 +485,8 @@ const screenActs=(()=>{
 function createPortraitPlayer(cards){
   const periods={risk:4880,eka:4480,ziad:3780,muniqa:5360,lilia:5020,liona:4610,ray:4330,maxim:5140}
   const phases=new Map(cards.map(c=>[c,.218]))
-  let visibleCards=[],animation=0,lastPaint=null,width=0
+  const interval=1000/60
+  let visibleCards=[],animation=0,lastPaint=null,nextPaint=0,width=0
   function paint(c,delta){
     if(!c.film)return
     const u=(phases.get(c)+delta/periods[c.film.id])%1
@@ -470,10 +500,12 @@ function createPortraitPlayer(cards){
   function run(now){
     animation=0
     if(document.hidden||!visibleCards.length||!playing||live)return stop()
-    // Limit portrait work to film cadence. Card transforms use the display clock.
+    // Keep the 60 Hz deadline separate from each act's elapsed time. Carry
+    // fractional frames over on 90/120 Hz screens without replaying a backlog.
     const delta=lastPaint==null?0:now-lastPaint
-    if(lastPaint==null||delta>=1000/30-1){
+    if(lastPaint==null||now>=nextPaint-1){
       for(const c of visibleCards)paint(c,clamp(delta,0,95))
+      nextPaint=(lastPaint==null||now-nextPaint>=interval?now:nextPaint)+interval
       lastPaint=now
     }
     animation=requestAnimationFrame(run)

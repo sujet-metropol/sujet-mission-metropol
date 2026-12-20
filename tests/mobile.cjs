@@ -38,8 +38,16 @@ async function check(browser) {
     const original = CanvasRenderingContext2D.prototype.drawImage
     CanvasRenderingContext2D.prototype.drawImage = function (source, ...args) {
       const result = original.call(this, source, ...args)
-      if (source instanceof ImageBitmap) record(this.canvas)
+      if (source instanceof ImageBitmap ||
+          (source instanceof HTMLImageElement && this.canvas.classList.contains('solo'))) record(this.canvas)
       return result
+    }
+    if (window.ImageBitmapRenderingContext) {
+      const transfer = ImageBitmapRenderingContext.prototype.transferFromImageBitmap
+      ImageBitmapRenderingContext.prototype.transferFromImageBitmap = function (bitmap) {
+        transfer.call(this, bitmap)
+        record(this.canvas)
+      }
     }
     if (window.WebGL2RenderingContext) {
       const flush = WebGL2RenderingContext.prototype.flush
@@ -77,9 +85,12 @@ async function check(browser) {
     }, {}, i)
     await page.touchscreen.tap(195, 422)
     await page.evaluate(i => framesPainted.delete(cards[i].film.frame), i)
-    await page.waitForFunction(i => framesPainted.get(cards[i].film.frame)?.length >= 16, {}, i)
-    const frames = await page.evaluate(i => framesPainted.get(cards[i].film.frame), i)
+    await page.waitForFunction((i, count) => framesPainted.get(cards[i].film.frame)?.length >= count,
+      {}, i, vulkan ? 60 : 32)
+    // Discard the first delivery, which may have been queued during the turn.
+    const frames = await page.evaluate(i => framesPainted.get(cards[i].film.frame).slice(1), i)
     rates.push(fps(frames))
+    if (vulkan) assert.equal(await page.evaluate(i => cards[i].film.paint.renderer, i), 'webgl')
     if (i === 5) {
       for (const viewport of [{ ...phone, width: 844, height: 390, isLandscape: true }, phone]) {
         await page.setViewport(viewport)
@@ -89,6 +100,24 @@ async function check(browser) {
     }
   }
   console.log('Portraits (fps)', rates.join(', '))
+  if (vulkan) {
+    assert(Math.min(...rates) >= 52, 'Check every accelerated portrait for frame drops')
+    // Reclaim the worker's context at the next draw. The same act must keep
+    // delivering frames with the 2D painter and its existing set of prints.
+    const painter = page.workers().find(w => w.url().includes('/paint.js'))
+    await painter.evaluate(() => {
+      const prototype = WebGL2RenderingContext.prototype
+      const draw = prototype.drawArrays
+      prototype.drawArrays = function (...args) {
+        prototype.drawArrays = draw
+        draw.apply(this, args)
+        this.getExtension('WEBGL_lose_context').loseContext()
+      }
+    })
+    await page.waitForFunction('worker && cards[7].film.paint.renderer === "canvas"')
+    await page.evaluate(() => framesPainted.delete(cards[7].film.frame))
+    await page.waitForFunction('framesPainted.get(cards[7].film.frame)?.length >= 5')
+  }
   assert(rates.slice().sort((a, b) => a - b)[3] >= 24, 'Check for sustained portrait frame drops')
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
   await page.waitForFunction('!document.querySelector(".company").hidden')

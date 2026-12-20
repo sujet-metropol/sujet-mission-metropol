@@ -508,16 +508,23 @@ function impression(photo,ink,outline,solid){
   return sheet
 }
 
-function makePortrait(frame,id,pic){
+function makePortrait(canvas,id,pic){
   const colors=tones[id].map(color=>impression(pic,color,id==='ziad',id==='lilia'||id==='risk'))
   const rim=['risk','lilia','maxim'].includes(id)?impression(pic,'#ffe495',true):null
-  const g=frame.getContext('2d')
-  return function render({width,u}){
+  return function render({width,u},gpu){
+    const frame=gpu?.frame||canvas
+    const g=gpu||canvas.getContext('2d')
     if(frame.width!==width){frame.width=width;frame.height=width*1.5}
-    g.setTransform(width/720,0,0,width/720,0,0);g.clearRect(0,0,720,1080)
+    if(gpu)gpu.begin(id)
+    else{g.setTransform(width/720,0,0,width/720,0,0);g.clearRect(0,0,720,1080)}
     const [fx,fy]=focus[id],h=720*pic.height/pic.width
     function draw(source,x,y,z,alpha=1,angle=0,mirror=false){
       if(alpha<.005)return
+      if(gpu){
+        const sx=mirror?-z:z
+        gpu.draw(source,x,y,720*sx,h*z,fx*sx,fy*z,angle*pi/180,alpha)
+        return
+      }
       g.save();g.globalAlpha=clamp(alpha)
       g.translate(x,y);g.rotate(angle*pi/180);g.scale(mirror?-z:z,z)
       g.drawImage(source,-fx,-fy,720,h)
@@ -535,6 +542,7 @@ function makePortrait(frame,id,pic){
 // Directional lamp, foil reflections and lens glints in card coordinates.
 function lamp(g,x,y,w,h,color,amount,angle=0){
   if(amount<.005)return
+  if(g.lamp)return g.lamp(x,y,w,h,color,amount,angle)
   g.save()
   g.translate(x,y);g.rotate(angle);g.scale(w,h)
   const grad=g.createRadialGradient(0,0,.03,0,0,1)
@@ -546,6 +554,7 @@ function lamp(g,x,y,w,h,color,amount,angle=0){
 function flash(g,x,y,r,level,angle=0){
   if(level<.005)return
   lamp(g,x,y,r,r,'#ffb44c',.68*level)
+  if(g.flash)return g.flash(x,y,r,level,angle)
   g.save();g.translate(x,y);g.rotate(angle)
   g.globalAlpha=clamp(level);g.fillStyle='#fffee6'
   for(let i=0;i<2;i++){
@@ -626,13 +635,17 @@ const shots={
       const s=gate(u,.09+k*.069,.27+k*.094,.59+k*.047,.75+k*.058)
       if(s<.008)continue
       const base=112+203*k
-      g.save()
-      g.beginPath();g.moveTo(419,base+53)
-      g.lineTo(720,base+4);g.lineTo(720,base+4+193*s)
-      g.lineTo(419,base+53+193*s);g.closePath();g.clip()
-      g.fillStyle='#071824';g.fillRect(410,base,316,262)
+      if(g.crop)g.crop(419,base+53,193*s,-49/301)
+      else{
+        g.save()
+        g.beginPath();g.moveTo(419,base+53)
+        g.lineTo(720,base+4);g.lineTo(720,base+4+193*s)
+        g.lineTo(419,base+53+193*s);g.closePath();g.clip()
+        g.fillStyle='#071824';g.fillRect(410,base,316,262)
+      }
       draw(colors[k%2],558,base+122+(1-s)*136+42*(u-.5),.72,1)
-      g.restore()
+      if(g.crop)g.crop()
+      else g.restore()
     }
     return {x,y,z}
   },
@@ -668,10 +681,14 @@ const accents={
   },
   lilia({g,x,y,z,u,draw,rim}){
     const t=ramp(.22,.80,u)
-    g.save()
-    g.beginPath();g.rect(0,970*t-100,720,138);g.clip()
+    if(g.crop)g.crop(0,970*t-100,138)
+    else{
+      g.save()
+      g.beginPath();g.rect(0,970*t-100,720,138);g.clip()
+    }
     draw(rim,x,y,z*1.017,.88*gate(u,.21,.33,.68,.8))
-    g.restore()
+    if(g.crop)g.crop()
+    else g.restore()
     flash(g,x-210*z,y+19*z,85,bell(u,.52,.082),-.18)
   },
   maxim({g,x,y,z,u}){
@@ -691,6 +708,14 @@ if(typeof document==='undefined'){
   // The portraits share one scratch surface. Each transfer hands that frame
   // to the page and leaves the surface clear for the next portrait.
   const portraitFrame=surface(2,3)
+  let gpu
+  function prepareDeck(){
+    if(typeof WebGL2RenderingContext==='undefined')return null
+    try{
+      importScripts('portraits.js')
+      return createPortraitGPU()
+    }catch{return null}
+  }
   self.onmessage=({data:{id,images,frame,release,version}})=>{
     if(release){
       scenes.delete(id)
@@ -703,11 +728,29 @@ if(typeof document==='undefined'){
     }
     if(images){
       Object.assign(scene.images,images)
+      // Prepare each set of prints as its photo arrives, before the first turn.
+      // Avoid delaying a 2D opening with shader setup or background drawing.
+      if(id!=='intro'){
+        if(gpu===undefined)gpu=scenes.has('intro')?null:prepareDeck()
+        if(gpu)scene.draw=createPainter(scene.canvas,id,scene.images)
+      }
       return
     }
     scene.draw??=createPainter(scene.canvas,id,scene.images)
-    scene.draw(frame)
-    const bitmap=scene.canvas.transferToImageBitmap()
-    self.postMessage({id,bitmap,version},[bitmap])
+    let bitmap
+    if(id!=='intro'&&gpu){
+      try{
+        scene.draw(frame,gpu)
+        bitmap=gpu.frame.transferToImageBitmap()
+      }catch{
+        // A reclaimed context leaves the originals and tinted prints intact.
+        gpu=null
+      }
+    }
+    if(!bitmap){
+      scene.draw(frame)
+      bitmap=scene.canvas.transferToImageBitmap()
+    }
+    self.postMessage({id,bitmap,version,accelerated:id!=='intro'&&!!gpu},[bitmap])
   }
 }
