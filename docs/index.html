@@ -1,691 +1,254 @@
 <!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Миссия Метрополь · SUJET</title><meta name="theme-color" content="#10090b">
+<script>
+const page=document.documentElement
+const navType=performance.getEntriesByType('navigation')[0]?.type
+const premiereRefresh=location.hash==='#premiere' && navType==='reload'
+const shouldPlay=(premiereRefresh||!['#artists','#guests','#premiere'].includes(location.hash)) && !matchMedia('(prefers-reduced-motion: reduce)').matches
+if(shouldPlay) page.classList.add('opening-film')
+</script>
+<meta name="description" content="Миссия Метрополь · Иммерсивный вечер SUJET. 16 января 2027, Шаляпин Бар, отель «Метрополь», Москва. Сбор гостей в 19:00 МСК.">
+<meta property="og:title" content="Миссия Метрополь · SUJET">
+<meta property="og:description" content="16 января 2027 · Шаляпин Бар, отель «Метрополь», Москва · 19:00 МСК">
+<meta property="og:image" content="https://sujet-metropol.github.io/sujet-mission-metropol/assets/paper-mask.webp">
+<link rel="icon" href="assets/premiere/crest.webp" type="image/webp">
+<link rel="preload" as="image" href="assets/premiere/fan.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/premiere/crest.webp" fetchpriority="high">
+<link rel="stylesheet" href="assets/premiere/premiere.css">
+<script defer src="assets/premiere/premiere.js" onerror="document.documentElement.classList.remove('opening-film')"></script>
+</head>
+<body>
+<a id="intro" href="#premiere" aria-label="Пропустить заставку и открыть «Миссия Метрополь»">
+<canvas id="screen" aria-hidden="true"></canvas></a>
+<div hidden>
+ <img id="gold" src="assets/premiere/crest.webp" alt="">
+ <img id="plume" src="assets/premiere/fan.webp" alt="">
+ <img id="look" src="assets/premiere/look.webp" alt="">
+</div>
+<svg height="0" width="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+  <symbol id="down" viewBox="0 0 16 24"><path d="M8 1V22M1 15L8 22L15 15" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="save" viewBox="0 0 22 22"><path d="M11 1V15M5 9L11 15L17 9M2 14V20H20V14" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="out" viewBox="0 0 22 22"><path d="M4 18L18 4M4 4H18V18" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="heart" viewBox="0 0 100 100"><path d="M50 95C37 68 3 57 3 29C3 1 36 -4 50 21C62 -4 97 1 97 29C97 54 63 69 50 95Z"/></symbol>
+  <symbol id="spade" viewBox="0 0 100 100"><path d="M50 2C41 20 4 38 4 59C4 83 30 88 46 69Q45 87 30 96H70Q55 87 54 69C70 88 96 83 96 59C96 37 61 24 50 2Z"/></symbol>
+  <symbol id="club" viewBox="0 0 100 100"><path d="M47 64C38 91 2 85 2 61C2 45 18 35 33 42C16 26 26 2 50 2S84 26 67 42C82 35 98 45 98 61C98 85 62 91 53 64Q54 87 69 96H31Q46 87 47 64Z"/></symbol>
+  <symbol id="diamond" viewBox="0 0 100 100"><path d="M50 0Q35 28 8 50Q35 72 50 100Q65 72 92 50Q65 28 50 0"/></symbol>
+  <linearGradient id="leaf" x2="95%" y2="65%">
+    <stop stop-color="#b17138"/><stop offset=".14" stop-color="#fff5c3"/><stop offset=".37" stop-color="#c78741"/><stop offset=".58" stop-color="#f9dda0"/><stop offset=".72" stop-color="#9f5830"/><stop offset=".89" stop-color="#eeb96a"/><stop offset="1" stop-color="#fff0b8"/>
+  </linearGradient>
+  <radialGradient id="flare"><stop stop-color="#fff8d9"/><stop offset=".12" stop-color="#ffcb7a" stop-opacity=".85"/><stop offset="1" stop-color="#ff7237" stop-opacity="0"/></radialGradient>
+  <symbol id="light" viewBox="0 0 100 100"><circle fill="url(#flare)" cx="50" cy="50" r="50"/><path fill="#fffbed" d="M50 0C52 47 52 47 100 50C52 53 52 53 50 100C48 53 48 53 0 50C48 47 48 47 50 0Z"/></symbol>
+  <g id="crown" fill="none" stroke="url(#leaf)">
+    <path d="M21 193V36Q21 21 36 21H248L276 36H324L352 21H509Q579 21 579 91V357" stroke-width="1.7"/>
+    <path d="M21 182L31 164V151Q31 134 50 127Q69 121 69 96V57Q69 31 96 31H250L276 46H324L350 31H502Q569 31 569 98V333" stroke-width="1.15"/>
+    <path d="M183 21H259L277 30H323L341 21H417M31 117Q59 117 59 91V55M509 40Q560 40 560 93M526 51Q546 58 550 80" stroke-width="1.45"/>
+    <path d="M300 10L307 23L300 36L293 23Z" fill="#ffda91" stroke="none"/>
+    <path d="M290 23H265M310 23H335M45 95L42 106L39 95L42 84Z" stroke="#fdd897"/>
+  </g>
+  <symbol id="edge" viewBox="0 0 600 900">
+    <g fill="none" stroke="url(#leaf)">
+      <rect x="3" y="3" width="594" height="894" rx="33" stroke-width="6"/>
+      <rect x="11" y="11" width="578" height="878" rx="26" stroke-width="1.5"/>
+      <rect x="16" y="16" width="568" height="868" rx="22" stroke-width="2" stroke-dasharray="1 5"/>
+      <path d="M21 187V552M579 348V713" stroke="#ecb572" stroke-width="1.8"/>
+    </g>
+    <use href="#crown"/><use href="#crown" transform="rotate(180 300 450)"/>
+  </symbol>
+  <pattern id="filigree" width="64" height="90" patternUnits="userSpaceOnUse">
+    <path d="M0 0Q9 27 32 45Q55 27 64 0Q43 16 32 45Q43 74 64 90Q55 63 32 45Q9 63 0 90Q21 74 32 45Q21 16 0 0" fill="none" stroke="#deb26c" stroke-width="1"/>
+    <path d="M32 17L36 24L32 32L28 24ZM32 58L36 66L32 73L28 66Z" fill="#ffdc99"/>
+  </pattern>
+  <symbol id="reverse" viewBox="0 0 600 900">
+    <rect width="600" height="900" rx="35" fill="#400b18"/>
+    <rect x="12" y="12" width="576" height="876" rx="22" fill="url(#filigree)" opacity=".59"/>
+    <rect x="44" y="44" width="512" height="812" rx="75" fill="none" stroke="#fad591" stroke-width="4"/>
+    <path d="M300 44Q307 182 456 234Q553 262 555 450Q553 638 456 666Q307 718 300 856Q293 718 144 666Q47 638 45 450Q47 262 144 234Q293 182 300 44Z" fill="#240e13" stroke="url(#leaf)" stroke-width="5"/>
+    <ellipse cx="300" cy="450" rx="234" ry="298" fill="url(#filigree)" stroke="#ce9658" stroke-width="5"/>
+    <ellipse cx="300" cy="450" rx="217" ry="282" fill="none" stroke="#ffd99b" stroke-width="8" stroke-dasharray="1.2 6"/>
+    <use href="#edge" width="600" height="900"/>
+  </symbol>
+</defs></svg>
 
-<html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1" name="viewport" />
-    <meta content="#160c0c" name="theme-color" />
-    <meta
-      content="Миссия Метрополь — иммерсивный вечер Сюжет по мотивам «Казино Рояль». 16 января 2027, Шаляпин Бар, Москва."
-      name="description"
-    />
-    <title>Миссия Метрополь — Сюжет</title>
-    <script>
-      // Choose the first frame before the poster paints. Hash links open their own destination.
-      (() => {
-        if (
-          location.hash ||
-          performance.getEntriesByType("navigation")[0]?.type === "back_forward"
-        )
-          return;
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        try {
-          if (sessionStorage.getItem("sujet-motion") === "off") return;
-        } catch {}
-        document.documentElement.dataset.wheelIntro = "staged";
-        // Keep the poster accessible if its deferred script fails to initialise.
-        setTimeout(() => {
-          if (document.documentElement.dataset.wheelIntro === "staged")
-            delete document.documentElement.dataset.wheelIntro;
-        }, 4000);
-      })();
-    </script>
-    <link href="assets/mark.svg" rel="icon" type="image/svg+xml" />
-    <link href="assets/fonts/fonts.css" rel="stylesheet" />
-    <link href="style.css" rel="stylesheet" />
-    <link
-      as="image"
-      href="assets/wheel-first.webp"
-      fetchpriority="high"
-      rel="preload"
-    />
-    <script defer="" src="motion.js?v=16-01"></script>
-    <link href="assets/fonts/oswald.css" rel="stylesheet" />
-    <link href="editions.css?v=16-01" rel="stylesheet" />
-    <script defer="" src="editions.js?v=16-01"></script>
-    <link href="show.css?v=16-01" rel="stylesheet" />
-    <link href="wheel.css?v=16-01" rel="stylesheet" />
-    <script defer="" src="show.js?v=16-01"></script>
-  </head>
-  <body class="ruby-page" id="inside">
-    <a class="skip" href="#main">К содержанию</a>
-    <header class="mast">
-      <div class="mast-in">
-        <a aria-label="Сюжет — главная" class="brand" href="index.html"
-          ><svg
-            aria-hidden="true"
-            class="monogram"
-            fill="none"
-            viewbox="0 0 58 58"
-          >
-            <g stroke="currentColor">
-              <circle cx="28" cy="29" r="21.5" stroke-width="1"></circle>
-              <path
-                d="M39 18c-12-9-24 0-23 13 1 13 15 16 24 7-9 5-18 2-19-8-1-12 9-17 18-12Z"
-                fill="currentColor"
-                stroke-width=".5"
-              ></path>
-              <path
-                d="m28 0 1.3 14-1.3 6-1.4-6zM0 29l13-1.2 8 1.2-8 1.2zm28 29-1.4-13 1.4-7 1.3 7zm30-29-14 1.3-7-1.3 7-1.3z"
-                fill="currentColor"
-                stroke-width=".4"
-              ></path>
-              <path d="M28 9v40M9 29h40" stroke-width=".55"></path>
-            </g></svg
-          ><span>СЮЖЕТ</span></a
-        >
-        <nav aria-label="Основная навигация" class="desktop-nav">
-          <a href="index.html#evening">О вечере</a
-          ><a href="programme.html">Программа</a
-          ><a href="artists.html">Артисты</a><a href="films.html">Кинозал</a>
-        </nav>
-        <div class="mast-end">
-          <noscript
-            ><a class="static-menu" href="#page-navigation">Меню</a></noscript
-          >
-          <button
-            aria-label="Приостановить движение"
-            aria-pressed="false"
-            class="motion-toggle"
-            data-motion=""
-            type="button"
-          >
-            <svg
-              aria-hidden="true"
-              class="icon"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.55"
-              viewbox="0 0 24 24"
-            >
-              <path d="M8 5v14m8-14v14"></path>
-            </svg>
-          </button>
-          <a class="guest-link" href="guest.html"
-            >Гостям
-            <svg
-              aria-hidden="true"
-              class="icon"
-              fill="none"
-              focusable="false"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              viewbox="0 0 24 24"
-            >
-              <path d="M6 18 18 6M6 6h12v12"></path></svg></a
-          ><button
-            aria-controls="mobile-nav"
-            aria-expanded="false"
-            aria-label="Открыть меню"
-            class="menu-button round"
-            type="button"
-          >
-            <svg
-              aria-hidden="true"
-              class="icon"
-              fill="none"
-              focusable="false"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              viewbox="0 0 24 24"
-            >
-              <path d="M3 8h18M3 16h18"></path>
-            </svg>
-          </button>
+<main>
+<div id="reel">
+ <div class="stage">
+  <section id="premiere" tabindex="-1" aria-label="Миссия Метрополь">
+   <div class="mask" role="img" aria-label="Афиша с дамой в чёрной маске и червовым тузом"></div>
+   <div class="glints" aria-hidden="true"><i></i><i></i><i></i></div>
+   <a id="brand" href="#intro" aria-label="SUJET — повторить заставку"><span class="seal"></span></a>
+   <div class="synopsis">
+    <h1><em>Миссия</em> <b>Метрополь</b></h1>
+    <div class="facts">
+      <time datetime="2027-01-16T19:00:00+03:00">16 января 2027</time>
+      <span>Сбор гостей в 19:00 МСК</span>
+    </div>
+    <p>Шаляпин Бар <i>·</i> Отель «Метрополь»</p>
+    <a class="onward" href="#artists">Артисты вечера <svg aria-hidden="true"><use href="#down"/></svg></a>
+   </div>
+  </section>
+  <section id="cast" aria-labelledby="cast-title">
+   <h2 class="sr" id="cast-title">Артисты вечера</h2>
+   <div class="deck" aria-hidden="true"><svg aria-hidden="true" class="back"><use href="#reverse"/></svg><svg aria-hidden="true" class="back"><use href="#reverse"/></svg><svg aria-hidden="true" class="back"><use href="#reverse"/></svg><svg aria-hidden="true" class="back"><use href="#reverse"/></svg></div>
+   <div class="ace" aria-hidden="true"><svg><use href="#heart"/></svg><i><svg><use href="#edge"/></svg><svg class="pip"><use href="#heart"/></svg><svg class="pip second"><use href="#heart"/></svg></i></div>
+   <article class="act risk" style="--lit:#ff982f;--ink:#ab2b0d;--echo:#ffd679;--sign:16cqw;--portrait:var(--risk)">
+      <div class="wings" aria-hidden="true"><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">RISK</text></svg><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">AGENTS</text></svg></div>
+      <div class="card">
+        <div class="stock">
+          <div class="inktype"><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">RISK</text></svg><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">AGENTS</text></svg></div>
+          <div class="shadow double"></div><div class="shadow single"></div>
+          <div class="player"></div>
+
+          <div class="dim"></div>
+          <div class="foil"></div>
+          <svg aria-hidden="true" class="edge"><use href="#edge"/></svg>
+          <svg aria-hidden="true" class="pip"><use href="#heart"/></svg><svg aria-hidden="true" class="pip second"><use href="#heart"/></svg>
+          <div class="caption"><h3>Risk Agents</h3><span>Музыкальная группа</span></div>
+          <svg aria-hidden="true" class="shine"><use href="#light"/></svg>
         </div>
       </div>
-      <nav aria-label="Меню" class="mobile-nav" hidden="" id="mobile-nav">
-        <a href="index.html#evening">О вечере</a
-        ><a href="programme.html">Программа</a><a href="artists.html">Артисты</a
-        ><a href="films.html">Кинозал</a><a href="guest.html">Гостям</a
-        ><a href="#editions">Три афиши</a>
-      </nav>
-      <nav class="edition-switch" aria-label="Выбрать афишу">
-        <a href="index.html" aria-current="page">Рулетка</a
-        ><a href="cinema.html">Титры</a><a href="key.html">Ночной ключ</a>
-      </nav>
-    </header>
-    <main id="main">
-      <section aria-label="Миссия Метрополь" class="premiere" data-stage="ruby">
-        <span class="overture-brand" aria-hidden="true">СЮЖЕТ</span>
-        <button type="button" class="overture-skip">
-          <span>Пропустить заставку <i aria-hidden="true">↗</i></span>
-        </button>
-        <div class="wheel-set">
-          <div class="wheel-bowl">
-            <img
-              class="wheel-base"
-              src="assets/wheel-first.webp"
-              alt=""
-              fetchpriority="high"
-            />
-            <nav
-              class="wheel-well"
-              id="wheel-contents"
-              aria-label="Предметы в рулетке"
-              inert
-            >
-              <img
-                class="well-lining"
-                src="assets/wheel-compartment.webp"
-                alt=""
-                decoding="async"
-              />
-              <a
-                class="wheel-object pocket-watch"
-                href="programme.html#ouverture"
-                ><span>Программа <i aria-hidden="true">↗</i></span></a
-              >
-              <a class="wheel-object pocket-mic" href="artists.html"
-                ><span>Артисты <i aria-hidden="true">↗</i></span></a
-              >
-              <a
-                class="wheel-object pocket-vesper"
-                href="guest.html"
-                aria-label="Гостям — бокал Веспер"
-                ><span>Гостям <i aria-hidden="true">↗</i></span></a
-              >
-            </nav>
-            <div class="wheel-lid" aria-hidden="true">
-              <div class="wheel-face">
-                <img class="wheel-rotor" src="assets/wheel-first.webp" alt="" />
-              </div>
-              <div class="wheel-lid-back"></div>
-            </div>
-            <div class="wheel-track" aria-hidden="true">
-              <i class="wheel-ball"></i>
-            </div>
-            <div class="wheel-result" aria-hidden="true">
-              <i class="date-ground"></i><span class="winning-day">16</span
-              ><span class="winning-date">.01.2027</span>
-            </div>
-            <div class="showdown" aria-hidden="true">
-              <span class="playing-card five"
-                ><span class="card-flip"
-                  ><span class="card-back"></span
-                  ><span class="card-front"
-                    ><b>5<i>♠</i></b
-                    ><span class="pips"
-                      ><i style="grid-area: 1 / 1">♠</i
-                      ><i style="grid-area: 1 / 3">♠</i
-                      ><i style="grid-area: 3 / 2">♠</i
-                      ><i style="grid-area: 5 / 1">♠</i
-                      ><i style="grid-area: 5 / 3">♠</i></span
-                    ><b>5<i>♠</i></b></span
-                  ></span
-                ></span
-              ><span class="playing-card seven"
-                ><span class="card-flip"
-                  ><span class="card-back"></span
-                  ><span class="card-front"
-                    ><b>7<i>♠</i></b
-                    ><span class="pips"
-                      ><i style="grid-area: 1 / 1">♠</i
-                      ><i style="grid-area: 1 / 3">♠</i
-                      ><i style="grid-area: 2 / 2">♠</i
-                      ><i style="grid-area: 3 / 1">♠</i
-                      ><i style="grid-area: 3 / 3">♠</i
-                      ><i style="grid-area: 5 / 1">♠</i
-                      ><i style="grid-area: 5 / 3">♠</i></span
-                    ><b>7<i>♠</i></b></span
-                  ></span
-                ></span
-              >
-            </div>
-            <div class="chip-release" aria-hidden="true">
-              <i class="chip-socket"></i>
-              <img
-                src="assets/dealer-chip.webp"
-                class="dealer-chip chip-bed"
-                alt=""
-              />
-              <img
-                src="assets/dealer-chip.webp"
-                class="dealer-chip chip-second"
-                alt=""
-              />
-              <div class="chip-runner">
-                <img src="assets/dealer-chip.webp" class="dealer-chip" alt="" />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="ruby-credit">
-          <time datetime="2027-01-16T19:00:00+03:00">16.01.2027</time
-          ><span>Шаляпин Бар<br />Москва · 19:00</span>
-        </div>
-        <div class="ruby-headline">
-          <h1 aria-label="Миссия Метрополь">
-            <em>Миссия</em
-            ><span aria-hidden="true" class="glyphs"
-              ><b style="--i: 0">М</b><b style="--i: 1">е</b
-              ><b style="--i: 2">т</b><b style="--i: 3">р</b
-              ><b style="--i: 4">о</b><b style="--i: 5">п</b
-              ><b style="--i: 6">о</b><b style="--i: 7">л</b
-              ><b style="--i: 8">ь</b></span
-            >
-          </h1>
-        </div>
-        <div class="wheel-caption" aria-hidden="true">
-          <em>Миссия</em><span>Метрополь</span>
-        </div>
-        <div class="ruby-lower">
-          <div class="wheel-controls">
-            <p>
-              <span class="wheel-synopsis"
-                >Киношоу по мотивам «Казино Рояль» (2006)</span
-              ><span class="wheel-hint">Выберите предмет в тайнике</span>
-            </p>
-            <button
-              type="button"
-              class="wheel-action"
-              aria-controls="wheel-contents"
-              aria-expanded="false"
-              hidden
-            >
-              <span
-                ><b data-wheel-label>Открыть рулетку</b>
-                <i aria-hidden="true">↗</i></span
-              >
-            </button>
-            <noscript
-              ><a class="wheel-action" href="#chapters"
-                ><span>Разделы вечера ↗</span></a
-              ></noscript
-            >
-            <a class="watch spy-watch" data-trailer="" href="films.html#teaser">
-              <span class="field-phone" aria-hidden="true">
-                <img src="assets/field-phone.webp" alt="" />
-                <span class="phone-screen"><i></i></span>
-              </span>
-              <span class="transmission"
-                ><small>Входящее</small>Смотреть тизер ↗</span
-              >
-            </a>
-          </div>
-        </div>
-      </section>
-      <nav class="casting" aria-label="Артисты вечера">
-        <div class="crawl">
-          <span
-            ><a href="artists.html#dikins">DIKINS</a><i aria-hidden="true">✦</i
-            ><a href="artists.html#risk-agents">Risk Agents</a
-            ><i aria-hidden="true">✦</i
-            ><a href="artists.html#anastasia-krylova">Анастасия Крылова</a
-            ><i aria-hidden="true">✦</i
-            ><a href="artists.html#liona-fil">Лиона Филь и Агент 007</a
-            ><i aria-hidden="true">✦</i
-            ><a href="artists.html#eka-moon">EKA MOON</a
-            ><i aria-hidden="true">✦</i
-            ><a href="artists.html#aiwaska">AIWASKA</a
-            ><i aria-hidden="true">✦</i><a href="artists.html#ziad">ZIAD</a
-            ><i aria-hidden="true">✦</i><a href="artists.html#muniqa">MUNIQA</a
-            ><i aria-hidden="true">✦</i></span
-          >
-          <span aria-hidden="true"
-            ><a tabindex="-1" href="artists.html#dikins">DIKINS</a><i>✦</i
-            ><a tabindex="-1" href="artists.html#risk-agents">Risk Agents</a
-            ><i>✦</i
-            ><a tabindex="-1" href="artists.html#anastasia-krylova"
-              >Анастасия Крылова</a
-            ><i>✦</i
-            ><a tabindex="-1" href="artists.html#liona-fil"
-              >Лиона Филь и Агент 007</a
-            ><i>✦</i><a tabindex="-1" href="artists.html#eka-moon">EKA MOON</a
-            ><i>✦</i><a tabindex="-1" href="artists.html#aiwaska">AIWASKA</a
-            ><i>✦</i><a tabindex="-1" href="artists.html#ziad">ZIAD</a><i>✦</i
-            ><a tabindex="-1" href="artists.html#muniqa">MUNIQA</a
-            ><i>✦</i></span
-          >
-        </div>
-      </nav>
-      <div class="fact-band">
-        <div><small>Дата</small><span>16 января 2027</span></div>
-        <svg
-          aria-hidden="true"
-          class="icon"
-          fill="none"
-          focusable="false"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="1.5"
-          viewbox="0 0 24 24"
-        >
-          <path
-            d="m12 0 1.8 9.6L22 12l-8.2 1.9L12 24l-1.8-10.1L2 12l8.2-2.4z"
-            fill="currentColor"
-            stroke="none"
-          ></path>
-        </svg>
-        <div><small>Сбор гостей</small><span>19:00 МСК</span></div>
-        <svg
-          aria-hidden="true"
-          class="icon"
-          fill="none"
-          focusable="false"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="1.5"
-          viewbox="0 0 24 24"
-        >
-          <path
-            d="m12 0 1.8 9.6L22 12l-8.2 1.9L12 24l-1.8-10.1L2 12l8.2-2.4z"
-            fill="currentColor"
-            stroke="none"
-          ></path>
-        </svg>
-        <div><small>Место</small><span>Шаляпин Бар</span></div>
-        <svg
-          aria-hidden="true"
-          class="icon"
-          fill="none"
-          focusable="false"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="1.5"
-          viewbox="0 0 24 24"
-        >
-          <path
-            d="m12 0 1.8 9.6L22 12l-8.2 1.9L12 24l-1.8-10.1L2 12l8.2-2.4z"
-            fill="currentColor"
-            stroke="none"
-          ></path>
-        </svg>
-        <div><small>Дресс-код</small><span lang="en">Black Tie</span></div>
-      </div>
-      <section class="evening wrap" id="evening">
-        <div class="evening-copy">
-          <h2>В этот вечер<br /><em>вы в кадре.</em></h2>
-          <p>
-            Шаляпин Бар открывает двери в мир «Казино Рояль». На красной дорожке
-            встречают гостей, за столами крупье ведут игру, а между столиками
-            начинается перформанс DIKINS.
-          </p>
-          <p>
-            У рояля звучит джаз. К полуночи зал переходит во власть хауса — от
-            живого вокала EKA MOON до сета AIWASKA.
-          </p>
-          <a class="text-link" href="programme.html"
-            >Вся программа<svg
-              aria-hidden="true"
-              class="icon"
-              fill="none"
-              focusable="false"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              viewbox="0 0 24 24"
-            >
-              <path d="M5 12h14m-6-6 6 6-6 6"></path></svg
-          ></a>
-          <button class="seal-trigger" data-letter="">
-            <span aria-hidden="true" class="foil-seal"></span
-            ><span>Сорвать печать</span
-            ><svg
-              aria-hidden="true"
-              class="icon"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.55"
-              viewbox="0 0 24 24"
-            >
-              <path d="m6 18 12-12M6 6h12v12"></path>
-            </svg>
-          </button>
-        </div>
-        <figure class="frame photo-evening">
-          <img
-            alt="Бар, снятый с балкона, кадр из тизера"
-            loading="lazy"
-            src="assets/bar.webp"
-          />
-          <figcaption>Кадр из тизера <span>00:20</span></figcaption>
-        </figure>
-      </section>
-      <nav aria-label="Разделы вечера" class="show-doors wrap" id="chapters">
-        <a class="chapter-portal" data-portal="cue-clock" href="programme.html"
-          ><img
-            alt=""
-            class="portal-plate"
-            loading="lazy"
-            src="assets/cue-clock.webp" /><span class="portal-text"
-            >Программа вечера</span
-          ><span class="portal-arrow"
-            ><svg
-              aria-hidden="true"
-              class="icon"
-              fill="none"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              viewbox="0 0 24 24"
-            >
-              <path d="m5 19 14-14M5 5h14v14"></path></svg></span></a
-        ><a class="chapter-portal" data-portal="cast-mic" href="artists.html"
-          ><img
-            alt=""
-            class="portal-plate"
-            loading="lazy"
-            src="assets/cast-mic.webp" /><span class="portal-text">Артисты</span
-          ><span class="portal-arrow"
-            ><svg
-              aria-hidden="true"
-              class="icon"
-              fill="none"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              viewbox="0 0 24 24"
-            >
-              <path d="m5 19 14-14M5 5h14v14"></path></svg></span></a
-        ><a class="chapter-portal" data-portal="guest-coupe" href="guest.html"
-          ><img
-            alt=""
-            class="portal-plate"
-            loading="lazy"
-            src="assets/guest-coupe.webp" /><span class="portal-text"
-            >Гостям вечера</span
-          ><span class="portal-arrow"
-            ><svg
-              aria-hidden="true"
-              class="icon"
-              fill="none"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              viewbox="0 0 24 24"
-            >
-              <path d="m5 19 14-14M5 5h14v14"></path></svg></span
-        ></a>
-      </nav>
-      <section class="editions" id="editions">
-        <div class="edition-heading">
-          <h2>Три <em>афиши</em></h2>
-          <span>Миссия Метрополь</span>
-        </div>
-        <div class="edition-links">
-          <a class="edition-card ruby-ed" href="index.html"
-            ><div>
-              <img alt="" loading="lazy" src="assets/wheel-first.webp" />
-            </div>
-            <span
-              >Рулетка<svg
-                aria-hidden="true"
-                class="icon"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.55"
-                viewbox="0 0 24 24"
-              >
-                <path d="m6 18 12-12M6 6h12v12"></path></svg></span></a
-          ><a class="edition-card print-ed" href="cinema.html"
-            ><div>
-              <img alt="" loading="lazy" src="assets/paper-mask.webp" />
-            </div>
-            <span
-              >Титры<svg
-                aria-hidden="true"
-                class="icon"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.55"
-                viewbox="0 0 24 24"
-              >
-                <path d="m6 18 12-12M6 6h12v12"></path></svg></span></a
-          ><a class="edition-card key-ed" href="key.html"
-            ><div>
-              <img alt="" loading="lazy" src="assets/hotel-key.webp" />
-            </div>
-            <span
-              >Ночной ключ<svg
-                aria-hidden="true"
-                class="icon"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.55"
-                viewbox="0 0 24 24"
-              >
-                <path d="m6 18 12-12M6 6h12v12"></path></svg></span
-          ></a>
-        </div>
-      </section>
-      <dialog aria-label="Тизер вечера" class="trailer-dialog">
-        <section>
-          <div class="screen-head">
-            <span>Миссия Метрополь <i>/</i> Тизер</span
-            ><button aria-label="Закрыть тизер" class="round" data-close="">
-              <svg
-                aria-hidden="true"
-                class="icon"
-                fill="none"
-                focusable="false"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                viewbox="0 0 24 24"
-              >
-                <path d="m6 6 12 12M18 6 6 18"></path>
-              </svg>
-            </button>
-          </div>
-          <video
-            aria-label="Тизер вечера"
-            controls=""
-            playsinline=""
-            poster="assets/television.webp"
-            preload="none"
-            src="assets/teaser.mp4"
-          ></video
-          ><a href="films.html"
-            >В кинозал
-            <svg
-              aria-hidden="true"
-              class="icon"
-              fill="none"
-              focusable="false"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              viewbox="0 0 24 24"
-            >
-              <path d="M5 12h14m-6-6 6 6-6 6"></path></svg
-          ></a>
-        </section>
-      </dialog>
-      <dialog aria-label="Приглашение на вечер" class="letter-dialog">
-        <div class="stationery">
-          <div aria-hidden="true" class="envelope-back"></div>
-          <article class="letter">
-            <button
-              aria-label="Закрыть приглашение"
-              class="letter-x"
-              data-letter-close=""
-            >
-              <svg
-                aria-hidden="true"
-                class="icon"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.55"
-                viewbox="0 0 24 24"
-              >
-                <path d="m5 5 14 14m0-14L5 19"></path>
-              </svg>
-            </button>
-            <div class="letter-brand">С Ю Ж Е Т</div>
-            <h2>Ваше<br /><em>приглашение</em></h2>
-            <p>
-              16 января в Шаляпин Баре.<br />Сбор гостей в 19:00. Black Tie.
-            </p>
-            <a href="guest.html"
-              >Подробности вечера
-              <svg
-                aria-hidden="true"
-                class="icon"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.55"
-                viewbox="0 0 24 24"
-              >
-                <path d="M4 12h16m-7-7 7 7-7 7"></path></svg
-            ></a>
-          </article>
-          <div aria-hidden="true" class="envelope-front"></div>
-          <div aria-hidden="true" class="broken-seal"><i></i><i></i></div>
-        </div>
-      </dialog>
-    </main>
-    <footer>
-      <div class="footer-top">
-        <a aria-label="Сюжет — главная" class="brand" href="index.html"
-          ><svg
-            aria-hidden="true"
-            class="monogram"
-            fill="none"
-            viewbox="0 0 58 58"
-          >
-            <g stroke="currentColor">
-              <circle cx="28" cy="29" r="21.5" stroke-width="1"></circle>
-              <path
-                d="M39 18c-12-9-24 0-23 13 1 13 15 16 24 7-9 5-18 2-19-8-1-12 9-17 18-12Z"
-                fill="currentColor"
-                stroke-width=".5"
-              ></path>
-              <path
-                d="m28 0 1.3 14-1.3 6-1.4-6zM0 29l13-1.2 8 1.2-8 1.2zm28 29-1.4-13 1.4-7 1.3 7zm30-29-14 1.3-7-1.3 7-1.3z"
-                fill="currentColor"
-                stroke-width=".4"
-              ></path>
-              <path d="M28 9v40M9 29h40" stroke-width=".55"></path>
-            </g></svg
-          ><span>СЮЖЕТ</span></a
-        >
-        <div class="footer-links" id="page-navigation">
-          <a href="programme.html">Программа</a
-          ><a href="artists.html">Артисты</a><a href="films.html">Кинозал</a
-          ><a href="guest.html">Гостям</a>
+    </article>
+<article class="act eka" style="--lit:#ff3348;--ink:#840c43;--echo:#7390ff;--sign:18cqw;--portrait:var(--eka)">
+      <div class="wings" aria-hidden="true"><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">EKA</text></svg><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">MOON</text></svg></div>
+      <div class="card">
+        <div class="stock">
+          <div class="inktype"><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">EKA</text></svg><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">MOON</text></svg></div>
+          <div class="shadow double"></div><div class="shadow single"></div>
+          <div class="player"></div>
+
+          <div class="dim"></div>
+          <div class="foil"></div>
+          <svg aria-hidden="true" class="edge"><use href="#edge"/></svg>
+          <svg aria-hidden="true" class="pip"><use href="#club"/></svg><svg aria-hidden="true" class="pip second"><use href="#club"/></svg>
+          <div class="caption"><h3>Eka Moon</h3><span>Вокалистка · Автор песен · DJ</span></div>
+          <svg aria-hidden="true" class="shine"><use href="#light"/></svg>
         </div>
       </div>
-      <div class="footer-bottom">
-        <span>Шаляпин Бар · Москва · 16.01.2027</span>
-        <nav aria-label="Афиши вечера" class="edition-nav">
-          <a href="index.html">Рулетка</a><a href="cinema.html">Титры</a
-          ><a href="key.html">Ночной ключ</a>
-        </nav>
+    </article>
+<article class="act ziad" style="--lit:#36ecff;--ink:#005376;--echo:#ff3549;--sign:21cqw;--portrait:var(--ziad)">
+      <div class="wings" aria-hidden="true"><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">ZIAD</text></svg><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">ZIAD</text></svg></div>
+      <div class="card">
+        <div class="stock">
+          <div class="inktype"><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">ZIAD</text></svg><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">ZIAD</text></svg></div>
+          <div class="shadow double"></div><div class="shadow single"></div>
+          <div class="player"></div>
+
+          <div class="dim"></div>
+          <div class="foil"></div>
+          <svg aria-hidden="true" class="edge"><use href="#edge"/></svg>
+          <svg aria-hidden="true" class="pip"><use href="#spade"/></svg><svg aria-hidden="true" class="pip second"><use href="#spade"/></svg>
+          <div class="caption"><h3>Ziad</h3><span>DJ</span></div>
+          <svg aria-hidden="true" class="shine"><use href="#light"/></svg>
+        </div>
       </div>
-    </footer>
-  </body>
-</html>
+    </article>
+<article class="act muniqa" style="--lit:#ff458d;--ink:#a40046;--echo:#ff875e;--sign:19cqw;--portrait:var(--muniqa)">
+      <div class="wings" aria-hidden="true"><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">MUNIQA</text></svg><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">MUNIQA</text></svg></div>
+      <div class="card">
+        <div class="stock">
+          <div class="inktype"><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">MUNIQA</text></svg><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">MUNIQA</text></svg></div>
+          <div class="shadow double"></div><div class="shadow single"></div>
+          <div class="player"></div>
+
+          <div class="dim"></div>
+          <div class="foil"></div>
+          <svg aria-hidden="true" class="edge"><use href="#edge"/></svg>
+          <svg aria-hidden="true" class="pip"><use href="#diamond"/></svg><svg aria-hidden="true" class="pip second"><use href="#diamond"/></svg>
+          <div class="caption"><h3>Muniqa</h3><span>DJ</span></div>
+          <svg aria-hidden="true" class="shine"><use href="#light"/></svg>
+        </div>
+      </div>
+    </article>
+<article class="act lilia" style="--lit:#ffbb43;--ink:#c0491a;--echo:#ff4770;--sign:11cqw;--portrait:var(--lilia)">
+      <div class="wings" aria-hidden="true"><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">ЛИЛИЯ</text></svg><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">ФИЛЬЧЕНКО</text></svg></div>
+      <div class="card">
+        <div class="stock">
+          <div class="inktype"><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">ЛИЛИЯ</text></svg><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">ФИЛЬЧЕНКО</text></svg></div>
+          <div class="shadow double"></div><div class="shadow single"></div>
+          <div class="player"></div>
+
+          <div class="dim"></div>
+          <div class="foil"></div>
+          <svg aria-hidden="true" class="edge"><use href="#edge"/></svg>
+          <svg aria-hidden="true" class="pip"><use href="#heart"/></svg><svg aria-hidden="true" class="pip second"><use href="#heart"/></svg>
+          <div class="caption"><h3>Лилия Фильченко</h3><span>Актриса · Вокалистка</span></div>
+          <svg aria-hidden="true" class="shine"><use href="#light"/></svg>
+        </div>
+      </div>
+    </article>
+<article class="act liona" style="--lit:#22ddac;--ink:#076357;--echo:#3898fc;--sign:14cqw;--portrait:var(--liona)">
+      <div class="wings" aria-hidden="true"><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">ЛИОНА</text></svg><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">ФИЛЬ</text></svg></div>
+      <div class="card">
+        <div class="stock">
+          <div class="inktype"><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">ЛИОНА</text></svg><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">ФИЛЬ</text></svg></div>
+          <div class="shadow double"></div><div class="shadow single"></div>
+          <div class="player"></div>
+
+          <div class="dim"></div>
+          <div class="foil"></div>
+          <svg aria-hidden="true" class="edge"><use href="#edge"/></svg>
+          <svg aria-hidden="true" class="pip"><use href="#diamond"/></svg><svg aria-hidden="true" class="pip second"><use href="#diamond"/></svg>
+          <div class="caption"><h3>Лиона Филь</h3><span>Актриса · Вокалистка</span></div>
+          <svg aria-hidden="true" class="shine"><use href="#light"/></svg>
+        </div>
+      </div>
+    </article>
+<article class="act ray" style="--lit:#c675ff;--ink:#5b227c;--echo:#ff4341;--sign:15cqw;--portrait:var(--ray)">
+      <div class="wings" aria-hidden="true"><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">РЕЙ</text></svg><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">РУБЛЕВ</text></svg></div>
+      <div class="card">
+        <div class="stock">
+          <div class="inktype"><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">РЕЙ</text></svg><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">РУБЛЕВ</text></svg></div>
+          <div class="shadow double"></div><div class="shadow single"></div>
+          <div class="player"></div>
+
+          <div class="dim"></div>
+          <div class="foil"></div>
+          <svg aria-hidden="true" class="edge"><use href="#edge"/></svg>
+          <svg aria-hidden="true" class="pip"><use href="#club"/></svg><svg aria-hidden="true" class="pip second"><use href="#club"/></svg>
+          <div class="caption"><h3>Рей Рублев</h3><span>Актёр · Композитор · Певец</span></div>
+          <svg aria-hidden="true" class="shine"><use href="#light"/></svg>
+        </div>
+      </div>
+    </article>
+<article class="act maxim" style="--lit:#ff493c;--ink:#96081e;--echo:#ffc559;--sign:10.7cqw;--portrait:var(--maxim)">
+      <div class="wings" aria-hidden="true"><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">МАКСИМ</text></svg><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">МАКСИМОВ</text></svg></div>
+      <div class="card">
+        <div class="stock">
+          <div class="inktype"><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">МАКСИМ</text></svg><svg class="print" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">МАКСИМОВ</text></svg></div>
+          <div class="shadow double"></div><div class="shadow single"></div>
+          <div class="player"></div>
+          <div class="trick"><i aria-hidden="true"><svg aria-hidden="true" class=""><use href="#heart"/></svg></i><i aria-hidden="true"><svg aria-hidden="true" class=""><use href="#club"/></svg></i><i aria-hidden="true"><svg aria-hidden="true" class=""><use href="#diamond"/></svg></i><i aria-hidden="true"><svg aria-hidden="true" class=""><use href="#spade"/></svg></i><i aria-hidden="true"><svg aria-hidden="true" class=""><use href="#heart"/></svg></i></div>
+          <div class="dim"></div>
+          <div class="foil"></div>
+          <svg aria-hidden="true" class="edge"><use href="#edge"/></svg>
+          <svg aria-hidden="true" class="pip"><use href="#spade"/></svg><svg aria-hidden="true" class="pip second"><use href="#spade"/></svg>
+          <div class="caption"><h3>Максим Максимов</h3><span>Иллюзионист</span></div>
+          <svg aria-hidden="true" class="shine"><use href="#light"/></svg>
+        </div>
+      </div>
+    </article>
+  </section>
+  <div class="company" role="img" aria-label="Все артисты «Миссии Метрополь»">
+    <div class="bows" aria-hidden="true"></div><div class="group"></div><div class="glow"></div>
+    <div class="goodnight">До встречи<br><em>в Метрополе</em></div>
+  </div>
+ </div>
+ <div id="artists" tabindex="-1" role="group" aria-labelledby="cast-title"></div>
+</div>
+<footer id="guests" tabindex="-1">
+ <a href="#intro" aria-label="SUJET — повторить заставку" class="endseal"><span class="seal"></span></a>
+ <div class="where">
+  <h2>Шаляпин Бар</h2>
+  <p>Отель «Метрополь»</p><p>Москва, Театральный проезд, 2</p>
+ </div>
+ <div class="arrive">
+  <time datetime="2027-01-16T19:00:00+03:00">16 января 2027</time>
+  <p>Сбор гостей в 19:00 МСК</p><p>Дресс-код <i lang="en">Black Tie</i></p>
+ </div>
+ <div class="actions">
+  <a href="https://yandex.ru/maps/-/CHeteWL4" target="_blank" rel="noopener">Открыть карту <svg aria-hidden="true"><use href="#out"/></svg></a>
+  <a href="assets/sujet.ics" download="sujet-metropol.ics">В календарь <svg aria-hidden="true"><use href="#save"/></svg></a>
+ </div>
+</footer></main>
+</body></html>
