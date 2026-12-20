@@ -16,8 +16,9 @@ if(shouldPlay) page.classList.add('opening-film')
 <link rel="icon" href="assets/premiere/crest.webp" type="image/webp">
 <link rel="preload" as="image" href="assets/premiere/fan.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/premiere/crest.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/premiere/premiere.css">
-<script defer src="assets/premiere/premiere.js" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<link rel="stylesheet" href="assets/premiere/premiere.css?v=2">
+<script defer src="assets/premiere/paint.js" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<script defer src="assets/premiere/premiere.js?v=2" onerror="document.documentElement.classList.remove('opening-film')"></script>
 </head>
 <body>
 <a id="intro" href="#premiere" aria-label="Пропустить заставку и открыть «Миссия Метрополь»">
@@ -25,7 +26,7 @@ if(shouldPlay) page.classList.add('opening-film')
 <div hidden>
  <img id="gold" src="assets/premiere/crest.webp" alt="">
  <img id="plume" src="assets/premiere/fan.webp" alt="">
- <img id="look" src="assets/premiere/look.webp" alt="">
+ <img id="look" data-src="assets/premiere/look.webp" alt="">
 </div>
 <svg height="0" width="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
   <symbol id="down" viewBox="0 0 16 24"><path d="M8 1V22M1 15L8 22L15 15" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
@@ -75,7 +76,7 @@ if(shouldPlay) page.classList.add('opening-film')
 <div id="reel">
  <div class="stage">
   <section id="premiere" tabindex="-1" aria-label="Миссия Метрополь">
-   <div class="mask" role="img" aria-label="Афиша с дамой в чёрной маске и червовым тузом"></div>
+   <div class="mask" data-src="assets/paper-mask.webp" role="img" aria-label="Афиша с дамой в чёрной маске и червовым тузом"></div>
    <div class="glints" aria-hidden="true"><i></i><i></i><i></i></div>
    <a id="brand" href="#intro" aria-label="SUJET — повторить заставку"><span class="seal"></span></a>
    <div class="synopsis">

@@ -6,6 +6,9 @@
 .opening-film #brand{visibility:hidden}
 .opening-film .synopsis>*{opacity:0;will-change:opacity,transform}
 .opening-film body{padding-inline-end:var(--scrollbar,0px)}
+/* Keep the initial fetch focused on the first frame. */
+.opening-film:not(.exposed) .mask{background-image:none}
+.opening-film .act,.opening-film .company{display:none!important}
 
 @font-face{font-family:Body;src:url(../fonts/manrope-latin.woff2)}
 @font-face{font-family:Body;src:url(../fonts/manrope-cyrillic.woff2);unicode-range:U+0400-04FF}
