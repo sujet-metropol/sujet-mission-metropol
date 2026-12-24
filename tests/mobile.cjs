@@ -63,6 +63,9 @@ async function check(browser) {
     opening: openingFrames, renderer: introPaint.renderer || 'canvas'
   }))
   assert(opening.length > 2, 'The opening must paint multiple frames')
+  assert(await page.evaluate(() => performance.getEntriesByType('resource')
+    .filter(r => r.name.endsWith('metropol-cat.jpg'))
+    .every(r => r.startTime >= openingFrames.at(-1).now)), 'The cat should wait for the intro')
   const fps = times => Math.round(1000 * (times.length - 1) / (times.at(-1) - times[0]))
   const rate = (from, to) => fps(opening.filter(f => f.scene >= from && f.scene < to).map(f => f.now))
   const fan = rate(0, .66), feathers = rate(.66, 1.58), whole = rate(0, 5)
@@ -89,11 +92,11 @@ async function check(browser) {
     moving.forEach((selector, i) => assert.notDeepEqual(before.art[i], after.art[i], selector + ' stopped'))
   }
   const idleAnimations = () => page.evaluate(() =>
-    [...document.querySelectorAll('#premiere,.story,.manifesto,.dispatch,.company')].flatMap(el =>
+    [...document.querySelectorAll('#premiere,.story,.manifesto,.dispatch,#cast,.company')].flatMap(el =>
       el.getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation).map(a => a.animationName)))
   assert.equal(await page.$$eval('.stage a[href^="#"]:not([href="#intro"])', els => els.length), 0)
   async function showPoster(selector) {
-    await page.$eval(selector, el => el.scrollIntoView({ block: 'center' }))
+    await page.$eval(selector, el => el.scrollIntoView({ block: el.id === 'premiere' ? 'start' : 'center' }))
     await page.waitForFunction(selector => {
       const el = document.querySelector(selector)
       const box = el.getBoundingClientRect()
@@ -139,8 +142,11 @@ async function check(browser) {
     return progress > .10 && progress < .60
   })
   await checkIdle(['.rotor', '.orbit i'], '.message-copy')
-  await showPoster('#cast')
-  await page.waitForFunction('inView && cw > 0')
+  await page.$eval('#artists', el=>el.scrollIntoView())
+  await page.waitForFunction('inView && cw > 0 && !reveal')
+  await checkIdle(['.cat-head'], '.playbill')
+  await page.evaluate(()=>scrollBy(0,innerHeight * 1.14))
+  await page.waitForFunction('reveal === 1 && !flight')
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('.resting')]
     .some(el => el.getAnimations({ subtree: true }).some(a => a.playState === 'running'))), false)
   const rates = []
@@ -162,7 +168,7 @@ async function check(browser) {
       for (const viewport of [{ ...phone, width: 844, height: 390, isLandscape: true }, phone]) {
         await page.setViewport(viewport)
         await page.waitForFunction(w => innerWidth === w, {}, viewport.width)
-        await showPoster('#cast')
+        await page.waitForFunction('inView && reveal === 1')
         assert.equal(await page.evaluate(() => index), i)
       }
     }
@@ -221,7 +227,8 @@ async function check(browser) {
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
   await page.waitForFunction('!playing && !live')
   assert.deepEqual(await idleAnimations(), [], 'Reduced motion must keep every scene still')
-  await showPoster('#cast')
+  await page.$eval('.deal-controls', el=>el.scrollIntoView({block:'center'}))
+  await page.waitForFunction('inView')
   const before = await page.evaluate(() => index)
   await page.tap('button[data-deal="1"]')
   assert.equal(await page.evaluate(() => index), (before + 1) % 8)

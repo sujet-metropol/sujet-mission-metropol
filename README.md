@@ -8,11 +8,15 @@ GitHub Pages publishes `docs/` from `main`. The `site` symlink points to the sam
 
 - `docs/index.html` contains the event details, SUJET manifesto, lineup and links. Open [the manifesto](http://127.0.0.1:4173/#sujet) to skip the opening and start at the reel.
 - `docs/assets/premiere/manifesto.css` styles the text, thread, film reel, feathers and detective illustration. The gold thread follows separate portrait and landscape paths in the HTML. Keep their endpoints aligned across adjacent sections.
+- [The brand opening](http://127.0.0.1:4173/#premiere) lands the seal beside the masked portrait. The first scroll docks it in the corner. The date and venue are in [the invitation](http://127.0.0.1:4173/#guests).
+- [The artist sequence](http://127.0.0.1:4173/#artists) opens on `metropol-cat.jpg`. The original print is shared by the poster and card backs. The live crest, moving head and keyhole are separate layers in `playbill.css` and `index.html`. If replacing the poster, check the alignment of the SVG artwork against the new print.
 - `docs/assets/premiere/` contains the animation, layout and artwork. The poster is `docs/assets/paper-mask.webp`.
 - `docs/assets/fonts/` contains the web fonts and their licenses.
 - `docs/assets/sujet.ics` is the calendar download. Update it alongside the event details in the HTML.
 
 ## Mobile motion
+
+The deck uses a sticky stage and native vertical scrolling. Each performer has a stop. A swipe, a button or an arrow key moves to the corresponding stop. Reduced motion keeps the poster above a manually controlled deck. Run `node tests/keyhole.cjs` with the preview server running to check both scroll sequences and the local file fallback.
 
 `premiere.js` handles layout, scrolling and timing. `paint.js` provides the shared choreography, the Canvas 2D renderer and the artist worker. `fan.js` draws the intro directly on the GPU with WebGL 2 when available. The worker loads `portraits.js` to composite the artist layers on one shared WebGL 2 surface. It keeps textures for the two most recent acts and transfers completed frames to the visible cards. Canvas 2D can take over if either graphics context is unavailable or lost. Keep the scripts in their current order.
 

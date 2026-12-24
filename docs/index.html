@@ -25,12 +25,13 @@ if(shouldPlay){
 <link rel="stylesheet" href="assets/premiere/letter.css?v=3">
 <link rel="stylesheet" href="assets/premiere/encore.css">
 <script defer src="assets/premiere/fan.js"></script>
-<script defer src="assets/premiere/paint.js?v=4" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<script defer src="assets/premiere/paint.js?v=5" onerror="document.documentElement.classList.remove('opening-film')"></script>
 <link rel="stylesheet" href="assets/premiere/posters.css?v=2">
 <script defer src="assets/premiere/premiere.js?v=12" onerror="document.documentElement.classList.remove('opening-film')"></script>
 <link rel="stylesheet" href="assets/premiere/panorama.css">
 <link rel="stylesheet" href="assets/premiere/finale.css">
 <link rel="stylesheet" href="assets/premiere/manifesto.css">
+<link rel="stylesheet" href="assets/premiere/playbill.css">
 </head>
 <body>
 <a id="intro" href="#premiere" aria-label="Пропустить заставку и открыть «Миссия Метрополь»">
@@ -78,15 +79,6 @@ if(shouldPlay){
     <path d="M0 0Q9 27 32 45Q55 27 64 0Q43 16 32 45Q43 74 64 90Q55 63 32 45Q9 63 0 90Q21 74 32 45Q21 16 0 0" fill="none" stroke="#deb26c" stroke-width="1"/>
     <path d="M32 17L36 24L32 32L28 24ZM32 58L36 66L32 73L28 66Z" fill="#ffdc99"/>
   </pattern>
-  <symbol id="reverse" viewBox="0 0 600 900">
-    <rect width="600" height="900" rx="35" fill="#400b18"/>
-    <rect x="12" y="12" width="576" height="876" rx="22" fill="url(#filigree)" opacity=".59"/>
-    <rect x="44" y="44" width="512" height="812" rx="75" fill="none" stroke="#fad591" stroke-width="4"/>
-    <path d="M300 44Q307 182 456 234Q553 262 555 450Q553 638 456 666Q307 718 300 856Q293 718 144 666Q47 638 45 450Q47 262 144 234Q293 182 300 44Z" fill="#240e13" stroke="url(#leaf)" stroke-width="5"/>
-    <ellipse cx="300" cy="450" rx="234" ry="298" fill="url(#filigree)" stroke="#ce9658" stroke-width="5"/>
-    <ellipse cx="300" cy="450" rx="217" ry="282" fill="none" stroke="#ffd99b" stroke-width="8" stroke-dasharray="1.2 6"/>
-    <use href="#edge" width="600" height="900"/>
-  </symbol>
 </defs></svg>
 
 <main>
@@ -328,14 +320,65 @@ if(shouldPlay){
     </div>
   </section>
   <div id="artists" tabindex="-1" class="cue" role="group" aria-labelledby="cast-title"></div>
+  <div class="artist-run">
   <section id="cast" aria-labelledby="cast-title">
    <h2 class="sr" id="cast-title">Артисты вечера</h2>
    <div class="train" aria-hidden="true">
      <div class="ostrich left"></div><div class="ostrich right"></div>
      <div class="ostrich left inside"></div><div class="ostrich right inside"></div>
    </div>
+   <div class="playbill" role="img" aria-label="Афиша SUJET «Миссия Метрополь». Кошка в жемчужном ожерелье в алой замочной скважине. 16 января, Шаляпин Бар.">
+     <svg class="cat-scene" viewBox="0 0 1024 1280" aria-hidden="true">
+       <defs>
+         <clipPath id="neck"><path id="neck-line" d="M422 485L490 485L518 514H623V394L531 387L521 377L474 372Z"/></clipPath>
+         <path id="lock-line" d="M414 572 A149 149 0 1 1 610 572 L702 840 H315Z"/>
+         <clipPath id="lock-band"><path d="M399 576A163 163 0 1 1 622 576L718 851H298Z M447 565A128 128 0 1 1 575 565L645 792H378Z" clip-rule="evenodd"/></clipPath>
+       </defs>
+       <use href="#neck-line" fill="black"/>
+       <g class="cat-head">
+         <image clip-path="url(#neck)" data-src="assets/premiere/metropol-cat.jpg" width="1024" height="1280"/>
+         <g class="cat-blink" fill="#030202">
+           <path d="M504 442L536 448L542 467L508 461ZM546 462L564 452L558 469L549 474Z"/>
+           <path d="M511 453Q521 461 536 462M551 468L559 463" fill="none" stroke="#ffe8b7" stroke-width="2.8"/>
+         </g>
+       </g>
+       <g clip-path="url(#lock-band)" fill="none" stroke="#ff1635">
+         <use href="#lock-line" class="red-trace" stroke-width="4" stroke-opacity=".9"/>
+         <use href="#lock-line" class="red-trace inner-trace" transform="translate(513 573) scale(.93) translate(-513 -573)" stroke-width="4"/>
+       </g>
+       <use class="star-cat" href="#light" x="459" y="294" width="125" height="125"/>
+       <use class="pearl-cat" href="#light" x="431" y="460" width="68" height="68"/>
+       <use class="pearl-cat low" href="#light" x="567" y="737" width="68" height="68"/>
+     </svg>
+     <svg class="ripple" viewBox="0 0 2000 1280" fill="none" stroke="#e60020" stroke-width="2" aria-hidden="true">
+       <path d="M0 336 c160 -112 310 52 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 354 c160 -104 310 50 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 372 c160 -97 310 48 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 390 c160 -89 310 46 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 408 c160 -81 310 44 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 425 c160 -74 310 42 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 443 c160 -66 310 40 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 459 c160 -58 310 38 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 476 c160 -50 310 36 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 493 c160 -43 310 34 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 509 c160 -35 310 32 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 525 c160 -27 310 30 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 567 c160 -19 310 28 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 580 c160 -17 310 26 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 593 c160 -15 310 24 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 605 c160 -13 310 22 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 618 c160 -11 310 20 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 630 c160 -9 310 18 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 643 c160 -7 310 16 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 655 c160 -5 310 14 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 667 c160 -3 310 12 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 679 c160 -1 310 10 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M0 691 c160 1 310 8 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+     </svg>
+     <div class="rim"></div>
+   </div>
    <div class="packet">
-   <div class="deck" aria-hidden="true"><svg aria-hidden="true" class="back"><use href="#reverse"/></svg><svg aria-hidden="true" class="back"><use href="#reverse"/></svg><svg aria-hidden="true" class="back"><use href="#reverse"/></svg><svg aria-hidden="true" class="back"><use href="#reverse"/></svg></div>
+   <div class="deck" aria-hidden="true"><div class="back"><div class="rim"></div></div><div class="back"><div class="rim"></div></div><div class="back"><div class="rim"></div></div><div class="back"><div class="rim"></div></div></div>
    <article class="act risk" style="--lit:#ff982f;--ink:#ab2b0d;--echo:#ffd679;--sign:16cqw;--portrait:var(--risk)">
       <div class="wings" aria-hidden="true"><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">RISK</text></svg><svg class="sideword" viewBox="0 0 640 178" aria-hidden="true"><text x="320" y="165" text-anchor="middle" textLength="633" lengthAdjust="spacingAndGlyphs">AGENTS</text></svg></div>
       <div class="card">
@@ -480,6 +523,7 @@ if(shouldPlay){
    </div>
    <span class="sr current" role="status" aria-atomic="true"></span>
   </section>
+  </div>
   <footer id="guests" class="company" aria-labelledby="ending" tabindex="-1">
       <div class="eye-theatre">
         <div class="bows" aria-hidden="true"></div>

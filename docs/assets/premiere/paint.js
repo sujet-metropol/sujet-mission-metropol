@@ -174,22 +174,27 @@ function makeIntro(canvas,images,gpu=null){
     // Transport the roots along the curve into a circular arrangement.
     const drift=[.26,-.33,.39][bank]
     const station=front?(i-Math.floor(i/4))*tau/24:i*tau/strokes.length
-    const angle=a+turn(a,station)*drawIn+drawIn*([.15,-.13,.14][bank]+(cache?0:drift*(spin-3.2)))
+    const angle=(drawIn===1?station:a+turn(a,station)*drawIn)+drawIn*([.15,-.13,.14][bank]+(cache?0:drift*(spin-3.2)))
     const base=mark*[.88,.75,.66][bank]
     const radius=mix(scale*f.radius,base,drawIn)
     const x=sin(angle)*radius,y=-cos(angle)*radius
-    const sway=beat*.03+.02*sin(5*t+i*.38)
-    const extended=a+turn(a,f.heading)*.38+.10+beat*.035
     const lastTilt=angle+[.22,-.38,.43][bank]+[.09,-.13,.2][bank]*sin(t*3+sin(a*4+t))
-    const initial=f.heading+(sway+.09*sin(t*4+a*3))*ramp(.44,1.53,k)
-    const direction=initial+turn(initial,extended)*full
-    const pitch=direction+turn(direction,lastTilt)*drawIn
     const body=(.98+.028*beat+.024*sin(t*4-2*a))
     const reach=front?Math.max(unit*.426,mark*1.64):
               primary?Math.max(unit*.665,mark*2.15):diagonal*.565
-    const halfOpen=primary?poster*(.241+.05*v):front?unit*.29:diagonal*.435
-    const growth=primary?ramp(.95,3.14,k):opening
-    const length=mix(mix(f.len*scale*(1+.045*cos(t*4+a*5)),halfOpen*body,growth),reach*body,drawIn)
+    // While the fan is fully open (including a long network hold), all
+    // the lash interpolations have weight zero. Retain the full live sway.
+    let pitch=lastTilt,length=reach*body
+    if(drawIn<1){
+      const sway=beat*.03+.02*sin(5*t+i*.38)
+      const extended=a+turn(a,f.heading)*.38+.10+beat*.035
+      const initial=f.heading+(sway+.09*sin(t*4+a*3))*ramp(.44,1.53,k)
+      const direction=initial+turn(initial,extended)*full
+      pitch=direction+turn(direction,lastTilt)*drawIn
+      const halfOpen=primary?poster*(.241+.05*v):front?unit*.29:diagonal*.435
+      const growth=primary?ramp(.95,3.14,k):opening
+      length=mix(mix(f.len*scale*(1+.045*cos(t*4+a*5)),halfOpen*body,growth),length,drawIn)
+    }
     const bend=mix(f.bend*scale,0,full)
     if(!gpu){
       p.save()

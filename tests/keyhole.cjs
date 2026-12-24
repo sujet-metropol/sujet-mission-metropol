@@ -37,6 +37,88 @@ async function hero(page) {
   console.log('Brand handoff and reverse scroll passed in five sizes')
 }
 
+async function checkDeck(page){
+  const phone={width:390,height:844,deviceScaleFactor:1,isMobile:true,hasTouch:true}
+  await page.setViewport(phone)
+  await page.goto(url+'#artists')
+  assert(await page.$('.playbill'),'The cat must introduce the cast')
+  await page.waitForFunction('ready && !live && inView')
+  const go = n=>page.evaluate(n=>{
+    const start=document.querySelector('.artist-run').getBoundingClientRect().top+scrollY
+    scrollTo(0,start+innerHeight*n)
+  },n)
+  const see = async i=>{
+    await page.waitForFunction(i=>{
+      const face=document.querySelector('.act:not([hidden]) .card')
+      return !flight && index===i && face && document.querySelectorAll('.act:not([hidden])').length===1 &&
+        face.getBoundingClientRect().top>=0 && face.getBoundingClientRect().bottom<=innerHeight &&
+        getComputedStyle(document.querySelector('.playbill')).visibility==='hidden'
+    },{timeout:4000},i)
+    assert.equal(await page.$eval('.number b',el=>el.textContent),String(i+1).padStart(2,'0'))
+  }
+  const cover = async () => {
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.playbill')).visibility==='visible' &&
+      getComputedStyle(document.querySelector('.playbill')).opacity==='1')
+    const bounds=await page.$eval('.playbill',el=>el.getBoundingClientRect().toJSON())
+    assert(bounds.top>=-1 && bounds.bottom<=phone.height+1 && bounds.left>=-1 && bounds.right<=phone.width+1)
+    return bounds.width
+  }
+  const full=await cover()
+  const backPrint=await page.$$eval('.deck .back, .playbill',els=>els.map(el=>
+    [getComputedStyle(el,'::before').backgroundImage,getComputedStyle(el,'::after').backgroundImage]))
+  assert.equal(backPrint.length,5)
+  for(const [print,logo] of backPrint)assert(print.includes('metropol-cat.jpg')&&logo.includes('crest.webp'))
+  const motion=()=>page.$$eval('.cat-head,.red-trace',els=>els.map(el=>{
+    const css=getComputedStyle(el)
+    return [css.transform,css.strokeDashoffset]
+  }))
+  const initial=await motion()
+  await wait(340)
+  const moved=await motion()
+  assert(initial.length>=2)
+  initial.forEach((v,i)=>assert.notDeepEqual(v,moved[i]))
+  await go(.65)
+  await wait(130)
+  assert((await cover())<full*.85,'Print shrinks into the stack')
+  for(let i=0;i<8;i++){await go(1.14+i*.7);await see(i)}
+  await go(1.14+4*.7)
+  await see(4)
+  await go(1.14+3*.7)
+  await wait(120)
+  await go(1.14+4*.7)
+  await see(4)
+  await page.keyboard.press('ArrowRight')
+  await see(5)
+  const cdp=await page.createCDPSession()
+  for(let i=0;i<=6;i++){
+    await cdp.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:100+i*30,y:410}]})
+    await wait(22)
+  }
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  await see(4)
+  await page.setViewport({...phone,width:844,height:390,isLandscape:true})
+  await wait(350)
+  await see(4)
+  await page.setViewport(phone)
+  await wait(350)
+  await see(4)
+  await go(0)
+  await wait(850)
+  await cover()
+  await page.$eval('#guests',el=>el.scrollIntoView())
+  await wait(160)
+  assert(await page.$eval('.goodnight',el=>el.getBoundingClientRect().bottom<=innerHeight+1))
+  await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}])
+  await page.goto(pathToFileURL(require('node:path').resolve('docs/index.html')).href+'#artists')
+  await page.waitForFunction('!playing && !live')
+  assert(await page.$eval('.artist-run',el=>el.offsetHeight<innerHeight*2.2))
+  assert.equal(await page.$$eval('.playbill *',els=>els.flatMap(e=>e.getAnimations()).length),0)
+  await page.$eval('.deal-controls',e=>e.scrollIntoView({block:'center'}))
+  await page.click('[data-deal="1"]')
+  assert.equal(await page.evaluate(()=>index),1)
+  console.log('Poster, all eight stops, reversal, keys, swipe, rotation, footer and file fallback passed')
+}
+
 async function main(){
   const browser=await puppeteer.launch({executablePath:process.env.CHROME_BIN || '/usr/bin/chromium'})
   try{
@@ -45,6 +127,7 @@ async function main(){
     page.on('pageerror', e=>errors.push(e.message))
     page.on('response', r=>{if(r.status()>=400)errors.push(r.url())})
     await hero(page)
+    if(process.argv[2]!=='hero')await checkDeck(page)
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }

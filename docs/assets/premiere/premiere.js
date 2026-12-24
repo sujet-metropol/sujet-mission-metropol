@@ -18,7 +18,7 @@ function useMainThread(){
 if(window.Worker && window.createImageBitmap && window.OffscreenCanvas &&
    OffscreenCanvas.prototype.transferToImageBitmap){
   try{
-    worker=new Worker('assets/premiere/paint.js?v=4')
+    worker=new Worker('assets/premiere/paint.js?v=5')
     worker.onmessage=({data:{id,bitmap,version,accelerated}})=>players.get(id).present(bitmap,version,accelerated)
     worker.onerror=worker.onmessageerror=useMainThread
   }catch{useMainThread()}
@@ -360,6 +360,7 @@ function arrive(target='#premiere',focus=false){
   clearTimeout(watchdog)
   page.classList.remove('opening-film','exposed')
   main.inert=false
+  loadCat()
   portrait.style.removeProperty('visibility')
   for(const el of [...artText]){
     el.style.removeProperty('opacity')
@@ -574,40 +575,118 @@ const cards=[...cast.querySelectorAll('.act')].map((el,i)=>{
    wings:[...el.querySelectorAll('.sideword')],
    magic:[...el.querySelectorAll('.trick i')]}
 })
-// Retain the live type and 3D deal, but rasterise the engraving and duotone
-// plates once. Compositing dozens of masks on every scroll is costly on phones.
-async function prepareEngraving(){
-  const stamp=new Image()
-  const xml='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900">'+q('#reverse').parentElement.outerHTML+'<use href="#reverse" width="600" height="900"/></svg>'
-  stamp.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml)
-  await stamp.decode()
-  const print=surface(600,900)
-  print.getContext('2d').drawImage(stamp,0,0)
-  const blob=await new Promise(resolve=>print.toBlob(resolve,'image/webp',.94))
-  if(!blob)return
-  const texture=URL.createObjectURL(blob)
-  for(const back of backs){
-    back.style.backgroundImage='url("'+texture+'")'
-    back.replaceChildren()
-  }
+// The same physical back can face the viewer during any artist's turn.
+for(const card of cards){
+  const reverse=backs[0].cloneNode(true)
+  reverse.setAttribute('aria-hidden','true')
+  card.face.append(reverse)
 }
 async function prep(){
   if(live)await printsLoaded.catch(()=>{})
   for(const card of cards){
     await screenActs.prepare(card).catch(()=>{})
     await new Promise(resolve=>requestAnimationFrame(resolve))
-    // Let the eye upload finish before rasterising the ornate card back.
-    if(card===cards[0])prepareEngraving().catch(()=>{})
   }
 }
-/* One hand of cards, independent of the vertical document. Positive turns
-   peel left to reveal the next artist. A drag can change its mind mid-turn. */
 const packet=q('.packet'),count=q('.number b'),announce=q('.current')
 const portraits=createPortraitPlayer(cards)
 let playing=!reduced.matches,prepared=false,inView=false
 let index=0,turn=0,cw=0,fan=11,flight=null,pointer=null
 const wrap=i=>(i+cards.length)%cards.length
 const opacity=(el,value)=>el.style.opacity=clamp(value).toFixed(3)
+/* A guest can stop anywhere. Scroll distance chooses a destination, while a
+   short turn always finishes on a readable face. The live portrait clocks
+   keep running independently of the vertical and horizontal gestures. */
+const runway=q('.artist-run'), bill=q('.playbill'), controls=q('.deal-controls')
+// An SVG image fetches even inside display:none. Wait for the opening to
+// finish, then show the moving cutout only when its print is available.
+const catInk=q('.cat-head image')
+catInk.addEventListener('load',()=>q('.cat-scene').classList.add('loaded'),{once:true})
+function loadCat(){
+  if(!catInk.hasAttribute('href'))catInk.setAttribute('href',catInk.dataset.src)
+}
+if(!live)loadCat()
+const firstStop=1.14, spacing=.7, revealAt=.8
+const stopFor=i=>firstStop+i*spacing
+const travel=stopFor(cards.length-1)+.36
+runway.style.setProperty('--travel',travel*100+'svh')
+let reveal=0,unfold=null,fold=-1,stageHeight=0,posterScale=1,narrow=false
+let position=-1,scrollFrame=0
+
+function renderCover(){
+  const showBill=reveal<.5
+  bill.setAttribute('aria-hidden',String(playing&&!showBill))
+  bill.style.rotate=playing?'y '+(-180*reveal)+'deg':''
+  bill.style.translate=playing?'-50% '+(-50-4*sin(pi*reveal))+'%':''
+  controls.hidden=playing&&reveal<1
+  packet.inert=controls.hidden
+  syncDeal()
+}
+function turnCover(to,animate){
+  if(unfold?.to===to&&animate)return
+  if(unfold)cancelAnimationFrame(unfold.id)
+  unfold=null
+  if(!animate||reveal===to){
+    reveal=to
+    renderCover()
+    return
+  }
+  const from=reveal, start=performance.now()
+  function frame(now){
+    const t=clamp((now-start)/(640*Math.abs(to-from)))
+    reveal=mix(from,to,ramp(0,1,t))
+    renderCover()
+    if(t<1)unfold.id=requestAnimationFrame(frame)
+    else unfold=null
+  }
+  unfold={to,id:requestAnimationFrame(frame)}
+}
+function sizeBill(amount){
+  if(amount===fold)return
+  fold=amount
+  cast.style.setProperty('--fold',fold)
+  bill.style.setProperty('--enlarge',mix(posterScale,1,fold))
+  for(const [i,back] of backs.entries()){
+    const side=i%2?1:-1,near=i>=2
+    const roll=side*(near?.052:.094)*(fan/12)
+    const lean=side*(near?.49:1)*fan
+    back.style.transform='translate('+roll*cw*fold+'px,'+cw*(near?.034:.064)*fold+'px) rotate('+lean*fold+'deg) scale('+mix(1,near?.982:.947,fold)+')'
+  }
+}
+function goToStop(i){
+  if(!playing||!stageHeight)return
+  const top=scrollY+runway.getBoundingClientRect().top+stopFor(i)*stageHeight
+  scrollTo({top,behavior:'instant'})
+}
+function readDeal(){
+  scrollFrame=0
+  if(live||!playing||!stageHeight)return
+  const next=clamp(-runway.getBoundingClientRect().top/stageHeight,0,travel)
+  if(next===position)return
+  const was=position
+  position=next
+  const animate=was>=0&&inView&&Math.abs(next-was)<1.02&&!document.hidden
+  const open=next>=revealAt
+  sizeBill(ramp(.025,.69,next))
+  const wanted=clamp(Math.round((next-firstStop)/spacing),0,cards.length-1)
+  if(pointer)releasePointer(true)
+  if(!open || reveal<1 || unfold){
+    if(flight)endDeal()
+    if(open&&index!==wanted)selectCard(wanted)
+    turnCover(open?1:0,animate)
+    return
+  }
+  if(flight&&wrap(index+flight.step)===wanted)return
+  if(flight)endDeal()
+  if(index===wanted)return
+  if(animate&&Math.abs(wanted-index)===1)settle(wanted-index)
+  else selectCard(wanted)
+}
+function requestDeal(){
+  if(!scrollFrame&&!live&&playing)scrollFrame=requestAnimationFrame(readDeal)
+}
+addEventListener('scroll',requestDeal,{passive:true})
+
 function syncDeal(){
   const direction=Math.sign(turn)
   const under=wrap(index+direction),f=Math.abs(turn)
@@ -615,34 +694,38 @@ function syncDeal(){
   const visible=[]
   for(const [i,c] of cards.entries()){
     const top=i===index
-    const show=top||i===under
+    const show=(!playing||reveal>=.5)&&(top||i===under)
     if(c.el.hidden===show)c.el.hidden=!show
     if(!show)continue
     visible.push(c)
     c.el.setAttribute('aria-hidden',String(!top))
     c.face.style.zIndex=top?'2':'1'
-    const wash=top?1-lift:lift
+    const wash=(top?1-lift:lift)*ramp(.5,1,reveal)
     c.el.style.setProperty('--wash',wash)
     opacity(c.el.querySelector('.wings'),wash)
-    if(top){
-      const x=-direction*cw*(f+f*f*.38)
-      const y=-cw*(.13*f+.078*arc)
-      c.face.style.transform='translate3d('+x+'px,'+y+'px,0) perspective('+(cw*3)+'px) rotateZ('+(-direction*f*24)+'deg) rotateY('+(direction*arc*12)+'deg)'
-      opacity(c.face,1-ramp(.62,1,f))
-      opacity(c.foil,.3*arc)
+    if(top&&reveal<1){
+      c.face.style.transformOrigin='center'
+      c.face.style.transform='translateY('+(-4*sin(pi*reveal))+'%) rotateY('+(180*(1-reveal))+'deg)'
+      c.foil.style.opacity=.55*sin(pi*reveal)
+      c.foil.style.transform='translateX('+(reveal*240-183)+'%)'
+    }else if(top){
+      c.face.style.transformOrigin=''
+      // Turn the outgoing card over at the edge, then slide it under the
+      // incoming portrait. At the depth change the two silhouettes are apart.
+      const liftOut=narrow?.2*ramp(0,.3,f)+.8*ramp(.26,.65,f):ramp(0,.64,f)
+      const peel=liftOut*(1-ramp(.66,1,f))
+      const x=-direction*cw*1.12*peel
+      const y=-cw*.075*peel
+      const flip=direction*180*ramp(.05,narrow?.42:.69,f)
+      c.face.style.transform='translate3d('+x+'px,'+y+'px,0) perspective('+(cw*3.4)+'px) rotateZ('+(-direction*peel*12)+'deg) rotateY('+flip+'deg)'
+      c.face.style.zIndex=f>.63?'0':'2'
+      opacity(c.foil,.38*arc)
       c.foil.style.transform='translateX('+(-direction*(lift*170-85))+'%)'
     }else{
       const spring=1-lift-.43*sin(pi*lift)
       c.face.style.transform='translate3d('+(direction*cw*.078*spring)+'px,'+(cw*.045*spring)+'px,0) rotate('+(direction*5.5*spring)+'deg) scale('+(1-.067*spring+.024*arc)+')'
-      opacity(c.face,ramp(0,.085,f))
       c.foil.style.opacity=0
     }
-  }
-  for(const [i,back] of backs.entries()){
-    const side=i%2?1:-1,near=i>=2
-    const roll=side*(near?.052:.094)*(fan/12)
-    const lean=side*(near?.49:1)*fan
-    back.style.transform='translate('+(roll*cw)+'px,'+(cw*(near?.034:.064))+'px) rotate('+(lean-direction*arc*(near?1:2.6))+'deg) scale('+(near?.982:.947)+')'
   }
   portraits.update(playing&&inView&&!live?visible:[],cw)
 }
@@ -667,7 +750,7 @@ function settle(step,velocity=0){
   if(!playing||!inView||live||document.hidden){selectCard(index+step);return}
   if(!turn&&!step)return
   const from=turn
-  const duration=step?clamp(470*(1.07-Math.abs(turn))-.064*Math.abs(velocity),170,490):230
+  const duration=step?clamp(610*(1.07-Math.abs(turn))-.064*Math.abs(velocity),190,630):230
   const start=performance.now()
   function frame(now){
     const t=clamp((now-start)/duration)
@@ -680,8 +763,9 @@ function settle(step,velocity=0){
   flight={step,id:requestAnimationFrame(frame)}
 }
 function deal(step){
-  if(pointer||live)return
+  if(pointer||live||reveal<1)return
   if(flight)endDeal()
+  goToStop(wrap(index+step))
   settle(step)
 }
 function releasePointer(cancel=false){
@@ -697,10 +781,12 @@ function releasePointer(cancel=false){
   const v=performance.now()-p.time>115?0:p.v
   const fling=Math.abs(v)>420&&Math.abs(p.dx)>12
   const accept=Math.abs(p.dx)>cw*.21||fling
-  settle(cancel||!accept?0:Math.sign(-p.dx),v)
+  const step=cancel||!accept?0:Math.sign(-p.dx)
+  if(step)goToStop(wrap(index+step))
+  settle(step,v)
 }
 packet.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0||pointer||live)return
+  if(!e.isPrimary||e.button!==0||pointer||live||reveal<1)return
   if(flight)endDeal()
   const box=cards[index].face.getBoundingClientRect()
   const edge=e.clientX<box.left?-1:e.clientX>box.right?1:0
@@ -740,7 +826,7 @@ for(const button of cast.querySelectorAll('button')){
   button.addEventListener('click',()=>deal(Number(button.dataset.deal)))
 }
 document.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||live||!inView)return
+  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||live||!inView||reveal<1)return
   if(!['ArrowLeft','ArrowRight'].includes(e.key))return
   const r=packet.getBoundingClientRect()
   if(!cast.contains(document.activeElement)&&(r.bottom<innerHeight*.32||r.top>innerHeight*.68))return
@@ -751,7 +837,7 @@ document.addEventListener('keydown',e=>{
 // is never cancelled, including when the pointer is over a card.
 let horizontal=0,wheelTime=0,consumed=false
 packet.addEventListener('wheel',e=>{
-  if(e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY)*1.5)return
+  if(reveal<1||e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY)*1.5)return
   if(e.cancelable)e.preventDefault()
   const now=performance.now()
   if(now-wheelTime>155){horizontal=0;consumed=false}
@@ -765,8 +851,27 @@ function measureCards(){
   if(live)return
   const width=parseFloat(getComputedStyle(backs[0]).width)
   if(!width)return
+  const height=cast.offsetHeight
+  const rotated=stageHeight&&stageHeight!==height
+  const pinned=position>0&&position<travel
   cw=width
   fan=parseFloat(getComputedStyle(cast).getPropertyValue('--fan'))
+  stageHeight=height
+  narrow=cw>cast.clientWidth*.44
+  posterScale=Math.max(1,Math.min(.985*cast.clientWidth,.619*height)/cw)
+  fold=-1
+  if(!playing){
+    position=-1
+    sizeBill(1)
+    turnCover(1,false)
+    return
+  }
+  if(rotated&&pinned){
+    const target=position<revealAt?position:stopFor(wrap(index+(flight?.step||0)))
+    scrollTo({top:scrollY+runway.getBoundingClientRect().top+target*height,behavior:'instant'})
+  }
+  position=-1
+  readDeal()
   syncDeal()
 }
 function adapt(){
@@ -831,7 +936,7 @@ if('IntersectionObserver' in window){
   }
 }else inView=true
 if('ResizeObserver' in window)new ResizeObserver(measureCards).observe(packet)
-else addEventListener('resize',measureCards)
+addEventListener('resize',measureCards)
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){releasePointer(true);endDeal()}
 })

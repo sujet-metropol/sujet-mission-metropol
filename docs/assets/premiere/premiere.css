@@ -2,7 +2,10 @@
 #screen{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
 .opening-film{overflow:hidden;overscroll-behavior:none}
 .opening-film #intro{display:block}
-.opening-film:not(.exposed) #intro{background-color:#120408}
+.opening-film:not(.exposed) #intro,.opening-film:not(.prints-ready) #intro{background-color:#120408}
+/* The first fan completely covers the stage. Keep the underlying print
+   measurable for the handoff without compositing it behind every frame. */
+.opening-film:not(.prints-ready) #reel{visibility:hidden}
 .opening-film #brand{visibility:hidden}
 .opening-film .synopsis>*{opacity:0;will-change:opacity,transform}
 .opening-film body{padding-inline-end:var(--scrollbar,0px)}
