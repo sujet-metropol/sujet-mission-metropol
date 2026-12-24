@@ -1,0 +1,193 @@
+/* Each length of thread meets the next on a shared edge of the print.
+   The strokes stay fine when the paper changes aspect ratio. */
+.filament{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
+.filament path{fill:none;stroke:url(#leaf);stroke-width:1.55;vector-effect:non-scaling-stroke;opacity:.87}
+.filament circle{fill:url(#flare);opacity:0;offset-rotate:0deg;animation:travel 9s linear infinite;
+ animation-play-state:var(--idle-state,running)}
+.stories .filament circle{animation-delay:-3.8s}
+.dream .filament circle{animation-delay:-1.6s}
+@keyframes travel{
+  0%{offset-distance:0%}
+  6%,66%{opacity:1}
+  75%,100%{offset-distance:100%;opacity:0}
+}
+.manifesto{display:grid;align-content:center;color:#fff0d3;
+ font:500 clamp(17px,1.53vw,26px)/1.53 Body,sans-serif}
+.manifesto :is(h2,p){position:relative;z-index:7}
+.manifesto p{text-wrap:pretty;text-shadow:0 2px 6px #180105}
+.manifesto p+p{margin-top:1.05em}
+.manifesto::before{content:'';position:absolute;z-index:1;pointer-events:none;
+ inset:-14svh 0;background:linear-gradient(90deg,#36010533,#1b0308cb 60%),url(velour.webp) 50% / cover;
+ mask-image:linear-gradient(transparent,black 27% 75%,transparent)}
+.manifesto .spark{position:absolute;width:24%;z-index:4;pointer-events:none;
+ animation:flash-point 6s ease infinite;opacity:0}
+@keyframes flash-point{
+  0%,32%,52%,100%{opacity:0;transform:rotate(-25deg) scale(.05)}
+  39%{opacity:1;transform:rotate(5deg) scale(1)}
+  46%{opacity:.42;transform:rotate(52deg) scale(.5)}
+}
+
+/* The reel of film turns behind three exposed frames. */
+.mechanism{min-height:103svh;grid-template-columns:52% 40%;grid-template-rows:auto auto;
+ padding-block:12svh;row-gap:1.05em}
+.prologue,.causes{grid-column:2;max-width:60ch}
+.prologue{align-self:end}
+.causes{align-self:start}
+#philosophy-title{font:700 clamp(15px,1.35vw,23px)/1.3 Cut,sans-serif;
+ color:var(--gold);letter-spacing:.13em;text-transform:uppercase;margin-bottom:1.9em}
+#philosophy-title:after{content:'';display:inline-block;width:min(3.3em,8vw);height:1px;
+ background:linear-gradient(90deg,var(--gold),transparent);vertical-align:middle;margin-left:1em}
+.overture{font:italic 400 clamp(27px,2.95vw,53px)/1.16 Pen,serif;letter-spacing:-.02em;text-wrap:balance}
+.projector{grid-area:1/1/3/2;position:relative;align-self:center;justify-self:center;z-index:4;
+ width:min(48vw,82svh);aspect-ratio:1.12;container-type:inline-size;pointer-events:none}
+.spool{position:absolute;width:72%;left:10%;top:0;aspect-ratio:1;border-radius:50%;
+ box-shadow:-.2cqw .65cqw #35150a,-.4cqw 1cqw #d09442,-.45cqw 1.5cqw #50200b,-1.5cqw 4cqw 5cqw #130206c2}
+.spokes{width:100%;height:100%;background:url(spool.svg) center/contain no-repeat;
+ animation:spooling 42s linear infinite}
+@keyframes spooling{to{transform:rotate(1turn)}}
+.spool:after{content:'';position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(from 6deg,#35100453,transparent 11%,#fdd28629 16%,transparent 19%,#2707094a 27%,transparent 40%,#ffb25135 45%,transparent 50%,#38100766 67%,transparent 77%,#ffda904f 84%,transparent 92%,#35100453)}
+.projector .spark{top:1%;left:6%;animation-delay:-1.6s}
+.celluloid{position:absolute;bottom:8%;left:-24%;width:122%;height:35%;
+ transform:rotate(-12deg);padding-block:3.95cqw;
+ background:linear-gradient(101deg,#1f0506 2%,#120306 31%,#41140e 51%,#130405 69%,#240604 80%,#150505);
+ border-block:1px solid #ee9b51;border-right:1px solid #ae5b27;box-shadow:0 1.8cqw 3.4cqw #130205a3}
+.celluloid:before,.celluloid:after{content:'';position:absolute;inset:1cqw 0 auto;height:1.9cqw;
+ background:linear-gradient(90deg,#9a4422,#ffe0a2,#b1501a 72%,#fcd480 95%);
+ mask:linear-gradient(90deg,black 65%,transparent 65%) center/4cqw 100%}
+.celluloid:after{inset:auto 0 1cqw}
+.exposures{display:flex;align-items:center;justify-content:space-between;margin:0 2.2% 0 27%;height:100%}
+.exposures b{display:grid;place-items:center;width:27%;height:100%;
+ font:700 15.5cqw/.9 Cut,sans-serif;padding-bottom:1cqw;color:#380909;
+ background:radial-gradient(ellipse at 42% 41%,#ffe4a3,#efac60 63%,#b55b26);
+ box-shadow:inset 0 0 0 .45cqw #7a2c15,inset 0 0 0 .7cqw #ffe99b;
+ animation:expose 4.8s ease-in-out infinite}
+.exposures i{font:400 6.7cqw/1 serif;color:#ffdca5}
+.exposures b:nth-of-type(2){animation-delay:.64s}
+.exposures b:last-of-type{animation-delay:1.28s;font-size:12cqw;padding-bottom:7.6cqw}
+@keyframes expose{
+  0%,44%,100%{opacity:.78;transform:translateY(.1cqw)}
+  16%{opacity:1;transform:translateY(-.46cqw) scale(1.055)}
+}
+
+/* Hand lettering sits in the hollow of the feather fan. */
+.stories{min-height:106svh;text-align:center;padding:16svh 0 12svh;justify-items:center}
+.stories:before{inset:-9svh 0 -12svh;
+ background:radial-gradient(ellipse at 50% 40%,#a80f0b 2%,#660209 32%,#260309 72%,transparent)}
+.flourish{position:absolute;inset:0;pointer-events:none;z-index:4}
+.quill{--side:-1;--reach:37deg;--x:39%;position:absolute;
+ height:min(66vw,103svh);bottom:14%;left:var(--x);aspect-ratio:1/3;
+ background:url(fan.webp) center / contain no-repeat;transform-origin:50% 100%;
+ transform:translateX(-50%) rotate(calc(var(--side)*var(--reach))) scaleX(var(--side));
+ mask-image:linear-gradient(black 16%,#000b 48%,transparent 91%);animation:plume-rest 7.3s ease-in-out infinite}
+.quill:nth-child(2){--side:1;--x:61%;--reach:32deg;animation-delay:-2.2s}
+.quill:nth-child(3){--reach:65deg;bottom:20%;height:min(56vw,92svh);animation-delay:-1.5s}
+.quill:nth-child(4){--reach:58deg;--x:61%;--side:1;bottom:22%;height:min(65vw,89svh);animation-delay:-4.3s}
+.flourish .spark{width:min(14vw,19svh);top:14%;left:23%;animation-delay:-2s}
+.flourish .spark:last-child{top:47%;left:auto;right:13%;animation-delay:-5.2s}
+#stories-title,#now-title{font:700 min(11.5vw,19svh)/1 Cut,sans-serif;text-transform:uppercase;
+ transform:rotate(-5deg);letter-spacing:-.038em;text-shadow:.02em .04em #58060b,0 .05em .18em #170408;
+ white-space:nowrap}
+#stories-title em,#now-title em{display:block;color:#ff8764;font:400 1.27em/.85 Sign,serif;
+ letter-spacing:0;text-transform:none;text-shadow:0 .04em .1em #220103}
+#stories-title em{margin:-.025em 0 0 .45em}
+.stories p{max-width:32em;text-wrap:balance;margin:clamp(54px,9svh,135px) 7vw 0;
+ font:italic 400 clamp(24px,2.28vw,44px)/1.4 Pen,serif}
+.stories p em,#music strong{font:400 1.65em/.76 Sign,serif;color:#ffcf88}
+
+/* The upper end of the coiled lead is still a strand of gold. */
+#music h2{font-size:min(9.1vw,15.2svh);margin-bottom:.53em}
+#music h2 small{display:block;font:italic 400 .267em/1.26 Pen,serif;letter-spacing:0}
+#music h2 small:nth-of-type(2){margin:.35em 0 -.19em 3.2em}
+#music h2 em{font-size:.92em;margin-left:.23em}
+#music p{font-size:1.04em}
+#music p i{font-size:1.3em}
+#music strong{font-size:2em}
+.dream{min-height:84svh;grid-template-columns:48% 42%;padding:10svh 0 15svh;align-items:center}
+.dream:before{inset:-8svh 0 -29svh;transform:scaleX(-1);
+ background:linear-gradient(90deg,#1b0308b8 38%,#53020822 88%),url(velour.webp) center/cover}
+.fantasy{max-width:48ch}
+.fantasy span{white-space:nowrap}
+.fantasy p:last-child{font:italic 400 clamp(25px,2.52vw,45px)/1.22 Pen,serif;color:#ffdda0;
+ margin-top:1.02em;text-wrap:balance}
+.clue{width:min(44vw,75svh);aspect-ratio:54/44;position:relative;z-index:4;justify-self:end;
+ transform:rotate(7deg);pointer-events:none}
+.clue:before{content:'';position:absolute;inset:-14% 22% 12% -18%;
+ background:url(fingerprint.svg) center/contain no-repeat;opacity:.42}
+.magnifier,.magnifier:after{position:absolute;inset:0}
+.magnifier{animation:search-print 8.5s cubic-bezier(.45,0,.33,1) infinite}
+.evidence{position:absolute;inset:7% auto auto 5.5%;width:50%;aspect-ratio:1;border-radius:50%;
+ background:#2c0906;overflow:hidden;box-shadow:-1.3vw 2.5vw 2.2vw #180204a8}
+.evidence:before{content:'';position:absolute;inset:-34% -13%;
+ background:url(fingerprint.svg) center/contain no-repeat;animation:examine 8.5s cubic-bezier(.45,0,.33,1) infinite;
+ animation-play-state:var(--idle-state,running)}
+@keyframes examine{
+  0%,100%{transform:translate(6%,-5%) rotate(-2deg)}
+  47%{transform:translate(-8%,3%) rotate(5deg)}
+  68%{transform:translate(-4%,-1%) rotate(4deg)}
+}
+.magnifier:after{content:'';background:url(lens.svg) center/contain no-repeat}
+.clue .spark{top:0;left:2%;animation-delay:-.1s}
+@keyframes search-print{
+  0%,100%{transform:translate(-3%,4%) rotate(2deg)}
+  47%{transform:translate(3%,-4%) rotate(-5deg)}
+  68%{transform:translate(1%,0) rotate(-4deg)}
+}
+.now{min-height:85svh;padding-block:12svh 8svh;justify-items:center;text-align:center}
+.now:before{inset:-20svh 0 -60svh;
+ background:radial-gradient(ellipse at 42% 34%,#b11c0e80,#3c040ac4 56%,transparent 84%),url(velour.webp) center/cover}
+#now-title{font-size:min(13.45vw,22svh)}
+#now-title em{font-size:.6em;position:relative;transform:rotate(-3deg);margin:0 0 -.14em -.65em}
+#now-title em:nth-child(2){margin:.085em 0 .36em .2em;font-size:.565em;color:#ffb17c}
+#now-title .spark{top:60%;right:-3%;width:24%;animation-delay:-1s}
+.manifesto :is(.spokes,.exposures b,.spark,.quill,.magnifier){animation-play-state:var(--idle-state,running)}
+
+@media(min-aspect-ratio:1/1) and (max-width:1000px){
+ .mechanism{padding-bottom:max(19svh,85px)}
+ .dream{padding-bottom:max(19svh,98px)}
+ #music h2{margin-bottom:.37em}
+ #music .story-copy{margin-top:-2svh}
+}
+@media(max-aspect-ratio:1/1){
+ .filament path{stroke-width:1.2}
+ .filament circle{transform:scaleX(1.9)}
+ .manifesto{font-size:clamp(17px,4.35vw,23px)}
+ .mechanism{grid-template-columns:100%;padding:6svh var(--gutter) 8svh;row-gap:0}
+ .mechanism:before{background:linear-gradient(#1b0308bf 17%,#5705043b 46%,#190409bf 73%),url(velour.webp) center/cover}
+ .prologue,.causes{grid-column:1}
+ .overture{font-size:clamp(26px,7vw,44px)}
+ #philosophy-title{font-size:clamp(14px,3.8vw,22px);margin-bottom:1.6em}
+ .projector{grid-area:auto;justify-self:center;width:min(93vw,57svh);margin:4.2svh 0 3.6svh}
+ .spool{left:16%}
+ .projector .spark{left:12%}
+ .celluloid{left:-15%;width:111%}
+ .exposures{margin-left:21%}
+ .stories{min-height:95svh;padding:20svh 0 14svh}
+ .quill{--x:50%;--reach:19deg;height:min(143vw,72svh);bottom:33%}
+ .quill:nth-child(2){--x:51%;--reach:14deg;bottom:32%}
+ .quill:nth-child(3){--reach:38deg;bottom:27%;height:min(114vw,63svh)}
+ .quill:nth-child(4){--x:52%;--reach:31deg;bottom:24%;height:min(121vw,68svh)}
+ .flourish .spark{width:24%;top:19%;left:29%}
+ .flourish .spark:last-child{top:42%;right:2%}
+ #stories-title{font-size:15.2vw}
+ #stories-title em{margin-left:.22em;font-size:1.14em}
+ .stories p{max-width:21em;font-size:clamp(21px,5.9vw,33px);margin:8.5svh 9vw 0}
+ .stories p em{font-size:1.62em}
+ .stage #music .salon{height:95svh}
+ #music .story-copy{margin-block:64svh 7svh;font-size:clamp(17px,min(4.5vw,2.6svh),23px)}
+ #music h2{font-size:min(19.2vw,12.9svh)}
+ #music h2 small{font-size:.295em}
+ #music p i{font-size:1.28em}
+ .dream{grid-template-columns:100%;padding:4svh var(--gutter) max(10svh,64px);gap:5.4svh}
+ .dream:before{background:linear-gradient(#62040933 10%,#190309c4 48%),url(velour.webp) center/cover}
+ .clue{justify-self:center;width:min(85vw,51svh);margin-left:4vw}
+ .fantasy p:last-child{font-size:clamp(24px,6.6vw,36px)}
+ .now{min-height:72svh;padding-block:11svh 8svh}
+ #now-title{font-size:20.25vw}
+ #now-title em{font-size:.7em}
+}
+@media(min-aspect-ratio:7/10) and (max-aspect-ratio:1/1){
+ .quill{--reach:28deg}
+ .quill:nth-child(2){--reach:22deg}
+ .stories{min-height:103svh}
+}

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-165 -165 540 440">
+  <title>Лупа сыщика</title>
+  <defs>
+    <linearGradient id="rim" x1="0" x2=".82" y1=".1" y2=".92">
+      <stop stop-color="#542305"/><stop offset=".09" stop-color="#ffc067"/>
+      <stop offset=".146" stop-color="#fff5c3"/><stop offset=".27" stop-color="#d07a2a"/>
+      <stop offset=".42" stop-color="#632209"/><stop offset=".57" stop-color="#f8b858"/>
+      <stop offset=".66" stop-color="#ffdc8a"/><stop offset=".81" stop-color="#772907"/>
+      <stop offset=".96" stop-color="#fff09b"/><stop offset="1" stop-color="#d3832a"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#713310"/><stop offset=".1" stop-color="#ffcb78"/>
+      <stop offset=".24" stop-color="#ffefb6"/><stop offset=".42" stop-color="#d4833a"/>
+      <stop offset=".68" stop-color="#401607"/><stop offset=".88" stop-color="#a65516"/>
+      <stop offset="1" stop-color="#441709"/>
+    </linearGradient>
+    <linearGradient id="onyx" x2="0" y2="1">
+      <stop stop-color="#080405"/><stop offset=".09" stop-color="#40221b"/>
+      <stop offset=".2" stop-color="#af7051"/><stop offset=".26" stop-color="#4f2c19"/>
+      <stop offset=".48" stop-color="#140907"/><stop offset=".72" stop-color="#080302"/>
+      <stop offset=".91" stop-color="#522019"/><stop offset="1" stop-color="#140606"/>
+    </linearGradient>
+    <radialGradient id="glass" cx=".59" cy=".58" r=".59">
+      <stop offset=".35" stop-color="#ffbc60" stop-opacity=".04"/>
+      <stop offset=".64" stop-color="#ffab70" stop-opacity=".14"/>
+      <stop offset=".83" stop-color="#ffdc92" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#fff3cd" stop-opacity=".17"/>
+    </radialGradient>
+    <linearGradient id="flash" x2=".6" y2=".62">
+      <stop stop-color="#fffbcf" stop-opacity=".85"/><stop offset="1" stop-color="#ffd6a8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(35)" stroke="#421303" fill="url(#gold)" stroke-width="1.5">
+    <path d="M125 -23H159L170 -10H180V10H170L159 23H125Z"/>
+    <path d="M155 -22H163V22H155Z M166 -16H170V16H166Z"/>
+    <rect x="177" y="-17" width="216" height="34" rx="8"/>
+    <path fill="url(#onyx)" d="M214 -22Q294 -17 382 -28V28Q288 17 214 22Z"/>
+    <path d="M213 -20L245 -12 271 -3 249 0 267 4 216 20Z M367 -25L335 -16 300 -3 321 0 302 4 367 25Z"/>
+    <path d="M235 0L260 -6 290 0 260 6ZM340 0L314 -5 280 0 314 5Z" fill="#240e09" stroke="#ffcb78"/>
+    <rect x="181" y="-21" width="39" height="42" rx="3"/>
+    <path d="M187 -22H193V22H187Z M207 -23H212V23H207Z M216 -23H220V23H216Z"/>
+    <path d="M363 -28H405 Q426 0 405 28H363Z"/>
+    <ellipse cx="413" rx="18" ry="19"/>
+    <path d="M365 -30H371V30H365Z M375 -30H382V30H375Z M399 -27H404V27H399Z"/>
+    <path d="M384 0H398 M194 0H206" stroke="#2d0b03" stroke-width="40" stroke-dasharray="1 2.7"/>
+  </g>
+  <circle cy="3" r="141" fill="none" stroke="url(#rim)" stroke-width="30"/>
+  <circle r="149" fill="none" stroke="#3b1203" stroke-width="7"/>
+  <circle r="147" fill="none" stroke="url(#rim)" stroke-width="8"/>
+  <circle r="140" fill="none" stroke="#5b270c" stroke-dasharray="1.4 3.2" stroke-width="5"/>
+  <circle r="135" fill="url(#glass)" stroke="#361305" stroke-width="6"/>
+  <circle r="136" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <path d="M-128 24 A130 130 0 0 1 98 -84L61 23Z" fill="url(#flash)"/>
+  <path d="M-120 -11Q-112 -101 -16 -120 Q-98 -95 -120 -11Z M110 53Q87 98 32 119Q94 108 110 53Z" fill="#fff5cf" opacity=".8"/>
+  <path d="M-107 -72 A129 129 0 0 1 23 -126 M85 96 A131 131 0 0 1 -18 128" stroke="#fff4cc" stroke-width="2" fill="none"/>
+</svg>

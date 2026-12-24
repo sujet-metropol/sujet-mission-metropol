@@ -89,7 +89,7 @@ async function check(browser) {
     moving.forEach((selector, i) => assert.notDeepEqual(before.art[i], after.art[i], selector + ' stopped'))
   }
   const idleAnimations = () => page.evaluate(() =>
-    [...document.querySelectorAll('#premiere,.story,.dispatch,.company')].flatMap(el =>
+    [...document.querySelectorAll('#premiere,.story,.manifesto,.dispatch,.company')].flatMap(el =>
       el.getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation).map(a => a.animationName)))
   assert.equal(await page.$$eval('.stage a[href^="#"]:not([href="#intro"])', els => els.length), 0)
   async function showPoster(selector) {
@@ -113,8 +113,23 @@ async function check(browser) {
   await showPoster('.toast-print')
   await checkIdle(['.swing', '.bow-key i', '.toast'], '.titles')
   await showPoster('#sujet')
+  await checkCopy('.prologue')
+  await checkCopy('.causes')
+  await checkIdle(['.spokes'], '.overture')
+  await showPoster('#stories')
+  await checkCopy('#stories-title')
+  await checkCopy('#stories p')
+  await checkIdle(['.quill'], '#stories-title')
+  await showPoster('#music')
   await checkCopy('.story-copy')
   await checkIdle(['.voice'], '.story-copy')
+  await showPoster('#dream')
+  await checkCopy('.fantasy')
+  await checkIdle(['.magnifier'], '.fantasy')
+  await showPoster('#now')
+  await checkCopy('#now-title')
+  assert(await page.$eval('#sujet', el => el.getAnimations({subtree:true})
+    .every(a => a.playState === 'paused')), 'Offscreen film reel must pause')
   await showPoster('#message')
   await checkCopy('.message-copy')
   // The wheel holds on 16 for a portion of the loop.

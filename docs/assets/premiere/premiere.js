@@ -764,6 +764,17 @@ function adapt(){
 page.classList.add('has-deck')
 cast.setAttribute('aria-roledescription','Карусель')
 selectCard(0)
+// Reuse each printed curve as its own motion path. Only the speck of
+// light moves, so the browser can keep the thread and lettering still.
+if(window.CSS?.supports('offset-path','path("M0 0L1 1")')){
+  for(const path of document.querySelectorAll('.filament path')){
+    const fleck=document.createElementNS(path.namespaceURI,'circle')
+    fleck.setAttribute('class',path.getAttribute('class'))
+    fleck.setAttribute('r','20')
+    fleck.style.offsetPath='path("'+path.getAttribute('d')+'")'
+    path.after(fleck)
+  }
+}
 if('IntersectionObserver' in window){
   const watcher=new IntersectionObserver(entries=>{
     for(const entry of entries){
@@ -777,7 +788,7 @@ if('IntersectionObserver' in window){
       }
     }
   })
-  for(const panel of [edition,cast])watcher.observe(panel)
+  for(const panel of [edition,cast,...document.querySelectorAll('.manifesto')])watcher.observe(panel)
   // These plates extend above or below their parents. Observe both the
   // printed area and its overflow, while leaving vertical flow untouched.
   const plates=new Map()
@@ -792,7 +803,7 @@ if('IntersectionObserver' in window){
   })
   for(const [panel,extras] of [
     [q('.toast-print'),'.track'],
-    [q('#sujet'),'.drape'],
+    [q('#music'),'.drape, .lead'],
     [q('#message'),'.table'],
     [cast,'.ostrich'],
     [q('#guests'),'.bows img']

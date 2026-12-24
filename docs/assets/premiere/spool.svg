@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-250 -250 500 500">
+  <title>Катушка киноплёнки</title>
+  <defs>
+    <linearGradient id="foil" x1="0" x2=".95" y1=".16" y2=".88">
+      <stop stop-color="#6b3314"/><stop offset=".14" stop-color="#ffc16a"/>
+      <stop offset=".23" stop-color="#fff3ba"/><stop offset=".34" stop-color="#cc7c35"/>
+      <stop offset=".48" stop-color="#753216"/><stop offset=".65" stop-color="#f8b858"/>
+      <stop offset=".73" stop-color="#ffdc8a"/><stop offset=".87" stop-color="#8f441c"/>
+      <stop offset="1" stop-color="#df9950"/>
+    </linearGradient>
+    <radialGradient id="patina">
+      <stop stop-color="#311109"/><stop offset=".35" stop-color="#ae5d21"/>
+      <stop offset=".72" stop-color="#7a3210"/><stop offset=".9" stop-color="#b46523"/>
+      <stop offset="1" stop-color="#411108"/>
+    </radialGradient>
+    <radialGradient id="well">
+      <stop stop-color="#210406"/><stop offset=".68" stop-color="#390b08"/>
+      <stop offset=".94" stop-color="#150506"/><stop offset="1" stop-color="#080403"/>
+    </radialGradient>
+    <pattern id="wire" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+      <path d="M1 0V4" stroke="#481804" stroke-width=".8"/>
+    </pattern>
+    <g id="window">
+      <circle r="74" cy="-134" fill="url(#foil)" stroke="#4c1b09" stroke-width="1.7"/>
+      <circle r="70" cy="-134" fill="url(#patina)" stroke="#ffdf8a"/>
+      <circle r="66" cy="-134" fill="url(#well)" stroke="#341007" stroke-width="3"/>
+      <clipPath id="port"><circle r="65" cy="-134"/></clipPath>
+      <g clip-path="url(#port)">
+        <use href="#film"/>
+        <circle r="68" cx="4" cy="-125" stroke="#6d290c" stroke-width="8" fill="none"/>
+        <path d="M-59 -105 A65 65 0 0 0 60 -109" stroke="url(#foil)" stroke-width="3" fill="none"/>
+        <path d="M-49 -94 Q-32 -73 -7 -72" stroke="#ffe3a2" fill="none"/>
+      </g>
+      <path d="M-75 -81 Q-88 -122 -68 -174 Q-121 -121 -141 -79 Q-104 -85 -75 -81Z" stroke="#723310" fill="url(#patina)" stroke-width="2"/>
+      <path d="M-74 -155 Q-87 -116 -79 -85 L-132 -83 Q-112 -120 -74 -155Z" fill="none" stroke="#fec465"/>
+      <g transform="rotate(-36)">
+        <path d="M0 -187 L8 -141 0 -89 -8 -141Z" fill="url(#foil)" stroke="#5d270c"/>
+        <circle cy="-69" r="8" stroke="#451708" fill="url(#foil)"/>
+        <path d="M-4 -65L4 -73" stroke="#481502" stroke-width="2.5"/>
+      </g>
+    </g>
+    <g id="film" fill="none">
+      <circle r="144" stroke="#8c3d1b" stroke-width="4"/>
+      <circle r="149" stroke="#ec9a52" stroke-width="2"/>
+      <circle r="156" stroke="#9e501d" stroke-width="8" stroke-dasharray="2 2"/>
+      <circle r="163" stroke="#853118" stroke-width="4"/>
+      <circle r="169" stroke="#ffae56" stroke-opacity=".6" stroke-width="2"/>
+      <circle r="176" stroke="#7f2d13" stroke-width="8" stroke-dasharray="1 1.8"/>
+      <circle r="183" stroke="#cc713c" stroke-width="2"/>
+      <circle r="190" stroke="#8d431a" stroke-width="6" stroke-dasharray="2 3"/>
+    </g>
+  </defs>
+  <circle r="248" fill="url(#patina)" stroke="url(#foil)" stroke-width="4"/>
+  <circle r="241" fill="#260903" stroke="url(#foil)" stroke-width="4"/>
+  <circle r="234" fill="none" stroke="#ffc676" stroke-width="7" stroke-dasharray="1.5 3.4"/>
+  <circle r="225" fill="url(#foil)" stroke="#ffd681" stroke-width="1.5"/>
+  <circle r="221" fill="url(#wire)" stroke="#531909" stroke-width="3"/>
+  <circle r="216" fill="none" stroke="#ffe492"/>
+  <circle r="213" fill="none" stroke="#5d2608" stroke-dasharray="1 7.36" stroke-width="2.5"/>
+  <use href="#window"/><use href="#window" transform="rotate(72)"/>
+  <use href="#window" transform="rotate(144)"/><use href="#window" transform="rotate(216)"/>
+  <use href="#window" transform="rotate(288)"/>
+  <circle r="51" fill="url(#patina)" stroke="#461606" stroke-width="3"/>
+  <circle r="45" fill="#391108" stroke="url(#foil)" stroke-width="6"/>
+  <circle r="38" fill="none" stroke="#ffca77" stroke-dasharray="1.2 2.8" stroke-width="5"/>
+  <circle r="31" fill="url(#foil)" stroke="#fdd07a"/>
+  <circle r="22" fill="url(#patina)" stroke="#411305" stroke-width="3"/>
+  <path d="M0 -15L15 0 0 15 -15 0Z" fill="#190506" stroke="#ffcf82" stroke-width="2"/>
+</svg>

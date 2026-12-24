@@ -7,7 +7,7 @@
 const page=document.documentElement
 const navType=performance.getEntriesByType('navigation')[0]?.type
 const premiereRefresh=location.hash==='#premiere' && navType==='reload'
-const shouldPlay=(premiereRefresh||!['#sujet','#message','#artists','#guests','#premiere'].includes(location.hash)) && !matchMedia('(prefers-reduced-motion: reduce)').matches
+const shouldPlay=(premiereRefresh||!['#sujet','#stories','#music','#dream','#now','#message','#artists','#guests','#premiere'].includes(location.hash)) && !matchMedia('(prefers-reduced-motion: reduce)').matches
 if(shouldPlay){
   page.classList.add('opening-film')
   // Avoid a second fetch and decode of the large crest while the fan turns.
@@ -27,9 +27,10 @@ if(shouldPlay){
 <script defer src="assets/premiere/fan.js"></script>
 <script defer src="assets/premiere/paint.js?v=4" onerror="document.documentElement.classList.remove('opening-film')"></script>
 <link rel="stylesheet" href="assets/premiere/posters.css">
-<script defer src="assets/premiere/premiere.js?v=10" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<script defer src="assets/premiere/premiere.js?v=11" onerror="document.documentElement.classList.remove('opening-film')"></script>
 <link rel="stylesheet" href="assets/premiere/panorama.css">
 <link rel="stylesheet" href="assets/premiere/finale.css">
+<link rel="stylesheet" href="assets/premiere/manifesto.css">
 </head>
 <body>
 <a id="intro" href="#premiere" aria-label="Пропустить заставку и открыть «Миссия Метрополь»">
@@ -49,6 +50,12 @@ if(shouldPlay){
   <linearGradient id="leaf" x2="95%" y2="65%">
     <stop stop-color="#b17138"/><stop offset=".14" stop-color="#fff5c3"/><stop offset=".37" stop-color="#c78741"/><stop offset=".58" stop-color="#f9dda0"/><stop offset=".72" stop-color="#9f5830"/><stop offset=".89" stop-color="#eeb96a"/><stop offset="1" stop-color="#fff0b8"/>
   </linearGradient>
+  <linearGradient id="fade-cord" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-184" y2="-14">
+    <stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/>
+  </linearGradient>
+  <mask id="weave" maskUnits="userSpaceOnUse" x="-150" y="-400" width="2100" height="1600">
+    <rect x="-150" y="-400" width="2100" height="1600" fill="url(#fade-cord)"/>
+  </mask>
   <radialGradient id="flare"><stop stop-color="#fff8d9"/><stop offset=".12" stop-color="#ffcb7a" stop-opacity=".85"/><stop offset="1" stop-color="#ff7237" stop-opacity="0"/></radialGradient>
   <symbol id="light" viewBox="0 0 100 100"><circle fill="url(#flare)" cx="50" cy="50" r="50"/><path fill="#fffbed" d="M50 0C52 47 52 47 100 50C52 53 52 53 50 100C48 53 48 53 0 50C48 47 48 47 50 0Z"/></symbol>
   <g id="crown" fill="none" stroke="url(#leaf)">
@@ -138,6 +145,10 @@ if(shouldPlay){
    </div>
   </section>
   <section class="story toast-print" aria-label="Кино. Театр. Тусовка.">
+    <svg class="filament" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+      <path class="scope" d="M294 490 C228 701 538 738 387 853 S137 797 223 812 S188 915 165 1000"/>
+      <path class="slim" d="M500 320 C331 393 -8 438 74 548 S228 515 79 531 S-26 883 20 1000"/>
+    </svg>
     <div class="salon" aria-hidden="true">
       <div class="coupe">
         <svg width="0" height="0"><defs>
@@ -199,7 +210,42 @@ if(shouldPlay){
       </div>
     </div>
   </section>
-  <section id="sujet" class="story sound-print" tabindex="-1" aria-labelledby="story-title">
+  <section id="sujet" class="manifesto mechanism" tabindex="-1" aria-labelledby="philosophy-title">
+    <svg class="filament" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+      <path class="scope" d="M165 0 C105 193 379 93 367 375 C356 606 39 606 102 762 C170 924 541 953 778 931 S991 873 946 874 S905 923 896 1000"/>
+      <path class="slim" d="M20 0 C59 127 -44 307 68 379 S1071 363 984 607 C940 789 1043 924 919 1000"/>
+    </svg>
+    <div class="prologue">
+      <h2 id="philosophy-title">Идеология Бренда «SUJET»</h2>
+      <p class="overture">Всё в мире — это цепочка событий, которые влияют друг на&nbsp;друга.</p>
+      <p>Всё в мире — это конфликт, без&nbsp;которого нет сценария.</p>
+    </div>
+    <div class="projector" aria-hidden="true">
+      <div class="spool"><div class="spokes"></div></div>
+      <div class="celluloid">
+        <div class="exposures"><b>А</b><i>→</i><b>Б</b><i>→</i><b>…</b></div>
+      </div>
+      <svg class="spark" viewBox="0 0 100 100"><use href="#light"/></svg>
+    </div>
+    <div class="causes">
+      <p>Написать сценарий — это значит, в&nbsp;первую очередь, овладеть всесильным механизмом причинно-следственных связей.</p>
+      <p>Событие&nbsp;А порождает событие&nbsp;Б, которое порождает третье событие,&nbsp;— и&nbsp;так далее.</p>
+    </div>
+  </section>
+  <section id="stories" class="manifesto stories" aria-labelledby="stories-title">
+    <svg class="filament" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+      <path class="scope" d="M896 0 C866 149 602 41 270 177 C45 269 -69 575 45 515 C112 480 47 303 242 227 S931 8 936 416 Q940 573 1060 591"/>
+      <path class="slim" d="M919 0 C830 63 593 118 393 125 S-6 233 94 278 S152 211 40 256 C-104 304 316 66 772 152 S896 232 867 176 C839 121 1035 216 1060 440"/>
+    </svg>
+    <div class="flourish" aria-hidden="true">
+      <i class="quill"></i><i class="quill"></i><i class="quill"></i><i class="quill"></i>
+      <svg class="spark" viewBox="0 0 100 100"><use href="#light"/></svg>
+      <svg class="spark" viewBox="0 0 100 100"><use href="#light"/></svg>
+    </div>
+    <h2 id="stories-title">Всё в мире — <em>это истории.</em></h2>
+    <p>Как творятся истории и&nbsp;как создавать их&nbsp;самому&nbsp;— это <em>суперсила</em> в&nbsp;искусстве быть услышанным.</p>
+  </section>
+  <section id="music" class="story sound-print" tabindex="-1" aria-labelledby="story-title">
     <div class="salon" aria-hidden="true">
       <div class="grip"><div class="mic">
         <svg width="0" height="0"><defs>
@@ -213,25 +259,31 @@ if(shouldPlay){
         <div class="follow"></div>
         <div class="recital">
 <svg class="lead slim" viewBox="0 0 1672 941" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <defs><path id="flex-slim" d="M1088 838 C1029 954 810 844 939 568 C1056 318 624 120 980 -28 C1195 -112 1344 72 1109 69 C874 67 995 -137 1353 -167 C1548 -195 1583 -398 1732 -503"/></defs>
-    <use href="#flex-slim" stroke="#0d0103" stroke-width="19" transform="translate(2 5)" opacity=".55"/>
-    <use href="#flex-slim" stroke="#2b0707" stroke-width="16"/>
-    <use href="#flex-slim" stroke="url(#leaf)" stroke-width="14.8" opacity=".7"/>
-    <use href="#flex-slim" stroke="#0d0505" stroke-width="13"/>
-    <use href="#flex-slim" stroke="#3b160d" stroke-width="10" transform="translate(0 -1)"/>
-    <use href="#flex-slim" stroke="#120504" stroke-width="10"/>
-    <use href="#flex-slim" stroke="#985337" stroke-width="1.5" transform="translate(-1 -5)" stroke-dasharray="2.2 4.3"/>
-    <use href="#flex-slim" stroke="#fff1d2" stroke-width="1.5" transform="translate(-1 -5)" class="live-fleck" stroke-dasharray="44 740" opacity=".62"/>
+    <defs><path id="flex-slim" d="M1088 838 C1029 954 810 844 939 568 C1056 318 624 120 980 -28 C1195 -112 1344 72 1109 69 C874 67 995 -137 1353 -167 C1548 -195 1583 -275 1732 -269"/></defs>
+    <use href="#flex-slim" stroke="url(#leaf)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+    <g mask="url(#weave)">
+      <use href="#flex-slim" stroke="#0d0103" stroke-width="19" transform="translate(2 5)" opacity=".55"/>
+      <use href="#flex-slim" stroke="#2b0707" stroke-width="16"/>
+      <use href="#flex-slim" stroke="url(#leaf)" stroke-width="14.8" opacity=".7"/>
+      <use href="#flex-slim" stroke="#0d0505" stroke-width="13"/>
+      <use href="#flex-slim" stroke="#3b160d" stroke-width="10" transform="translate(0 -1)"/>
+      <use href="#flex-slim" stroke="#120504" stroke-width="10"/>
+      <use href="#flex-slim" stroke="#985337" stroke-width="1.5" transform="translate(-1 -5)" stroke-dasharray="2.2 4.3"/>
+      <use href="#flex-slim" stroke="#fff1d2" stroke-width="1.5" transform="translate(-1 -5)" class="live-fleck" stroke-dasharray="44 740" opacity=".62"/>
+    </g>
    </svg><svg class="lead scope" viewBox="0 0 1672 941" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <defs><path id="flex-scope" d="M1088 838 C984 1005 676 904 677 769 C678 608 936 682 851 807 C744 968 198 974 63 617 C-68 112 108 129 632 51 C1049 -64 907 225 666 90 C384 -70 1122 -82 1383 -209 C1540 -360 1687 -172 1795 -463"/></defs>
-    <use href="#flex-scope" stroke="#0d0103" stroke-width="19" transform="translate(2 5)" opacity=".55"/>
-    <use href="#flex-scope" stroke="#2b0707" stroke-width="16"/>
-    <use href="#flex-scope" stroke="url(#leaf)" stroke-width="14.8" opacity=".7"/>
-    <use href="#flex-scope" stroke="#0d0505" stroke-width="13"/>
-    <use href="#flex-scope" stroke="#3b160d" stroke-width="10" transform="translate(0 -1)"/>
-    <use href="#flex-scope" stroke="#120504" stroke-width="10"/>
-    <use href="#flex-scope" stroke="#985337" stroke-width="1.5" transform="translate(-1 -5)" stroke-dasharray="2.2 4.3"/>
-    <use href="#flex-scope" stroke="#fff1d2" stroke-width="1.5" transform="translate(-1 -5)" class="live-fleck" stroke-dasharray="44 740" opacity=".62"/>
+    <defs><path id="flex-scope" d="M1088 838 C984 1005 676 904 677 769 C678 608 936 682 851 807 C744 968 198 974 63 617 C-68 112 108 129 632 51 C1049 -64 907 225 666 90 C384 -70 1122 -82 1383 -172 C1540 -225 1687 -142 1795 -205"/></defs>
+    <use href="#flex-scope" stroke="url(#leaf)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+    <g mask="url(#weave)">
+      <use href="#flex-scope" stroke="#0d0103" stroke-width="19" transform="translate(2 5)" opacity=".55"/>
+      <use href="#flex-scope" stroke="#2b0707" stroke-width="16"/>
+      <use href="#flex-scope" stroke="url(#leaf)" stroke-width="14.8" opacity=".7"/>
+      <use href="#flex-scope" stroke="#0d0505" stroke-width="13"/>
+      <use href="#flex-scope" stroke="#3b160d" stroke-width="10" transform="translate(0 -1)"/>
+      <use href="#flex-scope" stroke="#120504" stroke-width="10"/>
+      <use href="#flex-scope" stroke="#985337" stroke-width="1.5" transform="translate(-1 -5)" stroke-dasharray="2.2 4.3"/>
+      <use href="#flex-scope" stroke="#fff1d2" stroke-width="1.5" transform="translate(-1 -5)" class="live-fleck" stroke-dasharray="44 740" opacity=".62"/>
+    </g>
    </svg>          <div class="voice">
            <div class="cord"></div><div class="sleeve"></div><div class="singer"></div>
            <svg class="shine-mic" viewBox="0 0 100 100"><use href="#light"/></svg>
@@ -241,9 +293,33 @@ if(shouldPlay){
     </div>
     <div class="drape" aria-hidden="true"><div class="velour"></div></div>
     <div class="story-copy">
-      <h2 id="story-title"><span>Каждый</span> <span>вечер —</span><em>новый сюжет</em></h2>
-      <p>SUJET ставит вечеринки как кино.<br>Каждый раз — в новом месте.<br><i>Сегодня в кадре — вы.</i></p>
+      <h2 id="story-title"><small>И когда подключается</small> <span>музыка,</span> <small>происходит</small> <em>фантастика.</em></h2>
+      <p><i>Безграничность полета,</i><br> <strong>любовь</strong> к себе и&nbsp;высшему&nbsp;Я.</p>
     </div>
+  </section>
+  <section id="dream" class="manifesto dream" aria-label="История о сыщике">
+    <svg class="filament" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+      <path class="scope" d="M-60 61 C230 15 502 410 171 544 S-29 770 246 855 S968 804 956 936 S745 926 855 904 S837 943 827 1000"/>
+      <path class="slim" d="M-50 47 C192 -26 771 58 732 266 C707 362 14 195 22 388 C32 594 -12 903 53 933 S351 977 580 964 S979 873 893 923 S922 951 927 1000"/>
+    </svg>
+    <div class="clue" aria-hidden="true">
+      <div class="magnifier">
+        <div class="evidence"></div>
+        <svg class="spark" viewBox="0 0 100 100"><use href="#light"/></svg>
+      </div>
+    </div>
+    <div class="fantasy">
+      <p>Здесь… можно описать свои фобии и&nbsp;так избавиться от&nbsp;них.</p>
+      <p>Прожить те времена за&nbsp;короткий эпитет, которые в&nbsp;жизни реализовать не&nbsp;удалось.</p>
+      <p>Например, всегда хотел быть сыщиком, но&nbsp;не&nbsp;смог&nbsp;— так <span>напишу-ка</span> сценарий о&nbsp;том, как им&nbsp;стал.</p>
+    </div>
+  </section>
+  <section id="now" class="manifesto now" aria-labelledby="now-title">
+    <svg class="filament" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+      <path class="scope" d="M827 0 C801 94 204 -26 113 246 S9 795 238 907 C451 1012 1003 982 924 686 S767 870 833 1080"/>
+      <path class="slim" d="M927 0 C940 134 311 -30 131 171 S-60 706 184 844 S1030 884 799 1340"/>
+    </svg>
+    <h2 id="now-title"><em>И это</em> «ЗДЕСЬ» <em>начинается прямо</em> «СЕЙЧАС»<svg class="spark" aria-hidden="true" viewBox="0 0 100 100"><use href="#light"/></svg></h2>
   </section>
   <section id="message" class="dispatch" aria-labelledby="message-title" tabindex="-1">
     <div class="casino" aria-hidden="true">
