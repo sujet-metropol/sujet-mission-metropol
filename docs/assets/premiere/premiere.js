@@ -263,7 +263,21 @@ const fanLoaded=Promise.all([logo.decode(),stills[1].decode()]).then(()=>{
 // From the last red feather to the first card. All timings below are in seconds.
 const main=q('main'), brand=q('#brand'), edition=q('#premiere')
 const portrait=q('.mask'), shot=new Image(), artText=[...document.querySelectorAll('.synopsis>*')]
-const revealSteps=[3.78,3.85,3.94]
+const revealSteps=[3.78]
+const masthead=q('.masthead')
+let dockRange=0,previousDock=-1
+function positionSeal(){
+  const dock=live||!dockRange?0:ramp(0,dockRange,scrollY)
+  if(dock===previousDock)return
+  previousDock=dock
+  masthead.style.setProperty('--dock',dock)
+}
+function measureDock(){
+  dockRange=Math.max(0,edition.offsetHeight-masthead.offsetHeight)
+  positionSeal()
+}
+addEventListener('scroll',positionSeal,{passive:true})
+addEventListener('resize',measureDock)
 let watchdog=0,geometry
 
 // Let the fan and crest finish before the two full-size prints compete for bandwidth.
@@ -370,6 +384,7 @@ function start(force=false){
   main.inert=true
   main.setAttribute('aria-busy','true')
   scrollTo(0,0)
+  positionSeal()
   syncDeal()
   captions(0)
   if(ready){
@@ -762,6 +777,8 @@ function adapt(){
   measureCards()
 }
 page.classList.add('has-deck')
+measureDock()
+reduced.addEventListener('change',measureDock)
 cast.setAttribute('aria-roledescription','Карусель')
 selectCard(0)
 // Reuse each printed curve as its own motion path. Only the speck of

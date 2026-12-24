@@ -4,7 +4,8 @@
 .stage>:is(section,footer){position:relative;isolation:isolate}
 .stage .resting{--idle-state:paused}
 .story,.dispatch{min-height:100svh}
-#premiere{height:100svh;overflow:hidden}
+#premiere{height:100svh;overflow:visible}
+@media(prefers-reduced-motion:no-preference){.has-deck #premiere{height:152svh}}
 #premiere:after{content:"";position:absolute;inset:auto 0 0;height:9%;background:linear-gradient(transparent,var(--velvet));pointer-events:none}
 .story .salon{mask-image:linear-gradient(transparent,black 10%,black 90%,transparent)}
 .moving .toast-print{--ax:29.4%;--ay:49%;min-height:96svh}

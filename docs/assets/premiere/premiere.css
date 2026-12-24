@@ -36,40 +36,44 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 #reel{position:relative}
 .stage{isolation:isolate;overflow:clip;position:relative}
-#premiere{position:relative;isolation:isolate;background:var(--dark);height:var(--height);min-height:500px;display:flex;align-items:flex-end}
-.mask{--focus:81%;position:absolute;inset:0 0 auto;height:77%;background:var(--mask) var(--focus) center/cover;mask-image:linear-gradient(black 35%,#000b 57%,transparent 94%);z-index:-1;overflow:hidden;container-type:size}
-#brand{position:absolute;top:max(env(safe-area-inset-top),4svh);left:var(--gutter);width:clamp(66px,10.8svh,117px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--dark)}
+/* The film reads the same live box that docks in the corner on scroll. */
+#premiere{position:relative;isolation:isolate;background:var(--dark)}
+.masthead{
+ --cx:25vw;--cy:35svh;--diameter:min(31vw,48svh);--small:clamp(66px,10.8svh,117px);
+ --landing:max(env(safe-area-inset-top),4svh);--dock:0;
+ position:sticky;top:0;height:100svh;overflow:clip
+}
+.mask{--focus:78%;position:absolute;inset:0 0 0 auto;width:70%;height:100%;
+ background:var(--mask) var(--focus) center/cover;overflow:hidden;container-type:size}
+#brand{
+ --size:calc(var(--diameter) + (var(--small) - var(--diameter))*var(--dock));
+ position:absolute;display:block;width:var(--size);aspect-ratio:1;border-radius:50%;
+ top:calc((var(--cy) - var(--diameter)*.5)*(1 - var(--dock)) + var(--landing)*var(--dock));
+ left:calc((var(--cx) - var(--diameter)*.5)*(1 - var(--dock)) + var(--gutter)*var(--dock));
+ background:var(--dark);box-shadow:0 .55svh 1.8svh #17020455
+}
 .seal{display:block;width:100%;aspect-ratio:1;background-size:contain;background-repeat:no-repeat}
-.synopsis{position:relative;width:100%;padding:0 var(--gutter) max(9svh,env(safe-area-inset-bottom));color:#fff1d2}
-.synopsis h1{width:max-content;margin:0 0 3.8svh;line-height:.98;font-weight:400;transform-origin:left}
-.synopsis h1 em{display:block;position:relative;z-index:1;transform-origin:0 100%;transform:rotate(-8deg) translateX(.06em);font:400 16vw/.82 Sign,serif;color:#ff6646;text-shadow:0 2px 6px #10090c55}
-.synopsis h1 b{display:block;white-space:nowrap;text-transform:uppercase;font:700 15vw/.97 Cut,sans-serif;letter-spacing:-.038em}
-.facts,.synopsis p{font-size:clamp(14px,3.8vw,23px)}
-.facts{display:flex;align-items:baseline;gap:.7em}
-.facts span{font:italic 400 1.03em/1.3 Pen,serif;letter-spacing:-.015em}
-.facts time{font-weight:750}
-.synopsis p{margin-top:.25em}
-.synopsis p i{font-style:normal;color:var(--gold);padding:0 .16em}
-.actions a{display:inline-flex;align-items:center;gap:14px;min-height:46px;color:var(--gold);font-size:14px;transition:color .25s}
-@media(min-aspect-ratio:1/1){
- #premiere{align-items:center;min-height:300px}
- .mask{--focus:78%;inset:0 0 0 auto;width:70%;height:100%;mask-image:linear-gradient(90deg,transparent 0%,#0005 18%,#000 41%)}
- .synopsis{width:max-content;padding-bottom:0;padding-top:10svh;padding-right:0}
- .synopsis h1{margin-bottom:5svh}
- .synopsis h1 em{font-size:min(8.7vw,15svh)}
- .synopsis h1 b{font-size:min(8vw,13.7svh)}
- .facts,.synopsis p{font-size:clamp(15px,min(1.55vw,2.8svh),27px)}
+.synopsis{
+ position:absolute;left:var(--cx);top:calc(var(--cy) + var(--diameter)*.5 + 4.2svh);
+ width:max-content;transform:translate(-50%,calc(-8svh*var(--dock))) rotate(-5deg);
+ opacity:clamp(0,1.15 - var(--dock)*1.6,1);color:#fff1d2;
+ text-align:center;text-shadow:0 .04em .14em #10040899
+}
+.synopsis h1{font:700 min(8.7vw,12.5svh)/1 Cut,sans-serif}
+.synopsis em{display:block;color:#ff7654;font:400 1.04em/.72 Sign,serif;transform:rotate(-3deg);position:relative;z-index:1}
+.synopsis b{display:block;font-weight:700;letter-spacing:-.036em;text-transform:uppercase}
+@media(max-aspect-ratio:1/1){
+ .masthead{--cx:31vw;--cy:58svh;--diameter:min(45vw,30svh)}
+ .mask{--focus:74%;width:100%;height:86%;mask-image:linear-gradient(black 35%,#000b 57%,transparent 94%)}
+ .synopsis h1{font-size:min(13.2vw,11.1svh)}
 }
 @media(max-aspect-ratio:1/1) and (min-aspect-ratio:7/10){
- .synopsis h1 em{font-size:12vw}.synopsis h1 b{font-size:11.2vw}
+ .masthead{--cx:26vw;--cy:48svh;--diameter:33svh}
  .mask{mask-image:linear-gradient(black 32%,#0008 53%,transparent 94%)}
 }
 @media(max-height:600px){
- #brand{width:clamp(43px,11svh,66px)}
- .synopsis h1{margin-bottom:3.5svh}
- .facts,.synopsis p{font-size:clamp(12px,3.4vw,16px)}
+ .masthead{--small:clamp(43px,11svh,66px)}
 }
-@media(max-width:365px){.facts,.synopsis p{font-size:3.75vw}}
 
 /* Match the cover crop of the 1536 × 1024 poster. The first frame stays
    identical to the end of the opening film, even on a narrow phone. */
