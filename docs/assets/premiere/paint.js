@@ -16,9 +16,9 @@ function surface(width,height) {
 function makeIntro(canvas,images,gpu=null){
   const ctx=gpu?null:canvas.getContext('2d')
   let w,h,d,unit,diagonal,poster,mark,pupil,geometry
-  let featherTexture, lightStamp, layers=[]
+  let featherTexture, lightStamp, layers=[],rings=[]
   function size(width,height,ratio) {
-    layers=[];w=width;h=height;unit=Math.min(w,h);diagonal=Math.hypot(w,h)
+    layers=[];rings=[];w=width;h=height;unit=Math.min(w,h);diagonal=Math.hypot(w,h)
     d=Math.min(ratio,2.1,Math.sqrt(2350000/(w*h)))
     canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)
     poster=Math.max(1.088*w,1.05*h)
@@ -210,6 +210,10 @@ function makeIntro(canvas,images,gpu=null){
       // A fan pivots from edge-on to face-on. The inner row swings back against the outer rows.
       const roll=opening*(1.39+.155*cos(2*t+a*4))
       const breadth=length*(front?.416:.369)*sin(roll)
+      if(gpu&&cache){
+        rings[bank].push({x,y,pitch,width:primary?-breadth:breadth,length})
+        return
+      }
       if(gpu)gpu.feather(x,y,pitch,primary?-breadth:breadth,length)
       else{
         if(primary)p.scale(-1,1)
@@ -245,6 +249,19 @@ function makeIntro(canvas,images,gpu=null){
     layers[bank]=sheet
   }
   function row(bank,t,clock) {
+    // At full extension the two outer rows are rigid. Cache only the
+    // geometry so WebGL still samples the original full-resolution plumes.
+    if(gpu && bank!==2 && clock>5.98){
+      if(!rings[bank]){
+        rings[bank]=[]
+        for(let i=0;i<strokes.length;i++)plume(strokes[i],bank,i,3.20,7,null,true)
+      }
+      const angle=(bank===0?.26:-.33)*(t-3.20),c=cos(angle),s=sin(angle)
+      for(const f of rings[bank]){
+        gpu.feather(f.x*c-f.y*s,f.x*s+f.y*c,f.pitch+angle,f.width,f.length)
+      }
+      return
+    }
     if(!gpu && bank!==2 && clock>5.98){
       makeRow(bank)
       const extent=diagonal*1.025

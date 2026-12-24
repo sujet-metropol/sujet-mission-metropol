@@ -378,6 +378,8 @@ function start(force=false){
   if(reduced.matches&&!force){arrive();return}
   if(failed){arrive();return}
   if(canvas.width===0)introPaint.reload()
+  // A rotation during replay must not restore the previously pinned card.
+  position=-1
   live=true;elapsed=0;hold=0;skipRequested=false
   entry.setAttribute('aria-busy','true')
   if(location.hash)history.replaceState(null,'',location.pathname+location.search)
@@ -611,7 +613,7 @@ const stopFor=i=>firstStop+i*spacing
 const travel=stopFor(cards.length-1)+.36
 runway.style.setProperty('--travel',travel*100+'svh')
 let reveal=0,unfold=null,fold=-1,stageHeight=0,posterScale=1,narrow=false
-let position=-1,scrollFrame=0
+let position=-1,scrollFrame=0,manualView=false
 
 function renderCover(){
   const showBill=reveal<.5
@@ -683,7 +685,13 @@ function readDeal(){
   else selectCard(wanted)
 }
 function requestDeal(){
-  if(!scrollFrame&&!live&&playing)scrollFrame=requestAnimationFrame(readDeal)
+  if(live||playing===reduced.matches)return
+  if(!playing){
+    const r=packet.getBoundingClientRect()
+    manualView=r.top<innerHeight*.8&&r.bottom>innerHeight*.2
+    return
+  }
+  if(!scrollFrame)scrollFrame=requestAnimationFrame(readDeal)
 }
 addEventListener('scroll',requestDeal,{passive:true})
 
@@ -875,11 +883,26 @@ function measureCards(){
   syncDeal()
 }
 function adapt(){
-  playing=!reduced.matches
+  const nextPlaying=!reduced.matches
+  const retain=playing!==nextPlaying&&!live&&(playing?position>=revealAt&&position<travel:manualView)
+  playing=nextPlaying
   if(playing&&!prepared){prepared=true;prep()}
   releasePointer(true)
   endDeal()
+  const held=index
   measureCards()
+  if(retain){
+    // The static layout collapses several viewport heights. Preserve the
+    // guest's place by card number instead of the old document offset.
+    if(playing){
+      goToStop(held)
+      position=-1
+      readDeal()
+    }else{
+      packet.scrollIntoView({block:'center',behavior:'instant'})
+      manualView=true
+    }
+  }
 }
 page.classList.add('has-deck')
 measureDock()
