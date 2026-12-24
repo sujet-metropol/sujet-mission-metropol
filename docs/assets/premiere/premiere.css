@@ -72,6 +72,7 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 }
 @media(max-aspect-ratio:1/1) and (min-aspect-ratio:7/10){
  .masthead{--cx:26vw;--cy:48svh;--diameter:33svh}
+ .synopsis h1{font-size:10.4vw}
  .mask{mask-image:linear-gradient(black 32%,#0008 53%,transparent 94%)}
 }
 @media(max-height:600px){

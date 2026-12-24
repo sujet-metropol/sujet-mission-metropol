@@ -9,7 +9,7 @@ async function hero(page) {
   await page.goto(url + '#premiere')
   await page.evaluate(() => document.fonts.ready)
   const copy = await page.$eval('#premiere', e => e.textContent.trim().replace(/\s+/g,' '))
-  assert.equal(copy, 'Светская Роскош')
+  assert.equal(copy, 'Светская роскошь')
   for (const [width, height] of [[390,844],[320,568],[844,390],[1440,900],[768,1024]]) {
     await page.setViewport({width,height})
     const poses = await page.evaluate(async () => {
