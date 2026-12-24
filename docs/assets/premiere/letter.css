@@ -6,7 +6,8 @@
 .wheel,.rotor,.orbit{position:absolute;inset:0}
 .wheel,.rotor{background:var(--wheel) center/100% no-repeat}
 .wheel:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#160508 0%,#16050844 13%,transparent 35%)}
-.rotor{clip-path:circle(33.55% at 50% 47.6%);transform-origin:50% 47.6%}
+.rotor-window{position:absolute;inset:0;clip-path:circle(33.55% at 50% 47.6%)}
+.rotor{transform-origin:50% 47.6%}
 .orbit{transform-origin:50% 47.6%}
 .orbit i{position:absolute;top:12%;left:49%;width:2%;aspect-ratio:1;border-radius:100%;background:radial-gradient(circle at 35% 32%,white 6%,#ffe8bf 34%,#b27847 76%);box-shadow:2px 6px 6px #190505,0 0 10px #ffcf8075}
 .moving .dispatch:not([hidden]) .rotor{animation:wheel-turn 44s linear infinite;animation-play-state:var(--idle-state,running)}

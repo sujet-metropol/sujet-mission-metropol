@@ -4,12 +4,13 @@
   position:relative;isolation:isolate;aspect-ratio:2/3;background:#000;
   border-radius:6.1% / 4%;pointer-events:none
 }
-.playbill:before,.artist-run .back:before,.cat-scene,.ripple{
+.cat-scene,.ripple{
   position:absolute;top:14.25%;left:0;width:100%;height:83.3333%
 }
 .playbill:before,.artist-run .back:before{
-  content:'';background:#000 url(metropol-cat.jpg) center/100% 100% no-repeat;
-  clip-path:inset(7% 0 0)
+  /* Crop with the background bounds so turning a card never rotates a clip path. */
+  content:'';position:absolute;left:0;top:20.08333%;width:100%;height:77.5%;
+  background:#000 url(metropol-cat.jpg) center bottom/100% 107.52688% no-repeat
 }
 .playbill:after,.artist-run .back:after{
   content:'';position:absolute;top:1.75%;left:0;width:100%;height:18.25%;
@@ -18,17 +19,25 @@
 .rim{position:absolute;inset:1.1% 1.65%;border-radius:4.7% / 3.2%;border:1px solid #dcb578;
   box-shadow:0 0 0 2px #1a0807,0 0 0 3px #84371f,inset 0 0 0 2px #0f0505,inset 0 0 0 3px #8f251e}
 .playbill{width:min(97vw,61svh);margin:7svh auto;background:#000;z-index:9}
-.playbill .rim{opacity:var(--fold,0)}
+.playbill .rim{opacity:0}
 .cat-scene:not(.loaded){visibility:hidden}
-.ripple{left:99.93%;width:195.3125%;opacity:calc(1 - var(--fold,0));
+.ripple{left:99.93%;width:195.3125%;
   mask-image:linear-gradient(90deg,black,transparent 58%)}
-.cat-head{transform-origin:443px 485px;animation:cat-nod 6.5s cubic-bezier(.45,0,.25,1) infinite}
-.cat-blink{transform-origin:536px 458px;animation:cat-wink 6.5s linear infinite;opacity:0}
+/* Tight layers in the print's native 1024 × 1280 coordinate system. */
+.cat-scene>svg{
+  position:absolute;left:calc(var(--x)*100%/1024);top:calc(var(--y)*100%/1280);
+  width:calc(var(--w)*100%/1024);height:calc(var(--h,var(--w))*100%/1280)
+}
+.cat-cut,.cat-head{--x:422;--y:372;--w:201;--h:142}
+.cat-head{transform-origin:calc(21*100%/201) calc(113*100%/142);animation:cat-nod 6.5s cubic-bezier(.45,0,.25,1) infinite}
+.cat-blink{transform-origin:114px 86px;animation:cat-wink 6.5s linear infinite;opacity:0}
+.cat-lock{--x:298;--y:288;--w:420;--h:568;contain:paint;transform:translateZ(0)}
 .red-trace{stroke-dasharray:147 1508;animation:rimlight 4.8s linear infinite}
 .inner-trace{animation-duration:5.7s;animation-delay:-2.1s}
-.star-cat,.pearl-cat{transform-box:fill-box;transform-origin:center;animation:star-flash 4.6s ease infinite}
-.pearl-cat{opacity:0;animation-delay:-3.7s}
-.pearl-cat.low{animation-delay:-1.6s}
+.star-cat,.pearl-cat{transform-origin:center;animation:star-flash 4.6s ease infinite}
+.star-cat{--x:459;--y:294;--w:125}
+.pearl-cat{--x:431;--y:460;--w:68;opacity:0;animation-delay:-3.7s}
+.pearl-cat.low{--x:567;--y:737;animation-delay:-1.6s}
 .playbill :is(.cat-head,.cat-blink,.red-trace,.star-cat,.pearl-cat){animation-play-state:var(--idle-state,running)}
 @keyframes cat-nod{
   0%,100%{transform:rotate(0)}
@@ -49,7 +58,8 @@
 
 /* The poster is the first physical back in the stack. The paper and the
    cards have the same centre and dimensions at the instant they turn. */
-.artist-run{position:relative;--fold:0}
+.artist-run{position:relative}
+.blackout{display:none}
 .has-deck .artist-run .back{background:#000;transform-origin:50% 70%}
 .has-deck .artist-run .playbill{margin:0 auto}
 .has-deck .artist-run #cast{--fan:10deg;--width:min(72vw,47svh)}
@@ -75,25 +85,24 @@
    background:radial-gradient(ellipse at 50% 52%,var(--tone,#a82619),#290309 53%,#120406 80%);
    mask-image:linear-gradient(transparent,black 24% 76%,transparent)
  }
- .has-deck .artist-run #cast:after{
-   display:block;z-index:1;inset:-21svh 0 -21svh;opacity:calc(1 - var(--fold));
+ .has-deck .artist-run .blackout{
+   position:absolute;display:block;z-index:1;inset:-21svh 0 -21svh;pointer-events:none;
    background:linear-gradient(transparent,#000 15% 85%,transparent)
  }
- .has-deck .artist-run .train{opacity:var(--fold);overflow:clip;inset:0 0 -12svh}
+ .has-deck .artist-run .train{opacity:0;overflow:clip;inset:0 0 -12svh}
  .has-deck .artist-run .ostrich{top:29%}
  .has-deck .artist-run .ostrich.inside{top:43%}
  .has-deck .artist-run .playbill,.has-deck .artist-run .packet{
    position:absolute;left:50%;top:calc(50% - var(--raise));translate:-50% -50%;
  }
  .has-deck .artist-run .playbill{
-   width:var(--width);transform:translateY(calc((1 - var(--fold))*var(--raise))) scale(var(--enlarge,1));
-   border-radius:calc(6.1% * var(--fold)) / calc(4% * var(--fold))
+   width:var(--width)
  }
  .has-deck .artist-run .deal-controls{
    position:absolute;top:calc(50% + var(--width)*.75 - var(--raise) + 3.7svh);
    margin:0;height:48px
  }
- .has-deck .artist-run .deck{opacity:var(--fold)}
+ .has-deck .artist-run .deck{opacity:0}
  .has-deck .artist-run .packet:not(.dragging){cursor:auto}
  .has-deck .artist-run .playbill[aria-hidden="true"]{visibility:hidden}
  .has-deck .artist-run .playbill[aria-hidden="true"] *{animation-play-state:paused}

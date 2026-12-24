@@ -1,13 +1,13 @@
 <!doctype html>
 <html class="moving" lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Миссия Метрополь · SUJET</title><meta name="theme-color" content="#10090b">
+<title>Миссия Метрополь · SUJET</title><meta name="theme-color" content="#0b1c19">
 <link rel="icon" href="assets/premiere/crest.webp" type="image/webp">
 <script>
 const page=document.documentElement
 const navType=performance.getEntriesByType('navigation')[0]?.type
 const premiereRefresh=location.hash==='#premiere' && navType==='reload'
-const shouldPlay=(premiereRefresh||!['#sujet','#stories','#music','#dream','#now','#message','#artists','#guests','#premiere'].includes(location.hash)) && !matchMedia('(prefers-reduced-motion: reduce)').matches
+const shouldPlay=(premiereRefresh||!['#sujet','#stories','#music','#dream','#now','#message','#clef','#artists','#guests','#premiere'].includes(location.hash)) && !matchMedia('(prefers-reduced-motion: reduce)').matches
 if(shouldPlay){
   page.classList.add('opening-film')
   // Avoid a second fetch and decode of the large crest while the fan turns.
@@ -20,18 +20,19 @@ if(shouldPlay){
 <meta property="og:image" content="https://sujet-metropol.github.io/sujet-mission-metropol/assets/paper-mask.webp">
 <link rel="preload" as="image" href="assets/premiere/fan.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/premiere/crest.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/premiere/premiere.css?v=9">
-<link rel="stylesheet" href="assets/premiere/story.css?v=5">
-<link rel="stylesheet" href="assets/premiere/letter.css?v=3">
+<link rel="stylesheet" href="assets/premiere/premiere.css?v=10">
+<link rel="stylesheet" href="assets/premiere/story.css?v=6">
+<link rel="stylesheet" href="assets/premiere/letter.css?v=4">
 <link rel="stylesheet" href="assets/premiere/encore.css">
 <script defer src="assets/premiere/fan.js"></script>
 <script defer src="assets/premiere/paint.js?v=5" onerror="document.documentElement.classList.remove('opening-film')"></script>
 <link rel="stylesheet" href="assets/premiere/posters.css?v=2">
-<script defer src="assets/premiere/premiere.js?v=12" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<script defer src="assets/premiere/premiere.js?v=13" onerror="document.documentElement.classList.remove('opening-film')"></script>
 <link rel="stylesheet" href="assets/premiere/panorama.css">
 <link rel="stylesheet" href="assets/premiere/finale.css">
 <link rel="stylesheet" href="assets/premiere/manifesto.css">
-<link rel="stylesheet" href="assets/premiere/playbill.css">
+<link rel="stylesheet" href="assets/premiere/playbill.css?v=2">
+<link rel="stylesheet" href="assets/premiere/absinthe.css?v=1">
 </head>
 <body>
 <a id="intro" href="#premiere" aria-label="Пропустить заставку и открыть «Миссия Метрополь»">
@@ -127,75 +128,10 @@ if(shouldPlay){
      </svg>
     </div>
    </div>
+   <span class="brand-dock" aria-hidden="true"></span>
    <a id="brand" href="#intro" aria-label="SUJET — повторить заставку"><span class="seal"></span></a>
     <div class="synopsis"><h1><em>Светская</em> <b>роскошь</b></h1></div>
    </div>
-  </section>
-  <section class="story toast-print" aria-label="Кино. Театр. Тусовка.">
-    <svg class="filament" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-      <path class="scope" d="M294 490 C228 701 538 738 387 853 S137 797 223 812 S188 915 165 1000"/>
-      <path class="slim" d="M500 320 C331 393 -8 438 74 548 S228 515 79 531 S-26 883 20 1000"/>
-    </svg>
-    <div class="salon" aria-hidden="true">
-      <div class="coupe">
-        <svg width="0" height="0"><defs>
-         <clipPath id="champagne" clipPathUnits="objectBoundingBox">
-          <path transform="scale(.0016666667 .0011764706)" clip-rule="evenodd" d="M600 43C392 21 51 60 43 96Q30 271 312 331Q343 343 349 409Q262 467 279 483Q293 506 353 481L338 528Q282 587 305 600Q313 607 354 584L353 610Q350 657 330 674L295 694Q354 693 407 728Q430 739 437 783L424 793Q585 804 591 751C595 697 562 715 421 674L405 661L398 637C435 649 523 534 600 614V316L404 384Q405 342 440 328Q540 310 600 270ZM366 507L392 467Q468 420 535 410Q467 447 437 459ZM398 614L396 566Q456 511 544 485Q445 529 398 614Z"/>
-         </clipPath>
-        </defs></svg>
-        <div class="toast">
-          <div class="glass"></div>
-          <svg class="bubbles" viewBox="0 0 600 850" fill="none" stroke="#fff1bc" stroke-width="1.7"><g class="fizz"><circle cx="362" cy="307" r="1.0" opacity="0.37"/><circle cx="389" cy="296" r="3.0100000000000002" opacity="0.55"/><circle cx="380" cy="285" r="2.34" opacity="0.73"/><circle cx="371" cy="274" r="1.67" opacity="0.91"/><circle cx="362" cy="263" r="1.0" opacity="0.37"/><circle cx="389" cy="252" r="3.0100000000000002" opacity="0.55"/></g><g class="fizz"><circle cx="287" cy="267" r="1.67" opacity="0.55"/><circle cx="314" cy="256" r="1.0" opacity="0.73"/><circle cx="305" cy="245" r="3.0100000000000002" opacity="0.91"/><circle cx="296" cy="234" r="2.34" opacity="0.37"/><circle cx="287" cy="223" r="1.67" opacity="0.55"/><circle cx="314" cy="212" r="1.0" opacity="0.73"/></g><g class="fizz"><circle cx="419" cy="290" r="2.34" opacity="0.73"/><circle cx="446" cy="279" r="1.67" opacity="0.91"/><circle cx="437" cy="268" r="1.0" opacity="0.37"/><circle cx="428" cy="257" r="3.0100000000000002" opacity="0.55"/><circle cx="419" cy="246" r="2.34" opacity="0.73"/><circle cx="446" cy="235" r="1.67" opacity="0.91"/></g><g class="fizz"><circle cx="469" cy="257" r="3.0100000000000002" opacity="0.91"/><circle cx="496" cy="246" r="2.34" opacity="0.37"/><circle cx="487" cy="235" r="1.67" opacity="0.55"/><circle cx="478" cy="224" r="1.0" opacity="0.73"/><circle cx="469" cy="213" r="3.0100000000000002" opacity="0.91"/><circle cx="496" cy="202" r="2.34" opacity="0.37"/></g><g class="fizz"><circle cx="236" cy="258" r="1.0" opacity="0.37"/><circle cx="263" cy="247" r="3.0100000000000002" opacity="0.55"/><circle cx="254" cy="236" r="2.34" opacity="0.73"/><circle cx="245" cy="225" r="1.67" opacity="0.91"/><circle cx="236" cy="214" r="1.0" opacity="0.37"/><circle cx="263" cy="203" r="3.0100000000000002" opacity="0.55"/></g><g class="fizz"><circle cx="392" cy="305" r="1.67" opacity="0.55"/><circle cx="419" cy="294" r="1.0" opacity="0.73"/><circle cx="410" cy="283" r="3.0100000000000002" opacity="0.91"/><circle cx="401" cy="272" r="2.34" opacity="0.37"/><circle cx="392" cy="261" r="1.67" opacity="0.55"/><circle cx="419" cy="250" r="1.0" opacity="0.73"/></g><g class="fizz"><circle cx="330" cy="298" r="2.34" opacity="0.73"/><circle cx="357" cy="287" r="1.67" opacity="0.91"/><circle cx="348" cy="276" r="1.0" opacity="0.37"/><circle cx="339" cy="265" r="3.0100000000000002" opacity="0.55"/><circle cx="330" cy="254" r="2.34" opacity="0.73"/><circle cx="357" cy="243" r="1.67" opacity="0.91"/></g></svg>
-          <svg class="clink" viewBox="0 0 100 100"><use href="#light"/></svg>
-        </div>
-      </div>
-      <div class="titles">
-        <b>Кино.</b><em>Театр.</em><b>Тусовка.</b>
-      </div>
-      <svg class="dial" viewBox="-250 -250 500 500" fill="none" stroke="currentColor">
-        <circle r="240" stroke-width=".8"/><circle r="235" stroke-width=".5"/>
-        <circle r="224" stroke-width="9" stroke-dasharray="1 10.7286"/>
-        <circle r="219" stroke-width="20" stroke-dasharray="1.5 55.834"/>
-        <circle r="202" stroke-width=".8"/><circle r="188" stroke-width=".6" stroke-dasharray="1.8 4"/>
-        <path id="needle" d="M-5-213L0-240L5-213L0-180Z" fill="currentColor"/>
-        <use href="#needle" transform="rotate(90)"/><use href="#needle" transform="rotate(180)"/><use href="#needle" transform="rotate(270)"/>
-      </svg>
-    </div>
-    <div class="track" aria-hidden="true"><svg class="ribbon slim" viewBox="0 0 390 800" preserveAspectRatio="none" fill="none" aria-hidden="true">
-     <defs>
-      <path id="loop-slim" d="M-180 269 C-133 4 315 -8 390 107 C508 287 302 404 175 455 Q-42 543 1 723 T212 879"/>
-     </defs>
-     <use href="#loop-slim" stroke="#0f0609" stroke-width="102"/>
-     <use href="#loop-slim" stroke="url(#leaf)" stroke-width="97"/>
-     <use href="#loop-slim" stroke="#6b090b" stroke-width="94"/>
-     <use href="#loop-slim" stroke="#250609" stroke-width="87"/>
-     <use href="#loop-slim" stroke="url(#leaf)" stroke-width="83"/>
-     <use href="#loop-slim" stroke="#140708" stroke-width="81"/>
-     <use href="#loop-slim" stroke="#c9190b" stroke-width="74" stroke-dasharray="53 54"/>
-     <use href="#loop-slim" stroke="#0007" stroke-width="70" stroke-dasharray=".9 2.4"/>
-    </svg><svg class="ribbon scope" viewBox="0 0 1440 1080" preserveAspectRatio="none" fill="none" aria-hidden="true">
-     <defs>
-      <path id="loop-scope" d="M1550 30 C1010 -3 1129 396 572 402 C69 401 -10 614 114 952 Q226 1214 550 1112"/>
-     </defs>
-     <use href="#loop-scope" stroke="#0f0609" stroke-width="102"/>
-     <use href="#loop-scope" stroke="url(#leaf)" stroke-width="97"/>
-     <use href="#loop-scope" stroke="#6b090b" stroke-width="94"/>
-     <use href="#loop-scope" stroke="#250609" stroke-width="87"/>
-     <use href="#loop-scope" stroke="url(#leaf)" stroke-width="83"/>
-     <use href="#loop-scope" stroke="#140708" stroke-width="81"/>
-     <use href="#loop-scope" stroke="#c9190b" stroke-width="74" stroke-dasharray="53 54"/>
-     <use href="#loop-scope" stroke="#0007" stroke-width="70" stroke-dasharray=".9 2.4"/>
-    </svg></div>
-    <div class="night-key" aria-hidden="true">
-      <div class="swing">
-        <div class="bow-key"><i></i></div>
-        <div class="brass">
-          <div class="fob front"></div>
-          <div class="fob reverse"><b>SUJET</b></div>
-        </div>
-        <svg class="key-light" viewBox="0 0 100 100"><use href="#light"/></svg>
-      </div>
-    </div>
   </section>
   <section id="sujet" class="manifesto mechanism" tabindex="-1" aria-labelledby="philosophy-title">
     <svg class="filament" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
@@ -310,7 +246,7 @@ if(shouldPlay){
   </section>
   <section id="message" class="dispatch" aria-labelledby="message-title" tabindex="-1">
     <div class="casino" aria-hidden="true">
-      <div class="table"><div class="wheel"><div class="rotor"></div></div>
+      <div class="table"><div class="wheel"><div class="rotor-window"><div class="rotor"></div></div></div>
         <div class="orbit"><i><svg viewBox="0 0 100 100"><use href="#light"/></svg></i></div>
       </div>
     </div>
@@ -319,37 +255,110 @@ if(shouldPlay){
       <p>Семь вечера. В «Шаляпине» звенят бокалы. Незнакомка прячет улыбку за&nbsp;червовым тузом.</p>
     </div>
   </section>
+  <section id="clef" class="story toast-print" aria-label="Кинематограф. Музыка. Интрига.">
+    <svg class="filament" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+      <path class="scope" d="M294 490 C228 701 538 738 387 853 S137 797 223 812 S188 915 165 1000"/>
+      <path class="slim" d="M500 320 C331 393 -8 438 74 548 S228 515 79 531 S-26 883 20 1000"/>
+    </svg>
+    <div class="salon" aria-hidden="true">
+      <div class="coupe">
+        <svg width="0" height="0"><defs>
+         <clipPath id="champagne" clipPathUnits="objectBoundingBox">
+          <path transform="scale(.0016666667 .0011764706)" clip-rule="evenodd" d="M600 43C392 21 51 60 43 96Q30 271 312 331Q343 343 349 409Q262 467 279 483Q293 506 353 481L338 528Q282 587 305 600Q313 607 354 584L353 610Q350 657 330 674L295 694Q354 693 407 728Q430 739 437 783L424 793Q585 804 591 751C595 697 562 715 421 674L405 661L398 637C435 649 523 534 600 614V316L404 384Q405 342 440 328Q540 310 600 270ZM366 507L392 467Q468 420 535 410Q467 447 437 459ZM398 614L396 566Q456 511 544 485Q445 529 398 614Z"/>
+         </clipPath>
+        </defs></svg>
+        <div class="toast">
+          <div class="glass"></div>
+          <svg class="bubbles" viewBox="0 0 600 850" fill="none" stroke="#fff1bc" stroke-width="1.7"><g class="fizz"><circle cx="362" cy="307" r="1.0" opacity="0.37"/><circle cx="389" cy="296" r="3.0100000000000002" opacity="0.55"/><circle cx="380" cy="285" r="2.34" opacity="0.73"/><circle cx="371" cy="274" r="1.67" opacity="0.91"/><circle cx="362" cy="263" r="1.0" opacity="0.37"/><circle cx="389" cy="252" r="3.0100000000000002" opacity="0.55"/></g><g class="fizz"><circle cx="287" cy="267" r="1.67" opacity="0.55"/><circle cx="314" cy="256" r="1.0" opacity="0.73"/><circle cx="305" cy="245" r="3.0100000000000002" opacity="0.91"/><circle cx="296" cy="234" r="2.34" opacity="0.37"/><circle cx="287" cy="223" r="1.67" opacity="0.55"/><circle cx="314" cy="212" r="1.0" opacity="0.73"/></g><g class="fizz"><circle cx="419" cy="290" r="2.34" opacity="0.73"/><circle cx="446" cy="279" r="1.67" opacity="0.91"/><circle cx="437" cy="268" r="1.0" opacity="0.37"/><circle cx="428" cy="257" r="3.0100000000000002" opacity="0.55"/><circle cx="419" cy="246" r="2.34" opacity="0.73"/><circle cx="446" cy="235" r="1.67" opacity="0.91"/></g><g class="fizz"><circle cx="469" cy="257" r="3.0100000000000002" opacity="0.91"/><circle cx="496" cy="246" r="2.34" opacity="0.37"/><circle cx="487" cy="235" r="1.67" opacity="0.55"/><circle cx="478" cy="224" r="1.0" opacity="0.73"/><circle cx="469" cy="213" r="3.0100000000000002" opacity="0.91"/><circle cx="496" cy="202" r="2.34" opacity="0.37"/></g><g class="fizz"><circle cx="236" cy="258" r="1.0" opacity="0.37"/><circle cx="263" cy="247" r="3.0100000000000002" opacity="0.55"/><circle cx="254" cy="236" r="2.34" opacity="0.73"/><circle cx="245" cy="225" r="1.67" opacity="0.91"/><circle cx="236" cy="214" r="1.0" opacity="0.37"/><circle cx="263" cy="203" r="3.0100000000000002" opacity="0.55"/></g><g class="fizz"><circle cx="392" cy="305" r="1.67" opacity="0.55"/><circle cx="419" cy="294" r="1.0" opacity="0.73"/><circle cx="410" cy="283" r="3.0100000000000002" opacity="0.91"/><circle cx="401" cy="272" r="2.34" opacity="0.37"/><circle cx="392" cy="261" r="1.67" opacity="0.55"/><circle cx="419" cy="250" r="1.0" opacity="0.73"/></g><g class="fizz"><circle cx="330" cy="298" r="2.34" opacity="0.73"/><circle cx="357" cy="287" r="1.67" opacity="0.91"/><circle cx="348" cy="276" r="1.0" opacity="0.37"/><circle cx="339" cy="265" r="3.0100000000000002" opacity="0.55"/><circle cx="330" cy="254" r="2.34" opacity="0.73"/><circle cx="357" cy="243" r="1.67" opacity="0.91"/></g></svg>
+          <svg class="clink" viewBox="0 0 100 100"><use href="#light"/></svg>
+        </div>
+      </div>
+      <div class="titles">
+        <b>Кинематограф.</b> <em>Музыка.</em> <b>Интрига.</b>
+      </div>
+      <svg class="dial" viewBox="-250 -250 500 500" fill="none" stroke="currentColor">
+        <circle r="240" stroke-width=".8"/><circle r="235" stroke-width=".5"/>
+        <circle r="224" stroke-width="9" stroke-dasharray="1 10.7286"/>
+        <circle r="219" stroke-width="20" stroke-dasharray="1.5 55.834"/>
+        <circle r="202" stroke-width=".8"/><circle r="188" stroke-width=".6" stroke-dasharray="1.8 4"/>
+        <path id="needle" d="M-5-213L0-240L5-213L0-180Z" fill="currentColor"/>
+        <use href="#needle" transform="rotate(90)"/><use href="#needle" transform="rotate(180)"/><use href="#needle" transform="rotate(270)"/>
+      </svg>
+    </div>
+    <div class="track" aria-hidden="true"><svg class="ribbon slim" viewBox="0 0 390 800" preserveAspectRatio="none" fill="none" aria-hidden="true">
+     <defs>
+      <path id="loop-slim" d="M-180 269 C-133 4 315 -8 390 107 C508 287 302 404 175 455 Q-42 543 1 723 T212 879"/>
+     </defs>
+     <use href="#loop-slim" stroke="#0f0609" stroke-width="102"/>
+     <use href="#loop-slim" stroke="url(#leaf)" stroke-width="97"/>
+     <use href="#loop-slim" stroke="#6b090b" stroke-width="94"/>
+     <use href="#loop-slim" stroke="#250609" stroke-width="87"/>
+     <use href="#loop-slim" stroke="url(#leaf)" stroke-width="83"/>
+     <use href="#loop-slim" stroke="#140708" stroke-width="81"/>
+     <use href="#loop-slim" stroke="#c9190b" stroke-width="74" stroke-dasharray="53 54"/>
+     <use href="#loop-slim" stroke="#0007" stroke-width="70" stroke-dasharray=".9 2.4"/>
+    </svg><svg class="ribbon scope" viewBox="0 0 1440 1080" preserveAspectRatio="none" fill="none" aria-hidden="true">
+     <defs>
+      <path id="loop-scope" d="M1550 30 C1010 -3 1129 396 572 402 C69 401 -10 614 114 952 Q226 1214 550 1112"/>
+     </defs>
+     <use href="#loop-scope" stroke="#0f0609" stroke-width="102"/>
+     <use href="#loop-scope" stroke="url(#leaf)" stroke-width="97"/>
+     <use href="#loop-scope" stroke="#6b090b" stroke-width="94"/>
+     <use href="#loop-scope" stroke="#250609" stroke-width="87"/>
+     <use href="#loop-scope" stroke="url(#leaf)" stroke-width="83"/>
+     <use href="#loop-scope" stroke="#140708" stroke-width="81"/>
+     <use href="#loop-scope" stroke="#c9190b" stroke-width="74" stroke-dasharray="53 54"/>
+     <use href="#loop-scope" stroke="#0007" stroke-width="70" stroke-dasharray=".9 2.4"/>
+    </svg></div>
+    <div class="night-key" aria-hidden="true">
+      <div class="swing">
+        <div class="bow-key"><i></i></div>
+        <div class="brass">
+          <div class="fob front"></div>
+          <div class="fob reverse"><b>SUJET</b></div>
+        </div>
+        <svg class="key-light" viewBox="0 0 100 100"><use href="#light"/></svg>
+      </div>
+    </div>
+  </section>
   <div id="artists" tabindex="-1" class="cue" role="group" aria-labelledby="cast-title"></div>
   <div class="artist-run">
   <section id="cast" aria-labelledby="cast-title">
    <h2 class="sr" id="cast-title">Артисты вечера</h2>
+   <div class="blackout" aria-hidden="true"></div>
    <div class="train" aria-hidden="true">
      <div class="ostrich left"></div><div class="ostrich right"></div>
      <div class="ostrich left inside"></div><div class="ostrich right inside"></div>
    </div>
    <div class="playbill" role="img" aria-label="Афиша SUJET «Миссия Метрополь». Кошка в жемчужном ожерелье в алой замочной скважине. 16 января, Шаляпин Бар.">
-     <svg class="cat-scene" viewBox="0 0 1024 1280" aria-hidden="true">
-       <defs>
-         <clipPath id="neck"><path id="neck-line" d="M422 485L490 485L518 514H623V394L531 387L521 377L474 372Z"/></clipPath>
-         <path id="lock-line" d="M414 572 A149 149 0 1 1 610 572 L702 840 H315Z"/>
-         <clipPath id="lock-band"><path d="M399 576A163 163 0 1 1 622 576L718 851H298Z M447 565A128 128 0 1 1 575 565L645 792H378Z" clip-rule="evenodd"/></clipPath>
-       </defs>
-       <use href="#neck-line" fill="black"/>
-       <g class="cat-head">
+     <div class="cat-scene" aria-hidden="true">
+       <svg class="cat-cut" viewBox="422 372 201 142">
+         <defs>
+           <clipPath id="neck"><path id="neck-line" d="M422 485L490 485L518 514H623V394L531 387L521 377L474 372Z"/></clipPath>
+         </defs>
+         <use href="#neck-line" fill="black"/>
+       </svg>
+       <svg class="cat-head" viewBox="422 372 201 142">
          <image clip-path="url(#neck)" data-src="assets/premiere/metropol-cat.jpg" width="1024" height="1280"/>
          <g class="cat-blink" fill="#030202">
            <path d="M504 442L536 448L542 467L508 461ZM546 462L564 452L558 469L549 474Z"/>
            <path d="M511 453Q521 461 536 462M551 468L559 463" fill="none" stroke="#ffe8b7" stroke-width="2.8"/>
          </g>
-       </g>
-       <g clip-path="url(#lock-band)" fill="none" stroke="#ff1635">
-         <use href="#lock-line" class="red-trace" stroke-width="4" stroke-opacity=".9"/>
-         <use href="#lock-line" class="red-trace inner-trace" transform="translate(513 573) scale(.93) translate(-513 -573)" stroke-width="4"/>
-       </g>
-       <use class="star-cat" href="#light" x="459" y="294" width="125" height="125"/>
-       <use class="pearl-cat" href="#light" x="431" y="460" width="68" height="68"/>
-       <use class="pearl-cat low" href="#light" x="567" y="737" width="68" height="68"/>
-     </svg>
+       </svg>
+       <svg class="cat-lock" viewBox="298 288 420 568">
+         <defs>
+           <path id="lock-line" d="M414 572 A149 149 0 1 1 610 572 L702 840 H315Z"/>
+           <clipPath id="lock-band"><path d="M399 576A163 163 0 1 1 622 576L718 851H298Z M447 565A128 128 0 1 1 575 565L645 792H378Z" clip-rule="evenodd"/></clipPath>
+         </defs>
+         <g clip-path="url(#lock-band)" fill="none" stroke="#ff1635">
+           <use href="#lock-line" class="red-trace" stroke-width="4" stroke-opacity=".9"/>
+           <use href="#lock-line" class="red-trace inner-trace" transform="translate(513 573) scale(.93) translate(-513 -573)" stroke-width="4"/>
+         </g>
+       </svg>
+       <svg class="star-cat" viewBox="0 0 100 100"><use href="#light"/></svg>
+       <svg class="pearl-cat" viewBox="0 0 100 100"><use href="#light"/></svg>
+       <svg class="pearl-cat low" viewBox="0 0 100 100"><use href="#light"/></svg>
+     </div>
      <svg class="ripple" viewBox="0 0 2000 1280" fill="none" stroke="#e60020" stroke-width="2" aria-hidden="true">
        <path d="M0 336 c160 -112 310 52 521 -24 s315 -125 531 -71 533 41 984 -78"/>
        <path d="M0 354 c160 -104 310 50 521 -24 s315 -125 531 -71 533 41 984 -78"/>
@@ -610,10 +619,10 @@ if(shouldPlay){
         <h3>Шаляпин Бар <i>·</i> Отель «Метрополь»</h3>
         <p>Москва, Театральный проезд, 2</p>
       </div>
-      <p class="attire">Дресс-код <i lang="en">Black Tie</i></p>
+      <p class="attire">Дресс-код <i lang="en">Black Tie &amp; Elegant</i></p>
       <div class="actions">
         <a href="https://yandex.ru/maps/-/CHeteWL4" target="_blank" rel="noopener">Открыть карту <svg aria-hidden="true"><use href="#out"/></svg></a>
-        <a href="assets/sujet.ics" download="sujet-metropol.ics">В календарь <svg aria-hidden="true"><use href="#save"/></svg></a>
+        <a href="assets/sujet.ics?v=2" download="sujet-metropol.ics">В календарь <svg aria-hidden="true"><use href="#save"/></svg></a>
       </div>
     </div>
   </footer>

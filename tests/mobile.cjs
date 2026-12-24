@@ -5,6 +5,51 @@ const url = process.argv[2] || 'http://127.0.0.1:4173/'
 const phone = { width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
 const vulkan = process.env.SUJET_GPU === 'vulkan'
 
+// Measure compositor frames separately from the portraits' canvas updates.
+// The cat and the paper can move even while no canvas is submitting frames.
+async function checkTurns(page) {
+  await page.waitForSelector('.cat-scene.loaded')
+  await page.tracing.start({ categories: ['blink.user_timing', 'disabled-by-default-devtools.timeline.frame'] })
+  const stops = await page.evaluate(async () => {
+    const top = document.querySelector('.artist-run').getBoundingClientRect().top + scrollY
+    const go = n => scrollTo(0, top + n * innerHeight)
+    const next = () => new Promise(resolve => requestAnimationFrame(resolve))
+    async function measure(name, duration, draw) {
+      const start = await next()
+      performance.mark(name + '-start')
+      let t = 0
+      do {
+        draw(t / duration)
+        t = (await next()) - start
+      } while (t < duration)
+      performance.mark(name + '-end')
+    }
+    await measure('cat', 1400, () => {})
+    await measure('fold', 1300, t => go(.695 * t))
+    await measure('flip', 780, () => go(1.14))
+    const seen = [index]
+    // Let each automatic turn settle just before scrolling to the next act.
+    await measure('turns', 7 * 750, t => {
+      go(1.14 + (1 + Math.floor(7 * t)) * .7)
+      if (!flight && seen.at(-1) !== index) seen.push(index)
+    })
+    go(1.14)
+    return seen
+  })
+  const data = await page.tracing.stop()
+  const { traceEvents } = JSON.parse(Buffer.from(data).toString())
+  assert.deepEqual(stops, [0,1,2,3,4,5,6,7])
+  const mark = name => traceEvents.find(event => event.name === name).ts
+  for (const name of ['cat','fold','flip','turns']) {
+    const start = mark(name + '-start'), end = mark(name + '-end')
+    const frames = traceEvents.filter(e => e.ts >= start && e.ts < end && e.name === 'DrawFrame')
+    const rate = frames.length * 1e6 / (end - start)
+    console.log(name, 'compositor fps', rate.toFixed(1))
+    assert(rate >= 52, 'Check for sustained frame drops during ' + name)
+  }
+  await page.waitForFunction('!flight && index === 0 && reveal === 1')
+}
+
 async function check(browser) {
   const page = await browser.newPage()
   const errors = []
@@ -113,8 +158,6 @@ async function check(browser) {
   }
   await showPoster('#premiere')
   await checkIdle(['.gesture'], '.synopsis')
-  await showPoster('.toast-print')
-  await checkIdle(['.swing', '.bow-key i', '.toast'], '.titles')
   await showPoster('#sujet')
   await checkCopy('.prologue')
   await checkCopy('.causes')
@@ -142,10 +185,14 @@ async function check(browser) {
     return progress > .10 && progress < .60
   })
   await checkIdle(['.rotor', '.orbit i'], '.message-copy')
+  await showPoster('#message + .toast-print')
+  await checkIdle(['.swing', '.bow-key i', '.toast'], '.titles')
+  for (const word of ['b:first-child', 'em', 'b:last-child']) await checkCopy('.titles ' + word)
   await page.$eval('#artists', el=>el.scrollIntoView())
   await page.waitForFunction('inView && cw > 0 && !reveal')
   await checkIdle(['.cat-head'], '.playbill')
-  await page.evaluate(()=>scrollBy(0,innerHeight * 1.14))
+  if (vulkan) await checkTurns(page)
+  else await page.evaluate(()=>scrollBy(0,innerHeight * 1.14))
   await page.waitForFunction('reveal === 1 && !flight')
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('.resting')]
     .some(el => el.getAnimations({ subtree: true }).some(a => a.playState === 'running'))), false)
@@ -194,6 +241,7 @@ async function check(browser) {
   }
   assert(rates.slice().sort((a, b) => a - b)[3] >= 24, 'Check for sustained portrait frame drops')
   await showPoster('#guests')
+  await checkCopy('.attire')
   await checkIdle(['.bows img'], '.goodnight')
   const links = await page.$$eval('.company a', els => els.map(el => {
     const r = el.getBoundingClientRect()
@@ -241,9 +289,19 @@ async function check(browser) {
 }
 
 async function main() {
+  // Disabling the Vulkan surface can silently force software compositing,
+  // including a GPU readback for every frame of both portraits in a turn.
   const args = vulkan ? ['--enable-gpu', '--ignore-gpu-blocklist', '--use-gl=angle',
-    '--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface', '--ozone-platform=headless'] : []
+    '--use-angle=vulkan', '--enable-gpu-compositing', '--ozone-platform=headless'] : []
   const browser = await puppeteer.launch({ executablePath: process.env.CHROME_BIN || '/usr/bin/chromium', args })
-  try { await check(browser) } finally { await browser.close() }
+  try {
+    if (vulkan) {
+      const session = await browser.target().createCDPSession()
+      const {gpu} = await session.send('SystemInfo.getInfo')
+      console.log(gpu.devices[0].deviceString, 'Compositing', gpu.featureStatus.gpu_compositing)
+      assert.equal(gpu.featureStatus.gpu_compositing, 'enabled', 'Hardware compositing required for the GPU benchmark')
+    }
+    await check(browser)
+  } finally { await browser.close() }
 }
 main().catch(error => { console.error(error); process.exitCode = 1 })

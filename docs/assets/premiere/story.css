@@ -46,8 +46,12 @@
 .moving .titles{display:flex;position:absolute;flex-direction:column;justify-content:center;align-items:flex-start;left:52%;height:100%;color:#fff1d2;
  font:700 min(10.6vw,18svh)/1 Cut,sans-serif;letter-spacing:-.038em;transform:rotate(-5deg);text-shadow:0 3px 20px #1b0406a6}
 .titles b{text-transform:uppercase}
+.titles b:first-child{font-size:min(1em,6.6vw);letter-spacing:-.038em}
 .titles em{font:400 1.18em/.82 Sign,serif;color:#ff7553;margin:-.05em 0 -.03em .24em;letter-spacing:0;position:relative;z-index:1}
 .titles b:last-child{font-size:.875em;margin-left:-.29em}
+@media(aspect-ratio > 1/1){
+  .moving .titles{text-shadow:0 2px 6px #1b0406,0 3px 20px #1b0406a6}
+}
 .moving .brass.turned .front{display:none}
 .moving .brass.turned .reverse{display:block}
 .moving .fob{container-type:inline-size;clip-path:polygon(var(--plate))}
@@ -84,7 +88,7 @@
   .moving .night-key{width:min(65vw,31svh)}
   .moving .dial{width:min(106vw,55svh)}
   .moving .titles{left:0;right:0;top:54%;height:40%;font-size:min(19vw,12svh);align-items:center}
-  .titles b:first-child{margin-left:-1.1em}
+  .titles b:first-child{font-size:min(1em,13.3vw)}
   .titles em{margin-left:.5em}
   .titles b:last-child{margin-left:.12em}
 

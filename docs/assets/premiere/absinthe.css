@@ -1,0 +1,38 @@
+/* Absinthe · Metropol */
+:root{
+ --ink-night:#0b1c19; --pool:#09553c; --flood:#431c3b; --glow:#92622c;
+ --shade:#081a13; --gilt:#ffe0a6; --warm:#912442; --amber:#62421b;
+}
+.stage {
+ --velvet:var(--ink-night);
+ background:linear-gradient(180deg,#100a0c 0%,var(--ink-night) 8%,var(--pool) 18%,var(--ink-night) 28%,#270810 34%,var(--ink-night) 45%,var(--shade) 72%,var(--ink-night))
+}
+#premiere{background:linear-gradient(#100a0c 8%,var(--ink-night) 58%,transparent)}
+.moving .toast-print .coupe {
+ background-image:linear-gradient(90deg,color-mix(in srgb,var(--pool),transparent 30%),var(--ink-night) 73%),url(guest-coupe.webp);
+ background-blend-mode:color,normal;
+}
+.moving .coupe:after{background:linear-gradient(transparent 46%,var(--ink-night))}
+.glass{background-image:linear-gradient(transparent 34%,color-mix(in srgb,var(--ink-night),transparent 22%)),url(guest-coupe.webp)}
+.manifesto.mechanism:before,.manifesto.dream:before,.manifesto.now:before,.stage #guests:before{
+ background:radial-gradient(ellipse at var(--light-at),transparent 0%,color-mix(in srgb,var(--ink-night),transparent 29%) 62%,var(--ink-night) 94%),
+  linear-gradient(115deg,var(--wash),var(--under)),url(velour.webp) center/cover;
+ background-blend-mode:normal,color,normal;
+}
+.mechanism{--light-at:26% 50%;--wash:var(--glow);--under:var(--flood)}
+.stories:before{background:radial-gradient(ellipse at 50% 40%,var(--flood),var(--ink-night) 67%,transparent 84%)}
+.sound-print .mic:before{background:radial-gradient(ellipse at 68% 48%,var(--warm),#510614 42%,transparent 68%)}
+.dream{--light-at:31% 49%;--wash:var(--flood);--under:var(--amber)}
+.drape:after{background:linear-gradient(120deg,var(--ink-night),transparent 69%)}
+.evidence{background:var(--ink-night)}
+.now{--light-at:49% 35%;--wash:var(--pool);--under:var(--ink-night)}
+.stage .table .wheel:after{background:linear-gradient(123deg,var(--shade),transparent 38%)}
+.has-deck .artist-run #cast:before{
+ background:radial-gradient(ellipse at 50% 46%,var(--tone),var(--flood) 39%,var(--ink-night) 70%,var(--shade) 95%)
+}
+.stage #guests{--light-at:50% 36%;--wash:var(--pool);--under:var(--ink-night);--accent:var(--gilt)}
+.stage #guests:before{background-size:100% 100%}
+@media (max-aspect-ratio:1/1){
+ .mechanism{--light-at:50% 42%}
+ .dream{--light-at:50% 27%}
+}

@@ -264,16 +264,25 @@ const fanLoaded=Promise.all([logo.decode(),stills[1].decode()]).then(()=>{
 const main=q('main'), brand=q('#brand'), edition=q('#premiere')
 const portrait=q('.mask'), shot=new Image(), artText=[...document.querySelectorAll('.synopsis>*')]
 const revealSteps=[3.78]
-const masthead=q('.masthead')
-let dockRange=0,previousDock=-1
+const masthead=q('.masthead'),dockTarget=q('.brand-dock'),synopsis=q('.synopsis')
+let dockRange=0,previousDock=-1,dockX=0,dockY=0,dockScale=1
 function positionSeal(){
   const dock=live||!dockRange?0:ramp(0,dockRange,scrollY)
   if(dock===previousDock)return
   previousDock=dock
-  masthead.style.setProperty('--dock',dock)
+  brand.style.transform='translate3d('+dockX*dock+'px,'+dockY*dock+'px,0) scale('+mix(1,dockScale,dock)+')'
+  synopsis.style.transform='translate(-50%,'+(-8*dock)+'svh) rotate(-5deg)'
+  synopsis.style.opacity=clamp(1.15-1.6*dock)
 }
 function measureDock(){
+  // Measure both endpoints once, including the safe area. Keep the seal
+  // painted at its full size throughout the trip to the corner.
+  const start=getComputedStyle(brand),end=getComputedStyle(dockTarget)
+  dockX=parseFloat(end.left)-parseFloat(start.left)
+  dockY=parseFloat(end.top)-parseFloat(start.top)
+  dockScale=parseFloat(end.width)/parseFloat(start.width)
   dockRange=Math.max(0,edition.offsetHeight-masthead.offsetHeight)
+  previousDock=-1
   positionSeal()
 }
 addEventListener('scroll',positionSeal,{passive:true})
@@ -552,8 +561,14 @@ function createPortraitPlayer(cards){
     visibleCards=next
     resume()
   }
+  // Prepare the incoming print's first frame before the turn. This also
+  // primes its GPU texture and bitmaprenderer without starting another loop.
+  function prime(card){
+    if(!worker||!playing||live||document.hidden||!cw||!card.film||card.film.last!==-1)return
+    screenActs.render(card,phases.get(card),cw)
+  }
   document.addEventListener('visibilitychange',()=>document.hidden?stop():resume())
-  return {update}
+  return {update,prime}
 }
 
 
@@ -574,7 +589,7 @@ const cards=[...cast.querySelectorAll('.act')].map((el,i)=>{
   const one=sel=>el.querySelector(sel)
   return {el,face:one('.card'),title:one('.inktype'),person:one('.player'),
    signature:one('.caption'),foil:one('.foil'),shine:one('.shine'),
-   wings:[...el.querySelectorAll('.sideword')],
+   wings:one('.wings'),
    magic:[...el.querySelectorAll('.trick i')]}
 })
 // The same physical back can face the viewer during any artist's turn.
@@ -587,6 +602,7 @@ async function prep(){
   if(live)await printsLoaded.catch(()=>{})
   for(const card of cards){
     await screenActs.prepare(card).catch(()=>{})
+    if(!flight&&card===cards[reveal===1?wrap(index+1):0])portraits.prime(card)
     await new Promise(resolve=>requestAnimationFrame(resolve))
   }
 }
@@ -600,6 +616,7 @@ const opacity=(el,value)=>el.style.opacity=clamp(value).toFixed(3)
    short turn always finishes on a readable face. The live portrait clocks
    keep running independently of the vertical and horizontal gestures. */
 const runway=q('.artist-run'), bill=q('.playbill'), controls=q('.deal-controls')
+const blackout=q('.blackout'),train=q('.train'),rim=bill.querySelector('.rim'),ripple=bill.querySelector('.ripple')
 // An SVG image fetches even inside display:none. Wait for the opening to
 // finish, then show the moving cutout only when its print is available.
 const catInk=q('.cat-head image')
@@ -617,12 +634,15 @@ let position=-1,scrollFrame=0,manualView=false
 
 function renderCover(){
   const showBill=reveal<.5
-  bill.setAttribute('aria-hidden',String(playing&&!showBill))
+  const hidden=String(playing&&!showBill)
+  if(bill.getAttribute('aria-hidden')!==hidden)bill.setAttribute('aria-hidden',hidden)
   bill.style.rotate=playing?'y '+(-180*reveal)+'deg':''
   bill.style.translate=playing?'-50% '+(-50-4*sin(pi*reveal))+'%':''
-  controls.hidden=playing&&reveal<1
-  packet.inert=controls.hidden
+  const locked=playing&&reveal<1
+  if(controls.hidden!==locked)controls.hidden=locked
+  if(packet.inert!==locked)packet.inert=locked
   syncDeal()
+  if(inView&&reveal===1)portraits.prime(cards[wrap(index+1)])
 }
 function turnCover(to,animate){
   if(unfold?.to===to&&animate)return
@@ -646,8 +666,11 @@ function turnCover(to,animate){
 function sizeBill(amount){
   if(amount===fold)return
   fold=amount
-  cast.style.setProperty('--fold',fold)
-  bill.style.setProperty('--enlarge',mix(posterScale,1,fold))
+  // An inherited progress variable on #cast restyles every card, including
+  // the hidden ones. Only these layers move while the print is folding.
+  blackout.style.opacity=ripple.style.opacity=1-fold
+  deck.style.opacity=train.style.opacity=rim.style.opacity=fold
+  bill.style.transform=playing?'translateY(calc('+(1-fold)+' * var(--raise))) scale('+mix(posterScale,1,fold)+')':''
   for(const [i,back] of backs.entries()){
     const side=i%2?1:-1,near=i>=2
     const roll=side*(near?.052:.094)*(fan/12)
@@ -675,7 +698,7 @@ function readDeal(){
   if(!open || reveal<1 || unfold){
     if(flight)endDeal()
     if(open&&index!==wanted)selectCard(wanted)
-    turnCover(open?1:0,animate)
+    if(was<0||unfold||reveal!==Number(open))turnCover(open?1:0,animate)
     return
   }
   if(flight&&wrap(index+flight.step)===wanted)return
@@ -699,18 +722,20 @@ function syncDeal(){
   const direction=Math.sign(turn)
   const under=wrap(index+direction),f=Math.abs(turn)
   const lift=ramp(0,1,f),arc=sin(pi*lift)
+  const flip=direction*180*ramp(.05,narrow?.42:.69,f)
   const visible=[]
   for(const [i,c] of cards.entries()){
     const top=i===index
     const show=(!playing||reveal>=.5)&&(top||i===under)
     if(c.el.hidden===show)c.el.hidden=!show
     if(!show)continue
-    visible.push(c)
-    c.el.setAttribute('aria-hidden',String(!top))
-    c.face.style.zIndex=top?'2':'1'
+    // Keep the outgoing portrait moving up to the edge. Once the cat is
+    // facing us its opaque back completely covers the canvas.
+    if(!top||Math.abs(flip)<=90)visible.push(c)
+    if(c.el.getAttribute('aria-hidden')!==String(!top))c.el.setAttribute('aria-hidden',String(!top))
+    c.face.style.zIndex=top?(f>.63?'0':'2'):'1'
     const wash=(top?1-lift:lift)*ramp(.5,1,reveal)
-    c.el.style.setProperty('--wash',wash)
-    opacity(c.el.querySelector('.wings'),wash)
+    opacity(c.wings,wash)
     if(top&&reveal<1){
       c.face.style.transformOrigin='center'
       c.face.style.transform='translateY('+(-4*sin(pi*reveal))+'%) rotateY('+(180*(1-reveal))+'deg)'
@@ -724,9 +749,7 @@ function syncDeal(){
       const peel=liftOut*(1-ramp(.66,1,f))
       const x=-direction*cw*1.12*peel
       const y=-cw*.075*peel
-      const flip=direction*180*ramp(.05,narrow?.42:.69,f)
       c.face.style.transform='translate3d('+x+'px,'+y+'px,0) perspective('+(cw*3.4)+'px) rotateZ('+(-direction*peel*12)+'deg) rotateY('+flip+'deg)'
-      c.face.style.zIndex=f>.63?'0':'2'
       opacity(c.foil,.38*arc)
       c.foil.style.transform='translateX('+(-direction*(lift*170-85))+'%)'
     }else{
@@ -742,9 +765,10 @@ function selectCard(i){
   turn=0
   count.textContent=String(index+1).padStart(2,'0')
   const c=cards[index]
-  announce.textContent=(index+1)+' из '+cards.length+'. '+c.signature.innerText.trim()
+  announce.textContent=(index+1)+' из '+cards.length+'. '+[...c.signature.children].map(el=>el.textContent.trim()).join('. ')
   cast.style.setProperty('--tone',c.el.style.getPropertyValue('--ink'))
   syncDeal()
+  if(inView&&reveal===1)portraits.prime(cards[wrap(index+1)])
 }
 function endDeal(){
   if(!flight)return
@@ -881,6 +905,7 @@ function measureCards(){
   position=-1
   readDeal()
   syncDeal()
+  if(!reveal)portraits.prime(cards[0])
 }
 function adapt(){
   const nextPlaying=!reduced.matches
