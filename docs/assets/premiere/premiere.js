@@ -278,35 +278,43 @@ const portrait=q('.mask'), shot=new Image(), artText=[...document.querySelectorA
 const revealSteps=[3.78]
 const masthead=q('.masthead'),dockTarget=q('.brand-dock'),synopsis=q('.synopsis')
 const rotors=[q('.seal-rim'),q('.seal-disc')]
-// Build the two thin edges once. The facets stay fixed in their parent's
-// 3D space, so only two transforms need to animate.
-for(const rotor of rotors){
-  for(let arc=0;arc<360;arc+=10){
-    const side=document.createElement('i')
-    side.style.setProperty('--arc',arc+'deg')
-    rotor.append(side)
-  }
+// Only the hollow bezel needs facets. Each one costs a composited layer.
+for(let arc=0;arc<360;arc+=18){
+  const side=document.createElement('i')
+  side.style.setProperty('--arc',arc+'deg')
+  rotors[0].append(side)
 }
 let corrections=null
 function alignSeal(dock){
   // Both sides are engraved. Settle each piece to the nearest face-on
   // position around Y, retracing the motion on a partial reverse scroll.
-  const traveling=dock>0&&dock<1
-  brand.classList.toggle('docked',dock===1)
-  brand.classList.toggle('docking',traveling)
-  if(!traveling){
-    if(corrections)for(const rotor of rotors)rotor.style.removeProperty('rotate')
+  if(dock===0||dock===1){
+    if(corrections){
+      for(const rotor of rotors)rotor.style.removeProperty('rotate')
+      brand.classList.remove('docking')
+    }
+    brand.classList.toggle('docked',dock===1)
     corrections=null
     return
   }
-  if(!corrections)corrections=rotors.map(rotor=>{
-    const transform=getComputedStyle(rotor).transform
-    if(transform==='none')return 0
-    const matrix=new DOMMatrixReadOnly(transform)
-    const yaw=Math.atan2(matrix.m31,matrix.m11)
-    return Math.round(yaw/Math.PI)*Math.PI-yaw
+  if(!corrections){
+    // Sample the free spin once, before changing styles. The small seal
+    // is already face-on when returning from the story.
+    corrections=brand.classList.contains('docked')?[0,0]:rotors.map(rotor=>{
+      const transform=getComputedStyle(rotor).transform
+      if(transform==='none')return 0
+      const matrix=new DOMMatrixReadOnly(transform)
+      const yaw=Math.atan2(matrix.m31,matrix.m11)
+      return Math.round(yaw/Math.PI)*Math.PI-yaw
+    })
+    brand.classList.remove('docked')
+    brand.classList.add('docking')
+  }
+  // Finish the turn slightly ahead of the travel to the corner.
+  const settle=1-(1-dock)**2
+  rotors.forEach((rotor,i)=>{
+    if(corrections[i])rotor.style.rotate='y '+corrections[i]*settle+'rad'
   })
-  rotors.forEach((rotor,i)=>rotor.style.rotate='y '+corrections[i]*dock+'rad')
 }
 let dockRange=0,previousDock=-1,dockX=0,dockY=0,dockScale=1
 function positionSeal(){
@@ -315,7 +323,7 @@ function positionSeal(){
   previousDock=dock
   alignSeal(dock)
   brand.style.transform='translate3d('+dockX*dock+'px,'+dockY*dock+'px,0) scale('+mix(1,dockScale,dock)+')'
-  synopsis.style.transform='translate(-50%,'+(-8*dock)+'svh) rotate(-5deg)'
+  synopsis.style.transform='translate3d(-50%,'+(-8*dock)+'svh,0) rotate(-5deg)'
   synopsis.style.opacity=clamp(1.15-1.6*dock)
 }
 function measureDock(){
@@ -412,6 +420,7 @@ function arrive(target='#premiere',focus=false){
   page.classList.remove('opening-film','exposed')
   main.inert=false
   loadCat()
+  preparePortraits()
   portrait.style.removeProperty('visibility')
   for(const el of [...artText]){
     el.style.removeProperty('opacity')
@@ -662,8 +671,11 @@ function waitForDeck(){
     film.addEventListener('progress',check)
   })
 }
-async function prep(){
-  if(live)await printsLoaded.catch(()=>{})
+async function preparePortraits(){
+  // The fallback opening uses the same worker as the portraits. Leave it
+  // free until the eye has released its surface, even on a slow phone.
+  if(live||!playing||prepared)return
+  prepared=true
   for(const card of cards){
     if(card===cards[2])await waitForDeck()
     await screenActs.prepare(card).catch(()=>{})
@@ -681,6 +693,7 @@ const opacity=(el,value)=>el.style.opacity=clamp(value).toFixed(3)
    short turn always finishes on a readable face. The live portrait clocks
    keep running independently of the vertical and horizontal gestures. */
 const runway=q('.artist-run'), bill=q('.playbill'), controls=q('.deal-controls')
+const lineup=q('.lineup')
 const blackout=q('.blackout'),train=q('.train'),rim=bill.querySelector('.rim'),ripple=bill.querySelector('.ripple')
 // An SVG image fetches even inside display:none. Wait for the opening to
 // finish, then show the moving cutout only when its print is available.
@@ -694,10 +707,15 @@ const firstStop=1.14, spacing=.7, revealAt=.8
 const stopFor=i=>firstStop+i*spacing
 const travel=stopFor(cards.length-1)+.36
 runway.style.setProperty('--travel',travel*100+'svh')
-let reveal=0,unfold=null,fold=-1,stageHeight=0,posterScale=1,narrow=false
+let reveal=0,unfold=null,fold=-1,stageHeight=0,stageWidth=0,posterScale=1,narrow=false
 let position=-1,scrollFrame=0,manualView=false
 
 function renderCover(){
+  // Lift the lettering off the same paper as it turns. Reversing the
+  // cover or jumping straight to an artist needs no second timer.
+  const rise=ramp(.22,1,reveal)
+  opacity(lineup,ramp(.28,.83,reveal))
+  lineup.style.transform='translate3d(0,'+((1-rise)*.78)+'em,0) rotate('+mix(3,-5,rise)+'deg)'
   const showBill=reveal<.5
   const hidden=String(playing&&!showBill)
   if(bill.getAttribute('aria-hidden')!==hidden)bill.setAttribute('aria-hidden',hidden)
@@ -773,7 +791,7 @@ function readDeal(){
   else selectCard(wanted)
 }
 function requestDeal(){
-  if(live||playing===reduced.matches)return
+  if(live||playing===reduced.matches||!inView)return
   if(!playing){
     const r=packet.getBoundingClientRect()
     manualView=r.top<innerHeight*.8&&r.bottom>innerHeight*.2
@@ -956,8 +974,9 @@ function measureCards(){
   cw=width
   fan=parseFloat(getComputedStyle(cast).getPropertyValue('--fan'))
   stageHeight=height
-  narrow=cw>cast.clientWidth*.44
-  posterScale=Math.max(1,Math.min(.985*cast.clientWidth,.619*height)/cw)
+  stageWidth=cast.clientWidth
+  narrow=cw>stageWidth*.44
+  posterScale=Math.max(1,Math.min(.985*stageWidth,.619*height)/cw)
   fold=-1
   if(!playing){
     position=-1
@@ -978,7 +997,7 @@ function adapt(){
   const nextPlaying=!reduced.matches
   const retain=playing!==nextPlaying&&!live&&(playing?position>=revealAt&&position<travel:manualView)
   playing=nextPlaying
-  if(playing&&!prepared){prepared=true;prep()}
+  preparePortraits()
   releasePointer(true)
   endDeal()
   const held=index
@@ -1013,13 +1032,17 @@ if(window.CSS?.supports('offset-path','path("M0 0L1 1")')){
   }
 }
 if('IntersectionObserver' in window){
+  const warmup=new IntersectionObserver(entries=>{
+    for(const entry of entries)entry.target.classList.toggle('distant',!entry.isIntersecting)
+  },{rootMargin:'1400px 0px'})
+  for(const panel of document.querySelectorAll('.manifesto,.story,#cast,#guests'))warmup.observe(panel)
   const watcher=new IntersectionObserver(entries=>{
     for(const entry of entries){
       const on=entry.isIntersecting
       if(entry.target!==cast)entry.target.classList.toggle('resting',!on)
       if(entry.target===cast){
         inView=on
-        if(!on){releasePointer(true);endDeal()}
+        if(!on){manualView=false;releasePointer(true);endDeal()}
         measureCards()
         if(!on)portraits.update([],cw)
       }
@@ -1049,8 +1072,12 @@ if('IntersectionObserver' in window){
     for(const element of panel.querySelectorAll(extras))extended.observe(element)
   }
 }else inView=true
+// Rotation can fire a scroll before ResizeObserver. Preserve the current
+// act immediately, but ignore toolbar resizes that leave the stage intact.
 if('ResizeObserver' in window)new ResizeObserver(measureCards).observe(packet)
-addEventListener('resize',measureCards)
+addEventListener('resize',()=>{
+  if(!live&&(stageWidth!==cast.clientWidth||stageHeight!==cast.offsetHeight))measureCards()
+})
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){releasePointer(true);endDeal()}
 })

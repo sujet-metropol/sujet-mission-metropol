@@ -16,19 +16,19 @@ if(shouldPlay)page.classList.add('opening-film')
 <meta property="og:image" content="https://sujet.live/assets/paper-mask.webp">
 <link rel="preload" as="image" href="assets/premiere/fan.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/premiere/absinthe-crest.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/premiere/premiere.css?v=12">
+<link rel="stylesheet" href="assets/premiere/premiere.css?v=13">
 <link rel="stylesheet" href="assets/premiere/story.css?v=8">
 <link rel="stylesheet" href="assets/premiere/encore.css?v=2">
 <script defer src="assets/premiere/fan.js"></script>
 <script defer src="assets/premiere/paint.js?v=6" onerror="document.documentElement.classList.remove('opening-film')"></script>
 <link rel="stylesheet" href="assets/premiere/posters.css?v=4">
-<script defer src="assets/premiere/premiere.js?v=18" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<script defer src="assets/premiere/premiere.js?v=19" onerror="document.documentElement.classList.remove('opening-film')"></script>
 <script defer src="assets/premiere/key.js"></script>
 <link rel="stylesheet" href="assets/premiere/panorama.css?v=2">
 <link rel="stylesheet" href="assets/premiere/finale.css?v=2">
 <link rel="stylesheet" href="assets/premiere/manifesto.css?v=2">
-<link rel="stylesheet" href="assets/premiere/playbill.css?v=3">
-<link rel="stylesheet" href="assets/premiere/absinthe.css?v=5">
+<link rel="stylesheet" href="assets/premiere/playbill.css?v=4">
+<link rel="stylesheet" href="assets/premiere/absinthe.css?v=6">
 <link rel="stylesheet" href="assets/premiere/film.css?v=4">
 <script defer src="assets/premiere/film.js?v=5"></script>
 </head>
@@ -120,17 +120,15 @@ if(shouldPlay)page.classList.add('opening-film')
       </g>
      </svg>
      <div class="gesture"><svg class="slip" viewBox="0 0 1536 1024"><path transform="translate(385 174)" fill="#2c0705" fill-opacity=".54" d="M522 232L557 76Q560 60 578 58L669 42Q684 43 679 61L643 227Q640 239 626 240L534 249Q521 249 522 232Z"/></svg><div class="ace-hand"></div><svg class="ace-light" viewBox="0 0 100 100"><use href="#light"/></svg></div>
-     <svg class="wink" viewBox="0 0 210 125">
+     <svg class="wink eyelid" viewBox="0 0 210 125">
       <pattern id="screenprint" patternUnits="userSpaceOnUse" width="6.6" height="6.6" patternTransform="rotate(-31)">
        <rect width="6.6" height="6.6" fill="#f8d49f"/>
        <circle cx="3" cy="3" r="1.45" fill="#372219"/>
       </pattern>
-      <g transform="translate(15 68) rotate(-14)">
-       <g class="eyelid">
+      <g transform="translate(15 68)">
         <path fill="#181310" d="M5 -1Q82 -14 158 7Q145 43 23 45L-8 44Q-7 12 5 -1"/>
         <path fill="url(#screenprint)" d="M14 0Q81 -17 161 7Q105 41 5 35Q3 16 14 0"/>
         <path fill="#181310" d="M5 34Q82 37 168 2L152 16L170 11L141 25L156 23Q93 51 5 34M114 23L138 8L125 23M98 28L117 15L109 28M76 33L97 21L87 33"/>
-       </g>
       </g>
      </svg>
     </div>
@@ -140,7 +138,7 @@ if(shouldPlay)page.classList.add('opening-film')
    <a id="brand" href="#intro" aria-label="SUJET — повторить заставку">
      <span class="seal" aria-hidden="true">
        <span class="seal-rim"></span>
-       <span class="seal-disc"></span>
+       <span class="seal-disc"><i></i></span>
      </span>
    </a>
     <div class="synopsis"><h1><em>Светская</em> <b>роскошь</b></h1></div>
@@ -353,7 +351,6 @@ if(shouldPlay)page.classList.add('opening-film')
   <div id="artists" tabindex="-1" class="cue" role="group" aria-labelledby="cast-title"></div>
   <div class="artist-run">
   <section id="cast" aria-labelledby="cast-title">
-   <h2 class="sr" id="cast-title">Артисты вечера</h2>
    <div class="blackout" aria-hidden="true"></div>
    <div class="train" aria-hidden="true">
      <div class="ostrich left"></div><div class="ostrich right"></div>
@@ -415,6 +412,7 @@ if(shouldPlay)page.classList.add('opening-film')
      </svg>
      <div class="rim"></div>
    </div>
+   <h2 class="lineup" id="cast-title"><span class="sr">Артисты вечера</span><span lang="en" aria-hidden="true">Line Up</span></h2>
    <div class="packet">
    <div class="deck" aria-hidden="true"><div class="back"><div class="rim"></div></div><div class="back"><div class="rim"></div></div><div class="back"><div class="rim"></div></div><div class="back"><div class="rim"></div></div></div>
    <article class="act risk" style="--lit:#ff982f;--ink:#ab2b0d;--echo:#ffd679;--sign:16cqw;--portrait:var(--risk)">

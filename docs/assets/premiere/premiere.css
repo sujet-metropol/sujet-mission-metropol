@@ -126,7 +126,12 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
   }
 }
 .wink{position:absolute;left:calc(1080 / 1536 * 100%);top:calc(240 / 1024 * 100%);width:calc(210 / 1536 * 100%)}
-.eyelid{animation:wink 7.5s ease-in-out infinite;animation-play-state:var(--idle-state,running)}
+/* Move the printed SVG as a whole about (15,68) in its 210 × 125 viewBox.
+   Scaling its inner group repaints the halftone during every blink. */
+.eyelid{
+ transform-origin:7.142857% 54.4%;rotate:-14deg;
+ animation:wink 7.5s ease-in-out infinite;animation-play-state:var(--idle-state,running)
+}
 .ace-light{
   position:absolute;left:calc(1015 / 1536 * 100%);top:calc(173 / 1024 * 100%);width:calc(88 / 1536 * 100%);
   animation:catch-light 7.5s ease-in-out infinite;animation-play-state:var(--idle-state,running)
@@ -210,6 +215,11 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .moving .card,.moving .back{box-shadow:0 6px 12px #08030583}
 .moving .back,.moving .card{will-change:transform}
 .moving .act[hidden] .card{will-change:auto}
+/* A paused animation can still hold its own layer. Release distant loops
+   on phones and prepare them again well before they enter the picture. */
+@media (pointer:coarse),(max-width:760px){
+ .stage .resting.distant *{animation-name:none!important;will-change:auto}
+}
 
 /* Each turn is rendered on a single moving photographic layer. */
 .solo{display:none;pointer-events:none}

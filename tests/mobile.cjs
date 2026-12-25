@@ -6,13 +6,10 @@ const phone = { width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, h
 const vulkan = process.env.SUJET_GPU === 'vulkan'
 
 // Measure compositor frames separately from the portraits' canvas updates.
-// The cat and the paper can move even while no canvas is submitting frames.
-async function checkTurns(page) {
-  await page.waitForSelector('.cat-scene.loaded')
+// The crest and paper move even while no canvas is submitting frames.
+async function checkCompositor(page, scene) {
   await page.tracing.start({ categories: ['blink.user_timing', 'disabled-by-default-devtools.timeline.frame'] })
-  const stops = await page.evaluate(async () => {
-    const top = document.querySelector('.artist-run').getBoundingClientRect().top + scrollY
-    const go = n => scrollTo(0, top + n * innerHeight)
+  const stops = await page.evaluate(async scene => {
     const next = () => new Promise(resolve => requestAnimationFrame(resolve))
     async function measure(name, duration, draw) {
       const start = await next()
@@ -24,6 +21,15 @@ async function checkTurns(page) {
       } while (t < duration)
       performance.mark(name + '-end')
     }
+    if (scene === 'seal') {
+      await measure('spin', 3750, () => {})
+      const range = document.querySelector('#premiere').offsetHeight - document.querySelector('.masthead').offsetHeight
+      await measure('dock', 2200, t => scrollTo(0, range * (.5 - .5 * Math.cos(2 * Math.PI * t))))
+      scrollTo(0, 0)
+      return
+    }
+    const top = document.querySelector('.artist-run').getBoundingClientRect().top + scrollY
+    const go = n => scrollTo(0, top + n * innerHeight)
     await measure('cat', 1400, () => {})
     await measure('fold', 1300, t => go(.695 * t))
     await measure('flip', 780, () => go(1.14))
@@ -35,19 +41,19 @@ async function checkTurns(page) {
     })
     go(1.14)
     return seen
-  })
+  }, scene)
   const data = await page.tracing.stop()
   const { traceEvents } = JSON.parse(Buffer.from(data).toString())
-  assert.deepEqual(stops, [0,1,2,3,4,5,6,7])
+  if (scene === 'deck') assert.deepEqual(stops, [0,1,2,3,4,5,6,7])
   const mark = name => traceEvents.find(event => event.name === name).ts
-  for (const name of ['cat','fold','flip','turns']) {
+  for (const name of scene === 'seal' ? ['spin','dock'] : ['cat','fold','flip','turns']) {
     const start = mark(name + '-start'), end = mark(name + '-end')
     const frames = traceEvents.filter(e => e.ts >= start && e.ts < end && e.name === 'DrawFrame')
     const rate = frames.length * 1e6 / (end - start)
     console.log(name, 'compositor fps', rate.toFixed(1))
     assert(rate >= 52, 'Check for sustained frame drops during ' + name)
   }
-  await page.waitForFunction('!flight && index === 0 && reveal === 1')
+  if (scene === 'deck') await page.waitForFunction('!flight && index === 0 && reveal === 1')
 }
 
 async function check(browser) {
@@ -157,7 +163,8 @@ async function check(browser) {
     assert(readable, selector + ' must fit on the phone')
   }
   await showPoster('#premiere')
-  await checkIdle(['.gesture'], '.synopsis')
+  await checkIdle(['.gesture', '.seal-rim', '.seal-disc'], '.synopsis')
+  if (vulkan) await checkCompositor(page, 'seal')
   await showPoster('#sujet')
   await checkCopy('.prologue')
   await checkCopy('.causes')
@@ -200,7 +207,8 @@ async function check(browser) {
   await page.waitForFunction('inView && cw > 0 && !reveal')
   await checkIdle(['.cat-head'], '.playbill')
   await page.waitForFunction('cards.every(c=>c.film)')
-  if (vulkan) await checkTurns(page)
+  await page.waitForSelector('.cat-scene.loaded')
+  if (vulkan) await checkCompositor(page, 'deck')
   else await page.evaluate(()=>scrollBy(0,innerHeight * 1.14))
   await page.waitForFunction('reveal === 1 && !flight')
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('.resting')]

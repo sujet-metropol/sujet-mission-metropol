@@ -106,8 +106,11 @@
     animation-play-state:var(--spin-state,var(--idle-state,running))
   }
   #brand.docking{--spin-state:paused}
-  .seal-rim{--radius:.464;animation:roll-rim var(--turn) cubic-bezier(.36,.08,.64,.92) infinite}
-  .seal-disc{--radius:.445;animation:turn-disc calc(2 * var(--turn)) cubic-bezier(.46,0,.54,1) infinite}
+  .seal-rim{--radius:.458;animation:roll-rim var(--turn) cubic-bezier(.36,.19,.64,.81) infinite}
+  .seal-disc{
+    animation:turn-disc calc(2 * var(--turn)) cubic-bezier(.4,.08,.6,.92) infinite;
+    background:radial-gradient(ellipse 45.7% 44.7% at var(--axis),#dfaa5b 99%,transparent)
+  }
   .seal-rim:before,.seal-rim:after,.seal-disc:before,.seal-disc:after{
     content:'';position:absolute;inset:0;transform-origin:var(--axis);
     background:var(--crest) center/contain no-repeat;
@@ -124,13 +127,19 @@
   }
   .seal-disc:before{transform:translateZ(var(--depth))}
   .seal-disc:after{transform:rotateY(180deg) translateZ(var(--depth))}
-  /* The narrow gilt side wall stays visible when either part turns
-     edge-on. Match the slightly oval outline of the printed bezel. */
-  .seal>span i{
+  /* The solid medallion only needs a narrow edge between its prints.
+     The open bezel still needs depth around its hollow centre. */
+  .seal-disc i,.seal-rim i{
     position:absolute;left:49.1%;top:50%;
-    width:calc(var(--diameter) * var(--radius) * 2 * tan(5deg) + .5px);
     height:calc(2 * var(--depth));
     background:linear-gradient(#ffe8b7,#9e6128 30%,#d6974e 80%,#fff3cc);
+  }
+  .seal-disc i{
+    width:89.5%;height:calc(1.65 * var(--depth));
+    transform:translate(-50%,-50%) rotateZ(90deg) rotateX(90deg)
+  }
+  .seal-rim i{
+    width:calc(var(--diameter) * var(--radius) * 2 * tan(9deg) + .5px);
     transform:translate(-50%,-50%) scaleX(1.022) rotateZ(var(--arc))
               translateY(calc(-1 * var(--diameter) * var(--radius))) rotateX(90deg)
   }

@@ -60,6 +60,19 @@
    cards have the same centre and dimensions at the instant they turn. */
 .artist-run{position:relative}
 .blackout{display:none}
+.lineup{
+ position:relative;z-index:7;margin:0 auto .35em;width:max-content;
+ font:400 min(17vw,10svh,6rem)/1 Sign,serif;word-spacing:.07em;color:var(--gilt,#ffe0a6);
+ text-shadow:0 .04em .14em #10040899;white-space:nowrap;pointer-events:none;
+ transform:rotate(-5deg)
+}
+.lineup:before,.lineup:after{
+ content:'';position:absolute;top:48%;width:.88em;height:.18em;
+ background:currentColor;
+ clip-path:polygon(0 50%,72% 44%,81% 0,89% 42%,100% 50%,89% 58%,81% 100%,72% 56%)
+}
+.lineup:before{right:calc(100% + .14em)}
+.lineup:after{left:calc(100% + .18em);scale:-1 1}
 .has-deck .artist-run .back{background:#000;transform-origin:50% 70%}
 .has-deck .artist-run .playbill{margin:0 auto}
 .has-deck .artist-run #cast{--fan:10deg;--width:min(72vw,47svh)}
@@ -78,7 +91,12 @@
  .has-deck .artist-run{height:calc(100svh + var(--travel,640svh))}
  .has-deck .artist-run #cast{
    position:sticky;z-index:5;top:0;padding:0;min-height:0;height:100svh;
-   --raise:min(5.4svh,48px)
+   --raise:2.4svh;
+   --headroom:calc(50svh - var(--raise) - var(--width)*.75)
+ }
+ .has-deck .artist-run .lineup{
+   position:absolute;bottom:calc(100% - var(--headroom) * .835);margin:0;
+   font-size:min(17vw,var(--headroom) * .59,6rem);opacity:0
  }
  .has-deck .artist-run #cast:before{
    inset:-17svh 0 -12svh;opacity:1;z-index:0;

@@ -135,11 +135,16 @@ async function checkDeck(page){
   const see = async i=>{
     await page.waitForFunction(i=>{
       const face=document.querySelector('.act:not([hidden]) .card')
-      return !flight && index===i && face && document.querySelectorAll('.act:not([hidden])').length===1 &&
+      return reveal===1 && !flight && index===i && face && document.querySelectorAll('.act:not([hidden])').length===1 &&
         face.getBoundingClientRect().top>=0 && face.getBoundingClientRect().bottom<=innerHeight &&
         getComputedStyle(document.querySelector('.playbill')).visibility==='hidden'
     },{timeout:4000},i)
     assert.equal(await page.$eval('.number b',el=>el.textContent),String(i+1).padStart(2,'0'))
+    assert(await page.$eval('#cast-title',el=>{
+      const box=el.getBoundingClientRect()
+      return getComputedStyle(el).opacity==='1' && box.top>=0 && box.left>=0 && box.right<=innerWidth &&
+        box.bottom<document.querySelector('.act:not([hidden]) .card').getBoundingClientRect().top
+    }),'Line Up must sit above the portrait')
   }
   const cover = async () => {
     await page.waitForFunction(()=>getComputedStyle(document.querySelector('.playbill')).visibility==='visible' &&
@@ -149,6 +154,8 @@ async function checkDeck(page){
     return bounds.width
   }
   const full=await cover()
+  assert.equal(await page.$eval('#cast-title [lang=en]',el=>el.textContent),'Line Up')
+  assert.equal(await page.$eval('#cast-title',el=>getComputedStyle(el).opacity),'0')
   const backPrint=await page.$$eval('.deck .back, .playbill',els=>els.map(el=>
     [getComputedStyle(el,'::before').backgroundImage,getComputedStyle(el,'::after').backgroundImage]))
   assert.equal(backPrint.length,5)
@@ -165,6 +172,17 @@ async function checkDeck(page){
   await go(.65)
   await wait(130)
   assert((await cover())<full*.85,'Print shrinks into the stack')
+  await go(1.14)
+  await page.waitForFunction(()=>reveal>.32 && reveal<.78)
+  assert(await page.evaluate(()=>{
+    // A mobile toolbar can change the viewport without resizing the deck.
+    dispatchEvent(new Event('resize'))
+    const heading=document.querySelector('#cast-title')
+    const alpha=Number(getComputedStyle(heading).opacity)
+    return alpha>0 && alpha<1 && new DOMMatrixReadOnly(getComputedStyle(heading).transform).m42>0
+  }),'The first flip and the rising title should survive a toolbar resize')
+  await go(.65)
+  await page.waitForFunction(()=>reveal===0 && getComputedStyle(document.querySelector('#cast-title')).opacity==='0')
   for(let i=0;i<8;i++){await go(1.14+i*.7);await see(i)}
   await go(1.14+4*.7)
   await see(4)
@@ -222,6 +240,7 @@ async function checkDeck(page){
   await page.waitForFunction('!playing && !live')
   assert(await page.$eval('.artist-run',el=>el.offsetHeight<innerHeight*2.2))
   assert.equal(await page.$$eval('.playbill *',els=>els.flatMap(e=>e.getAnimations()).length),0)
+  assert(await page.$eval('#cast-title',el=>getComputedStyle(el).opacity==='1' && !el.getAnimations().length))
   await page.$eval('.deal-controls',e=>e.scrollIntoView({block:'center'}))
   await page.click('[data-deal="1"]')
   assert.equal(await page.evaluate(()=>index),1)
