@@ -13,11 +13,27 @@
 .moving .night-key{left:var(--ax);top:var(--ay);translate:-43% -50%;--arc:5.7deg}
 .moving .toast-print .reverse{display:block;transform:rotateY(180deg)}
 .toast-print .fob{backface-visibility:hidden}
-.toast-print .brass{transform-style:preserve-3d;animation:turn-tag 7.6s cubic-bezier(.58,.04,.32,.99) infinite;animation-play-state:var(--idle-state,running)}
-@keyframes turn-tag{
-  0%,32%,89%,100%{transform:perspective(1400px) rotateY(0)}
-  48%,73%{transform:perspective(1400px) rotateY(180deg)}
+.night-key .swing{
+  width:100%;height:100%;padding:0;border:0;background:none;color:inherit;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;touch-action:pan-y pinch-zoom;
 }
+.night-key .swing:enabled{pointer-events:auto;cursor:grab}
+.night-key .swing.held{--idle-state:paused;cursor:grabbing}
+.night-key .swing:focus-visible{outline:2px solid var(--gilt);outline-offset:3px;border-radius:42%}
+.swing>*{pointer-events:none}
+.toast-print .brass{
+  transform-style:preserve-3d;transform:perspective(1400px) rotateY(0);
+  transition:transform .73s cubic-bezier(.36,.03,.19,1)
+}
+.swing[aria-pressed=true] .brass{transform:perspective(1400px) rotateY(180deg)}
+/* Raking light crosses the plate in the same direction as the turn. */
+.swing .fob:after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(112deg,transparent 37%,#fff5b74d 48%,#fff8dd99 51%,transparent 61%);
+  transform:translateX(-70%);transition:transform .73s cubic-bezier(.34,0,.19,1)
+}
+.swing[aria-pressed=true] .fob:after{transform:translateX(70%)}
 .moving .key-light{opacity:0;animation:glint 7.6s ease infinite;animation-play-state:var(--idle-state,running)}
 @keyframes glint{
   0%,40%,58%,100%{opacity:0;transform:scale(.05)}
@@ -102,7 +118,6 @@
 }
 @media(prefers-reduced-motion:reduce){
  .stage *,.stage *:before,.stage *:after{animation:none!important;transition:none!important}
- .moving .reverse{visibility:hidden}
  .moving .in-film .solo,.moving .trick{display:none}
  .moving .in-film .player,.moving .in-film .shadow{display:block}
 }

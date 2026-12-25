@@ -10,6 +10,35 @@ async function hero(page) {
   await page.evaluate(() => document.fonts.ready)
   const copy = await page.$eval('#premiere', e => e.textContent.trim().replace(/\s+/g,' '))
   assert.equal(copy, 'Светская роскошь')
+  const sharedSeal = await page.evaluate(()=>{
+    const crest = document.querySelector('#gold').src
+    const footer = document.querySelector('.reel-pupil image').getAttribute('href')
+    return crest.endsWith('/absinthe-crest.webp') && new URL(footer,document.baseURI).href===crest &&
+      ['::before','::after'].every(side=>getComputedStyle(document.querySelector('.seal-disc'),side).backgroundImage.includes(crest))
+  })
+  assert(sharedSeal, 'Both faces and both eyes must share the Absinthe crest')
+  const spin = await page.evaluate(() => {
+    const parts = [...document.querySelectorAll('.seal > span')]
+    const turns = parts.map(el=>el.getAnimations()[0])
+    const running = turns.every(a=>a.playState==='running')
+    const period = turns[0].effect.getTiming().duration
+    const sample = t=>{
+      for (const a of turns) a.currentTime=t*period
+      return parts.map(el=>{
+        const style=getComputedStyle(el)
+        const m=new DOMMatrixReadOnly(style.transform)
+        return {pivot:style.transformOrigin, sin:m.m31, cos:m.m11, up:m.m22}
+      })
+    }
+    return {running,turn:sample(.2),edge:sample(.5),back:sample(1)}
+  })
+  const [rim,disc] = spin.turn
+  assert(spin.running && rim.sin>0 && disc.sin<0, 'Rim and full disc should counter-rotate around Y')
+  assert.equal(rim.pivot,disc.pivot)
+  assert.equal(rim.up,1)
+  assert.equal(disc.up,1)
+  assert(Math.abs(spin.edge[1].cos)<.01 && spin.edge[0].cos<-.99, 'The ring stays open when the disc turns edge-on')
+  assert(spin.back[0].cos>.99 && spin.back[1].cos<-.99)
   for (const [width, height] of [[390,844],[320,568],[844,390],[1440,900],[768,1024]]) {
     await page.setViewport({width,height})
     const poses = await page.evaluate(async () => {
@@ -21,11 +50,13 @@ async function hero(page) {
         scrollTo(0,span*t)
         await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
         const bounds = sel => document.querySelector(sel).getBoundingClientRect().toJSON()
-        poses.push({logo:bounds('#brand'), copy:bounds('h1'), top:bounds('.masthead').top})
+        poses.push({logo:bounds('#brand'), copy:bounds('h1'), top:bounds('.masthead').top,
+          docked:document.querySelector('#brand').classList.contains('docked')})
       }
       return poses
     })
     const [first,mid,last,back] = poses
+    assert(!first.docked && !mid.docked && last.docked && !back.docked)
     assert(first.logo.width > 1.65*last.logo.width && first.logo.width>mid.logo.width && mid.logo.width>last.logo.width)
     assert(first.logo.left>0 && first.logo.x+first.logo.width/2 < .46*width)
     assert(first.copy.left>=0 && first.copy.right<=width && first.copy.bottom<height)
@@ -35,6 +66,60 @@ async function hero(page) {
     assert(Math.abs(back.logo.width-first.logo.width)<1)
   }
   console.log('Brand handoff and reverse scroll passed in five sizes')
+}
+
+async function checkKey(page){
+  await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true})
+  await page.goto(url+'#clef')
+  await page.waitForSelector('.swing:enabled')
+  await page.waitForFunction('ready && !live')
+  await page.$eval('#clef',e=>e.scrollIntoView({block:'center'}))
+  const key='.night-key .swing'
+  const pressed=()=>page.$eval(key,e=>e.getAttribute('aria-pressed'))
+  const tilt=()=>page.$eval(key,e=>{
+    const transform=getComputedStyle(e).transform
+    return transform==='none'?0:new DOMMatrixReadOnly(transform).b
+  })
+  const {x,y}=await page.$eval('.night-key',e=>{
+    const r=e.getBoundingClientRect()
+    return {x:Math.round(r.left+r.width*.43),y:Math.round(r.top+r.height*.6)}
+  })
+  const touch=page.touchscreen
+  await touch.tap(x,y)
+  assert.equal(await pressed(),'true')
+  await page.waitForFunction(()=>new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.brass')).transform).m11 < -.99)
+  const pivots=await page.$$eval('.brass,.fob.reverse',els=>els.map(el=>getComputedStyle(el).transformOrigin))
+  assert.equal(pivots[0],pivots[1],'The tag must stay attached to the ring on both sides')
+  const top=await page.evaluate(()=>scrollY)
+  await touch.touchStart(x,y)
+  for(let dx=10;dx<=90;dx+=10)await touch.touchMove(x+dx,y-4)
+  assert(await tilt()<-.25,'Tag should follow the finger')
+  await touch.touchEnd()
+  assert.equal(await pressed(),'true','A drag must not flip the plate')
+  await page.waitForFunction(()=>new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.swing')).transform).b>.04)
+  assert.equal(await page.evaluate(()=>scrollY),top)
+  await page.mouse.move(x,y)
+  await page.mouse.down()
+  await page.mouse.move(x-100,y,{steps:6})
+  assert(await tilt()>.25,'Re-grab while swinging')
+  await page.mouse.up()
+  assert.equal(await pressed(),'true')
+  await page.focus(key)
+  await page.keyboard.press('Space')
+  assert.equal(await pressed(),'false')
+  await touch.touchStart(x,y)
+  for(let dy=10;dy<=110;dy+=10)await touch.touchMove(x,y-dy)
+  await touch.touchEnd()
+  await page.waitForFunction(top=>scrollY>top+40,{},top)
+  assert.equal(await pressed(),'false','Vertical touch must scroll past the key')
+  await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}])
+  await page.$eval('#clef',e=>e.scrollIntoView({block:'center'}))
+  await page.click(key)
+  assert.equal(await pressed(),'true')
+  assert.equal(await page.$eval('.reverse',e=>getComputedStyle(e).visibility),'visible')
+  assert.equal(await tilt(),0)
+  await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}])
+  console.log('Tag flip, pendulum release, re-grab, vertical scroll, keyboard and reduced motion passed')
 }
 
 async function checkDeck(page){
@@ -67,7 +152,7 @@ async function checkDeck(page){
   const backPrint=await page.$$eval('.deck .back, .playbill',els=>els.map(el=>
     [getComputedStyle(el,'::before').backgroundImage,getComputedStyle(el,'::after').backgroundImage]))
   assert.equal(backPrint.length,5)
-  for(const [print,logo] of backPrint)assert(print.includes('metropol-cat.jpg')&&logo.includes('crest.webp'))
+  for(const [print,logo] of backPrint)assert(print.includes('metropol-cat.jpg')&&logo.includes('absinthe-crest.webp'))
   const motion=()=>page.$$eval('.cat-head,.red-trace',els=>els.map(el=>{
     const css=getComputedStyle(el)
     return [css.transform,css.strokeDashoffset]
@@ -151,7 +236,10 @@ async function main(){
     page.on('pageerror', e=>errors.push(e.message))
     page.on('response', r=>{if(r.status()>=400)errors.push(r.url())})
     await hero(page)
-    if(process.argv[2]!=='hero')await checkDeck(page)
+    if(process.argv[2]!=='hero'){
+      await checkKey(page)
+      await checkDeck(page)
+    }
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }

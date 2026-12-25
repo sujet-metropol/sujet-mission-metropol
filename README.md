@@ -10,7 +10,7 @@ GitHub Pages publishes `docs/` from `main`. The `site` symlink points to the sam
 - `docs/assets/premiere/absinthe.css` sets the event palette and loads after the scene styles. [The key and champagne scene](http://127.0.0.1:4173/#clef) follows the film and leads into the artist deck.
 - `docs/assets/premiere/film.css` and `film.js` move [«СЕЙЧАС»](http://127.0.0.1:4173/#now) into [the Metropol film](http://127.0.0.1:4173/#film). The 29-second film starts automatically with sound when permitted. If the browser blocks audio, playback starts muted and a tap anywhere on the film enables sound without restarting it. Guests can scroll ahead at any time or let the film advance to the key. Reduced motion keeps the title and film separate and uses tap to play. The two MP4 files share the same cut at 1080p and 720p.
 - `docs/assets/premiere/manifesto.css` styles the text, thread, film reel, feathers and detective illustration. The gold thread follows separate portrait and landscape paths in the HTML. Keep their endpoints aligned across adjacent sections.
-- In [the opening](http://127.0.0.1:4173/#intro), tap the eye or speaker to enable the film soundtrack. Tap outside the eye to skip. The seal lands beside the masked portrait, then docks in the corner on the first scroll. The date and venue are in [the invitation](http://127.0.0.1:4173/#guests).
+- In [the opening](http://127.0.0.1:4173/#intro), tap the eye or speaker to enable the film soundtrack. Tap outside the eye to skip. The seal lands beside the masked portrait on Absinthe silk. The gold rim and the full inner disc turn in opposite directions around a shared vertical axis and line up as the seal docks in the corner. The date and venue are in [the invitation](http://127.0.0.1:4173/#guests).
 - [The artist sequence](http://127.0.0.1:4173/#artists) opens on `metropol-cat.jpg`. The original print is shared by the poster and card backs. The live crest, moving head and keyhole are separate layers in `playbill.css` and `index.html`. If replacing the poster, check the alignment of the SVG artwork against the new print.
 - `docs/assets/premiere/` contains the animation, layout and artwork. The poster is `docs/assets/paper-mask.webp`.
 - `docs/assets/fonts/` contains the web fonts and their licenses.
@@ -28,7 +28,13 @@ Run `node tests/tour.cjs` with the preview server and Puppeteer setup below to c
 
 ## Mobile motion
 
-Run `node tests/film.cjs` to check two fresh visits under Chromium's strict autoplay policy. It tests the eye tap, a silent manifesto, playback with sound after the initial gesture expires, the key handoff and a scroll-only visit.
+The intro, seal, cat poster, card backs, closing eye and tour share `absinthe-crest.webp`. It combines the transparent gold artwork from `crest.webp` with the silk from `absinthe.css` inside the rim. The browser tabs use the 96px `icon.webp` version. If replacing the mark, check the ellipse and axis in `absinthe.css`. Both sides of the spinning seal use the same print. Reduced motion keeps the seal and fabric still.
+
+Tap the key or use Space or Enter to flip its tag between 16 and SUJET. Drag sideways and release to swing it, or swipe vertically to keep scrolling. `key.js` handles the gesture and release. `story.css` keeps the idle sway separate. Reduced motion keeps direct control and skips the free swing.
+
+The film buffers in the same inline player while the guest reads the manifesto. Playback begins as soon as the «СЕЙЧАС» section reaches the top of the viewport. The reveal follows the player's `playing` event so the gold glint stays aligned with the needle. The first two artist portraits load early. The remaining six wait until the film has four seconds buffered or the guest reaches the key or deck.
+
+Run `node tests/film.cjs` to check two fresh visits under Chromium's strict autoplay policy. It measures the time from the headline to playback and the first moving frame. It also checks the eye tap, a silent manifesto, playback with sound after the initial gesture expires, the key handoff and a scroll-only visit.
 
 The deck uses a sticky stage and native vertical scrolling. Each performer has a stop. A swipe, a button or an arrow key moves to the corresponding stop. Reduced motion keeps the poster above a manually controlled deck. Run `node tests/keyhole.cjs` with the preview server running to check both scroll sequences and the local file fallback.
 

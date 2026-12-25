@@ -14,7 +14,7 @@
 }
 .playbill:after,.artist-run .back:after{
   content:'';position:absolute;top:1.75%;left:0;width:100%;height:18.25%;
-  background:url(crest.webp) center/contain no-repeat
+  background:var(--crest) center/contain no-repeat
 }
 .rim{position:absolute;inset:1.1% 1.65%;border-radius:4.7% / 3.2%;border:1px solid #dcb578;
   box-shadow:0 0 0 2px #1a0807,0 0 0 3px #84371f,inset 0 0 0 2px #0f0505,inset 0 0 0 3px #8f251e}

@@ -27,7 +27,9 @@
   transform-origin:45% 11%;filter:drop-shadow(3px 10px 6px #16030688)
 }
 .bow-key,.reverse{display:none}
-.brass{transform-origin:42.65% 60%}
+/* The tag hangs left of the centre of the full key image. Both rotations
+   need the same pivot so the back stays threaded on the little link. */
+.brass,.fob.reverse{transform-origin:42.65% 60%}
 .bow-key:before,.bow-key i,.fob{content:'';background:center / 100% 100% no-repeat url(hotel-key.webp)}
 .reverse{background-image:url(hotel-key-reverse.webp)}
 .reverse b{position:absolute;top:60.5%;left:42.5%;transform:translate(-50%,-50%);font:700 12cqw/1 Cut,sans-serif;color:#462106;letter-spacing:.045em;text-shadow:0 1px 1px #ffdb8d}
@@ -52,16 +54,14 @@
 @media(aspect-ratio > 1/1){
   .moving .titles{text-shadow:0 2px 6px #1b0406,0 3px 20px #1b0406a6}
 }
-.moving .brass.turned .front{display:none}
-.moving .brass.turned .reverse{display:block}
 .moving .fob{container-type:inline-size;clip-path:polygon(var(--plate))}
 .moving .bow-key{display:block;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--plate),40% 25.8%,0 0)}
-.moving .swing:after{content:'';position:absolute;inset:26% auto 1% 41.8%;width:1.7%;border-radius:50%;background:linear-gradient(#80501b,#f5c46e 43%,#8c5318 51%,#e0ad68);opacity:var(--edge,0)}
+.moving .swing:after{content:'';position:absolute;z-index:-1;inset:26% auto 1% 41.8%;width:1.7%;border-radius:50%;background:linear-gradient(#80501b,#f5c46e 43%,#8c5318 51%,#e0ad68)}
 .moving .key-light{display:block;position:absolute;top:-8%;left:40%;width:35%;aspect-ratio:1}
 .moving .bow-key:before{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 81%,26% 81%,25% 73%,19% 61%,25% 47%,30% 36%,15% 32%,0 32%)}
 .moving .bow-key i{clip-path:polygon(0 30%,15% 30%,30% 35.6%,25% 47%,19% 61%,25% 73%,26% 81%,0 81%);transform-origin:22% 33%}
-/* Scroll turns the key via transform. Individual rotation adds a pendulum
-   about the same ring, with the loose silk following a little later. */
+/* The drag and release use transform, leaving the gentle idle rotation
+   independent. Both pivot at the ring, the tassel follows a beat later. */
 .moving .story:not([hidden]) .swing{
   --period:3.8s;
   animation:pendulum var(--period) cubic-bezier(.37,0,.63,1) -.95s infinite;

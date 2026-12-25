@@ -35,3 +35,120 @@
  .mechanism{--light-at:50% 42%}
  .dream{--light-at:50% 27%}
 }
+
+/* The same folds as the invitation, dyed with absinthe light. The far
+   edge dissolves underneath the hand. The two planes meet at the seal. */
+.silk{
+ --spill:radial-gradient(ellipse 96% 87% at 0% 57%,black 24%,#000c 51%,transparent 93%);
+ position:absolute;inset:0 auto 0 0;width:66%;overflow:hidden;pointer-events:none;
+ mask-image:var(--spill),linear-gradient(black 80%,transparent);
+ mask-composite:intersect;
+}
+.silk:before,.silk:after{
+ content:'';position:absolute;inset:-12% -10%;background:
+ linear-gradient(118deg,#278063,#0b4939 49%,#061d19 85%),
+ url(velour.webp) 48% 54% / cover;
+ background-blend-mode:color,normal;
+}
+.silk:before{transform:rotate(-9deg)}
+.silk:after{
+ inset:34% -22% -15% -16%;
+ background-position:56% 68%;transform:rotate(8deg);
+ mask-image:linear-gradient(transparent 2%,black 48% 76%,transparent);
+}
+.opening-film:not(.prints-ready) .silk{display:none}
+.opening-film .silk{opacity:0}
+@media(max-aspect-ratio:1/1){
+ .silk{
+   width:107%;top:24%;
+   --spill:radial-gradient(ellipse 112% 78% at 0% 75%,black 5%,#000d 40%,transparent 93%);
+ }
+ .silk:after{inset:32% -25% -10% -15%}
+}
+@media(max-aspect-ratio:7/10){
+ .silk{top:37%;width:115%}
+}
+/* The static crest is also the fallback for reduced motion. */
+#brand{
+ --enamel:radial-gradient(ellipse at 42% 34%,#082a22a1,#020d0be8 77%),
+          linear-gradient(128deg,#28765a,#061d19),url(velour.webp) center/cover;
+ background:var(--enamel);
+ background-blend-mode:normal,color,normal;
+}
+.seal{position:relative;border-radius:inherit}
+.opening-film #brand{background:var(--dark)}
+.seal>*{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .silk{transition:opacity 1.15s ease-out}
+ .silk:before{animation:satin-fall 10s ease-in-out infinite alternate}
+ .silk:after{animation:satin-rise 7.6s ease-in-out infinite alternate}
+ .silk:before,.silk:after{animation-play-state:var(--idle-state,running)}
+ .opening-film .silk:before,.opening-film .silk:after{animation-play-state:paused}
+
+ /* Separate the border from the entire print along the empty band inside
+    the gold. The original bezel is slightly left of the bitmap centre. */
+ @supports (mask-image:radial-gradient(black,transparent)) and (transform-style:preserve-3d){
+  .moving:not(.opening-film) #brand:not(.docked){
+    --axis:49.1% 50%;
+    --turn:7.2s;
+    --depth:calc(var(--diameter)*.006);
+    background:none;box-shadow:none
+  }
+  .moving:not(.opening-film) #brand:not(.docked) .seal{
+    background:none;
+    perspective:calc(var(--diameter)*3.2);
+    perspective-origin:var(--axis);
+    transform-style:preserve-3d
+  }
+  .moving:not(.opening-film) #brand:not(.docked) .seal>span{
+    position:absolute;display:block;inset:0;pointer-events:none;
+    transform-origin:var(--axis);transform-style:preserve-3d;
+    animation-play-state:var(--spin-state,var(--idle-state,running))
+  }
+  #brand.docking{--spin-state:paused}
+  .seal-rim{--radius:.464;animation:roll-rim var(--turn) cubic-bezier(.36,.08,.64,.92) infinite}
+  .seal-disc{--radius:.445;animation:turn-disc calc(2 * var(--turn)) cubic-bezier(.46,0,.54,1) infinite}
+  .seal-rim:before,.seal-rim:after,.seal-disc:before,.seal-disc:after{
+    content:'';position:absolute;inset:0;transform-origin:var(--axis);
+    background:var(--crest) center/contain no-repeat;
+  }
+  .seal-rim:before,.seal-rim:after{
+    mask-image:radial-gradient(ellipse 45.8% 44.8% at var(--axis),transparent 99%,black 100%)
+  }
+  .seal-rim:before{transform:translateZ(var(--depth))}
+  .seal-rim:after{transform:translateZ(calc(-1 * var(--depth)))}
+  /* Both sides carry the same unmirrored print, including the lettering. */
+  .seal-disc:before,.seal-disc:after{
+    clip-path:ellipse(45.8% 44.8% at var(--axis));
+    backface-visibility:hidden;
+  }
+  .seal-disc:before{transform:translateZ(var(--depth))}
+  .seal-disc:after{transform:rotateY(180deg) translateZ(var(--depth))}
+  /* The narrow gilt side wall stays visible when either part turns
+     edge-on. Match the slightly oval outline of the printed bezel. */
+  .seal>span i{
+    position:absolute;left:49.1%;top:50%;
+    width:calc(var(--diameter) * var(--radius) * 2 * tan(5deg) + .5px);
+    height:calc(2 * var(--depth));
+    background:linear-gradient(#ffe8b7,#9e6128 30%,#d6974e 80%,#fff3cc);
+    transform:translate(-50%,-50%) scaleX(1.022) rotateZ(var(--arc))
+              translateY(calc(-1 * var(--diameter) * var(--radius))) rotateX(90deg)
+  }
+ }
+}
+/* The rim circles once while the disc makes a half turn in reverse, so
+   their silhouettes never disappear together. */
+@keyframes roll-rim{from{transform:rotateY(0)}to{transform:rotateY(1turn)}}
+@keyframes turn-disc{
+ from{transform:rotateY(0)}
+ 50%{transform:rotateY(-.5turn)}
+ to{transform:rotateY(-1turn)}
+}
+@keyframes satin-fall{
+ from{transform:translate3d(-2%,0,0) rotate(-8deg) scale(1.04,1.08)}
+ to{transform:translate3d(3%,-4%,0) rotate(2deg) scale(1.1,1.02)}
+}
+@keyframes satin-rise{
+ from{transform:translate3d(0,4%,0) rotate(9deg) scale(1.05);opacity:.69}
+ to{transform:translate3d(-5%,-6%,0) rotate(-2deg) scale(1,1.16);opacity:1}
+}

@@ -103,7 +103,7 @@ async function check(browser) {
     }
   })
   await page.goto(url, { waitUntil: 'domcontentloaded' })
-  await page.waitForFunction('ready && !live && cards.every(c=>c.film)')
+  await page.waitForFunction('ready && !live && cards[0].film && cards[1].film')
   const { opening, renderer } = await page.evaluate(() => ({
     opening: openingFrames, renderer: introPaint.renderer || 'canvas'
   }))
@@ -172,12 +172,13 @@ async function check(browser) {
   await showPoster('#dream')
   await checkCopy('.fantasy')
   await checkIdle(['.magnifier'], '.fantasy')
-  await showPoster('#now')
+  // Check the whole headline before the section reaches its sticky position.
+  await page.$eval('#now', el => scrollBy(0,el.getBoundingClientRect().top - innerHeight*.06))
   await checkCopy('#now-title')
   assert(await page.$eval('#sujet', el => el.getAnimations({subtree:true})
     .every(a => a.playState === 'paused')), 'Offscreen film reel must pause')
   assert(await page.$eval('#metropol', v => v.paused && !v.muted && v.playsInline))
-  await page.evaluate(() => scrollBy(0, innerHeight * .42))
+  await showPoster('#now')
   await page.waitForFunction(() => document.querySelector('#metropol').currentTime > .85)
   if (await page.$eval('#metropol', v => v.muted)) {
     assert(await page.$('.film-sound.sound-hint'))
@@ -198,6 +199,7 @@ async function check(browser) {
   await page.$eval('#artists', el=>el.scrollIntoView())
   await page.waitForFunction('inView && cw > 0 && !reveal')
   await checkIdle(['.cat-head'], '.playbill')
+  await page.waitForFunction('cards.every(c=>c.film)')
   if (vulkan) await checkTurns(page)
   else await page.evaluate(()=>scrollBy(0,innerHeight * 1.14))
   await page.waitForFunction('reveal === 1 && !flight')

@@ -277,11 +277,43 @@ const main=q('main'), brand=q('#brand'), edition=q('#premiere')
 const portrait=q('.mask'), shot=new Image(), artText=[...document.querySelectorAll('.synopsis>*')]
 const revealSteps=[3.78]
 const masthead=q('.masthead'),dockTarget=q('.brand-dock'),synopsis=q('.synopsis')
+const rotors=[q('.seal-rim'),q('.seal-disc')]
+// Build the two thin edges once. The facets stay fixed in their parent's
+// 3D space, so only two transforms need to animate.
+for(const rotor of rotors){
+  for(let arc=0;arc<360;arc+=10){
+    const side=document.createElement('i')
+    side.style.setProperty('--arc',arc+'deg')
+    rotor.append(side)
+  }
+}
+let corrections=null
+function alignSeal(dock){
+  // Both sides are engraved. Settle each piece to the nearest face-on
+  // position around Y, retracing the motion on a partial reverse scroll.
+  const traveling=dock>0&&dock<1
+  brand.classList.toggle('docked',dock===1)
+  brand.classList.toggle('docking',traveling)
+  if(!traveling){
+    if(corrections)for(const rotor of rotors)rotor.style.removeProperty('rotate')
+    corrections=null
+    return
+  }
+  if(!corrections)corrections=rotors.map(rotor=>{
+    const transform=getComputedStyle(rotor).transform
+    if(transform==='none')return 0
+    const matrix=new DOMMatrixReadOnly(transform)
+    const yaw=Math.atan2(matrix.m31,matrix.m11)
+    return Math.round(yaw/Math.PI)*Math.PI-yaw
+  })
+  rotors.forEach((rotor,i)=>rotor.style.rotate='y '+corrections[i]*dock+'rad')
+}
 let dockRange=0,previousDock=-1,dockX=0,dockY=0,dockScale=1
 function positionSeal(){
   const dock=live||!dockRange?0:ramp(0,dockRange,scrollY)
   if(dock===previousDock)return
   previousDock=dock
+  alignSeal(dock)
   brand.style.transform='translate3d('+dockX*dock+'px,'+dockY*dock+'px,0) scale('+mix(1,dockScale,dock)+')'
   synopsis.style.transform='translate(-50%,'+(-8*dock)+'svh) rotate(-5deg)'
   synopsis.style.opacity=clamp(1.15-1.6*dock)
@@ -373,8 +405,6 @@ function captions(s){
 function arrive(target='#premiere',focus=false){
   live=false
   introPaint.release()
-  const icon=q('link[rel=icon]')
-  if(icon.href!==logo.src)icon.href=logo.src
   entry.removeAttribute('aria-busy')
   main.removeAttribute('aria-busy')
   cancelAnimationFrame(raf);raf=0;last=0
@@ -478,12 +508,13 @@ const screenActs=(()=>{
     let pic
     if(worker){
       try{
-        const response=await fetch(url)
+        const response=await fetch(url,{priority:inView?'auto':'low'})
         if(response.ok)pic=await createImageBitmap(await response.blob())
       }catch{/* Fall back to the browser's image loader. */}
     }
     if(!pic){
       pic=new Image()
+      if(!inView)pic.fetchPriority='low'
       pic.src=url
       await pic.decode()
     }
@@ -610,9 +641,31 @@ for(const card of cards){
   reverse.setAttribute('aria-hidden','true')
   card.face.append(reverse)
 }
+// Keep the first two faces ready for a quick swipe. Give the film the
+// connection for its opening frames before requesting the other six.
+function waitForDeck(){
+  const film=q('#metropol')
+  const buffered=()=>film.buffered.length&&film.buffered.end(0)-film.currentTime>=4
+  if(inView||buffered()||!('IntersectionObserver' in window))return
+  return new Promise(resolve=>{
+    function release(){
+      zone.disconnect()
+      film.removeEventListener('progress',check)
+      resolve()
+    }
+    function check(){if(buffered())release()}
+    const zone=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting))release()
+    })
+    zone.observe(q('#clef'))
+    zone.observe(runway)
+    film.addEventListener('progress',check)
+  })
+}
 async function prep(){
   if(live)await printsLoaded.catch(()=>{})
   for(const card of cards){
+    if(card===cards[2])await waitForDeck()
     await screenActs.prepare(card).catch(()=>{})
     if(!flight&&card===cards[reveal===1?wrap(index+1):0])portraits.prime(card)
     await new Promise(resolve=>requestAnimationFrame(resolve))

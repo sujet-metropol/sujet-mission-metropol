@@ -27,6 +27,24 @@ async function visit(browser, tapEye) {
   }
   const film = 'document.querySelector("#metropol")'
   const silent = film + '.paused && ' + film + '.currentTime === 0'
+  await page.evaluateOnNewDocument(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const video = document.querySelector('#metropol')
+      const section = document.querySelector('#now')
+      const timing = window.startup = {}
+      new MutationObserver(() => {
+        if (timing.cue || !section.classList.contains('show-film')) return
+        timing.cue = performance.now()
+        video.requestVideoFrameCallback(function onFrame(now, frame) {
+          if (frame.mediaTime > 0) timing.firstFrame = now - timing.cue
+          else video.requestVideoFrameCallback(onFrame)
+        })
+      }).observe(section, { attributes: true, attributeFilter: ['class'] })
+      video.addEventListener('playing', () => {
+        if (timing.cue) timing.playing ??= performance.now() - timing.cue
+      })
+    })
+  })
   await page.goto(url)
   await until('live && elapsed > 1.8')
   assert.equal(await read('navigator.userActivation.hasBeenActive'), false)
@@ -36,17 +54,22 @@ async function visit(browser, tapEye) {
     assert(await read('live'), 'The eye must not skip the intro')
   }
   await until('!live')
-  for (const id of ['sujet', 'stories', 'music', 'dream', 'now']) {
+  for (const id of ['sujet', 'stories', 'music', 'dream']) {
     const top = 'document.getElementById("' + id + '").getBoundingClientRect().top'
     await page.mouse.wheel({ deltaY: Math.round(await read(top)) })
     await until('Math.abs(' + top + ') < 2')
     assert(await read(silent), 'Film started early at ' + id)
     await wait(520)
+    if (id === 'sujet') assert(await read(film + '.preload === "auto"'), 'Buffer during the story')
   }
   assert.equal(await read('navigator.userActivation.hasBeenActive'), tapEye)
   await until('!navigator.userActivation.isActive')
-  await page.mouse.wheel({ deltaY: 350 })
+  const distance = await read('document.querySelector("#now").getBoundingClientRect().top')
+  await page.mouse.wheel({ deltaY: Math.round(distance) })
   await until(film + '.currentTime > .85')
+  const { playing, firstFrame } = await read('startup')
+  console.log('From headline to playback / first moving frame (ms)', Math.round(playing), Math.round(firstFrame))
+  assert(playing < 400 && firstFrame < 650, 'A buffered film should start during the lettering, without another swipe')
   assert.equal(await read(film + '.muted'), !tapEye)
   assert(await read(film + '.volume > 0 && !' + film + '.paused'))
   if (tapEye) {

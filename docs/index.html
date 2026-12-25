@@ -2,38 +2,35 @@
 <html class="moving" lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Миссия Метрополь · SUJET</title><meta name="theme-color" content="#0b1c19">
-<link rel="icon" href="assets/premiere/crest.webp" type="image/webp">
+<link rel="icon" href="assets/premiere/icon.webp?v=2" type="image/webp" sizes="96x96">
 <script>
 const page=document.documentElement
 const navType=performance.getEntriesByType('navigation')[0]?.type
 const premiereRefresh=location.hash==='#premiere' && navType==='reload'
 const shouldPlay=(premiereRefresh||!['#sujet','#stories','#music','#dream','#now','#film','#message','#clef','#artists','#guests','#premiere'].includes(location.hash)) && !matchMedia('(prefers-reduced-motion: reduce)').matches
-if(shouldPlay){
-  page.classList.add('opening-film')
-  // Avoid a second fetch and decode of the large crest while the fan turns.
-  document.querySelector('link[rel=icon]').href='data:,'
-}
+if(shouldPlay)page.classList.add('opening-film')
 </script>
 <meta name="description" content="Миссия Метрополь · Иммерсивный вечер SUJET. 16 января 2027, Шаляпин Бар, отель «Метрополь», Москва. Сбор гостей в 19:00 МСК.">
 <meta property="og:title" content="Миссия Метрополь · SUJET">
 <meta property="og:description" content="16 января 2027 · Шаляпин Бар, отель «Метрополь», Москва · 19:00 МСК">
 <meta property="og:image" content="https://sujet-metropol.github.io/sujet-mission-metropol/assets/paper-mask.webp">
 <link rel="preload" as="image" href="assets/premiere/fan.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/premiere/crest.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/premiere/premiere.css?v=11">
-<link rel="stylesheet" href="assets/premiere/story.css?v=7">
+<link rel="preload" as="image" href="assets/premiere/absinthe-crest.webp" fetchpriority="high">
+<link rel="stylesheet" href="assets/premiere/premiere.css?v=12">
+<link rel="stylesheet" href="assets/premiere/story.css?v=8">
 <link rel="stylesheet" href="assets/premiere/encore.css?v=2">
 <script defer src="assets/premiere/fan.js"></script>
 <script defer src="assets/premiere/paint.js?v=6" onerror="document.documentElement.classList.remove('opening-film')"></script>
-<link rel="stylesheet" href="assets/premiere/posters.css?v=3">
-<script defer src="assets/premiere/premiere.js?v=15" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<link rel="stylesheet" href="assets/premiere/posters.css?v=4">
+<script defer src="assets/premiere/premiere.js?v=18" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<script defer src="assets/premiere/key.js"></script>
 <link rel="stylesheet" href="assets/premiere/panorama.css?v=2">
 <link rel="stylesheet" href="assets/premiere/finale.css?v=2">
 <link rel="stylesheet" href="assets/premiere/manifesto.css?v=2">
-<link rel="stylesheet" href="assets/premiere/playbill.css?v=2">
-<link rel="stylesheet" href="assets/premiere/absinthe.css?v=2">
-<link rel="stylesheet" href="assets/premiere/film.css?v=3">
-<script defer src="assets/premiere/film.js?v=4"></script>
+<link rel="stylesheet" href="assets/premiere/playbill.css?v=3">
+<link rel="stylesheet" href="assets/premiere/absinthe.css?v=5">
+<link rel="stylesheet" href="assets/premiere/film.css?v=4">
+<script defer src="assets/premiere/film.js?v=5"></script>
 </head>
 <body>
 <button id="eye-sound" type="button" aria-label="Звук фильма «Миссия Метрополь»" aria-pressed="false" hidden>
@@ -48,7 +45,7 @@ if(shouldPlay){
 <a id="intro" href="#premiere" aria-label="Пропустить заставку и открыть «Миссия Метрополь»">
 <canvas id="screen" aria-hidden="true"></canvas></a>
 <div hidden>
- <img id="gold" src="assets/premiere/crest.webp" alt="">
+ <img id="gold" src="assets/premiere/absinthe-crest.webp" alt="">
  <img id="plume" src="assets/premiere/fan.webp" alt="">
  <img id="look" data-src="assets/premiere/look.webp" alt="">
 </div>
@@ -138,8 +135,14 @@ if(shouldPlay){
      </svg>
     </div>
    </div>
+   <div class="silk" aria-hidden="true"></div>
    <span class="brand-dock" aria-hidden="true"></span>
-   <a id="brand" href="#intro" aria-label="SUJET — повторить заставку"><span class="seal"></span></a>
+   <a id="brand" href="#intro" aria-label="SUJET — повторить заставку">
+     <span class="seal" aria-hidden="true">
+       <span class="seal-rim"></span>
+       <span class="seal-disc"></span>
+     </span>
+   </a>
     <div class="synopsis"><h1><em>Светская</em> <b>роскошь</b></h1></div>
    </div>
   </section>
@@ -335,15 +338,16 @@ if(shouldPlay){
      <use href="#loop-scope" stroke="#c9190b" stroke-width="74" stroke-dasharray="53 54"/>
      <use href="#loop-scope" stroke="#0007" stroke-width="70" stroke-dasharray=".9 2.4"/>
     </svg></div>
-    <div class="night-key" aria-hidden="true">
-      <div class="swing">
-        <div class="bow-key"><i></i></div>
-        <div class="brass">
-          <div class="fob front"></div>
-          <div class="fob reverse"><b>SUJET</b></div>
-        </div>
-        <svg class="key-light" viewBox="0 0 100 100"><use href="#light"/></svg>
-      </div>
+    <div class="night-key">
+      <button class="swing" type="button" aria-label="Перевернуть брелок" aria-pressed="false" aria-describedby="key-help" disabled>
+        <span class="bow-key" aria-hidden="true"><i></i></span>
+        <span class="brass" aria-hidden="true">
+          <span class="fob front"></span>
+          <span class="fob reverse"><b>SUJET</b></span>
+        </span>
+        <svg class="key-light" viewBox="0 0 100 100" aria-hidden="true"><use href="#light"/></svg>
+      </button>
+      <span class="sr" id="key-help">На лицевой стороне номер 16, на обороте SUJET. Потяните ключ в сторону, чтобы раскачать его.</span>
     </div>
   </section>
   <div id="artists" tabindex="-1" class="cue" role="group" aria-labelledby="cast-title"></div>
@@ -574,8 +578,8 @@ if(shouldPlay){
             <g clip-path="url(#lower-lid)">
               <image href="assets/premiere/look.webp" width="627" height="627" mask="url(#stock-edge)"/>
               <g class="reel-pupil" transform="translate(307.5 317.5)">
-                <circle r="104" fill="#080407"/>
-                <image href="assets/premiere/crest.webp" x="-104" y="-104" width="208" height="208"/>
+                <circle r="104" fill="#041411"/>
+                <image href="assets/premiere/absinthe-crest.webp" x="-104" y="-104" width="208" height="208"/>
                 <g transform="translate(0 -74.8)">
                   <g class="reel-glint"><use href="#light" x="-32" y="-32" width="64" height="64"/></g>
                 </g>

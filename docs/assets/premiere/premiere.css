@@ -218,8 +218,9 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .moving .trick i{transform-style:preserve-3d}
 .moving .trick i:before{content:'';position:absolute;inset:0;border:1px solid #c8a05b;background:repeating-linear-gradient(45deg,#7e1d23 0 2px,#e6a658 2px 3px);border-radius:8%;backface-visibility:hidden;transform:rotateY(180deg) translateZ(.1px)}
 
-.seal{background-image:url(crest.webp)}
+.seal{background-image:var(--crest)}
 :root{
+  --crest:url(absinthe-crest.webp);
   --mask:url(../paper-mask.webp);
   --eka:url(eka.webp);
   --lilia:url(lilia.webp);
