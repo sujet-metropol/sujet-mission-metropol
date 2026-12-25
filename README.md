@@ -1,10 +1,18 @@
 # SUJET · Миссия Метрополь
 
-[Live site](https://sujet-metropol.github.io/sujet-mission-metropol/)
+[Live site](https://sujet.live/) · [GitHub Pages mirror](https://sujet-metropol.github.io/sujet-mission-metropol/)
 
 Run `npm run dev` with Python 3 installed and open [localhost:4173](http://127.0.0.1:4173/). The site uses static HTML, CSS and JavaScript with no build step.
 
-GitHub Pages publishes `docs/` from `main`. The `site` symlink points to the same folder. Keep source media, drafts and archives outside `docs/` because every file there is public.
+Push changes in `docs/` to `main` to update both sujet.live and GitHub Pages. The `site` symlink points to the same folder. Keep source media, drafts and archives outside `docs/` because every file there is public.
+
+## Publishing
+
+[Publish sujet.live](https://github.com/sujet-metropol/sujet-mission-metropol/actions/workflows/sujet-live.yml) runs on pushes that change `docs/`. To retry, choose **Run workflow** on `main`. The VPS always fetches the latest public `main`, even when rerunning an older job. To roll back, revert the affected changes in Git and push the revert to `main`.
+
+The `sujet-live` GitHub environment allows only `main`. Its `SUJET_PUBLISH_KEY` is a dedicated SSH key restricted on the VPS to triggering the installed publisher. Each release contains only the tracked files in `docs/`. The server swaps the web root atomically and restores the previous release if its HTTPS page checks fail. The final Actions step checks external reachability separately.
+
+The VPS runs an independently installed copy of [deploy/sujet-publish](deploy/sujet-publish) at `~sujet/.local/bin/sujet-publish`. Changes to the publisher require manual review and installation as the site user. The deployment key cannot replace it.
 
 - `docs/index.html` contains the event details, SUJET manifesto, lineup and links. Open [the manifesto](http://127.0.0.1:4173/#sujet) to skip the opening and start at the reel.
 - `docs/assets/premiere/absinthe.css` sets the event palette and loads after the scene styles. [The key and champagne scene](http://127.0.0.1:4173/#clef) follows the film and leads into the artist deck.

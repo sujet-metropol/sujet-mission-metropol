@@ -1,0 +1,103 @@
+#!/usr/bin/python3 -I
+"""FirstVDS forced SSH command. Only the public main branch supplies content."""
+
+import fcntl
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+
+SOURCE = "https://github.com/sujet-metropol/sujet-mission-metropol.git"
+CACHE = Path.home() / ".cache/sujet-publish"
+SITE = Path("/var/www/sujet")
+RELEASES = SITE / "releases"
+CURRENT = SITE / "current"
+
+
+def git(*args, **kwargs):
+    return subprocess.run(
+        ["git", "--git-dir", CACHE / "main.git", *args],
+        check=True, stdin=subprocess.DEVNULL, **kwargs
+    )
+
+
+def stage(tree, work, destination):
+    # Never run build scripts or follow links supplied by the repository.
+    modes = git("ls-tree", "-r", "--format=%(objectmode)", tree,
+                stdout=subprocess.PIPE).stdout.splitlines()
+    if not modes or set(modes) - {b"100644", b"100755"}:
+        raise ValueError("docs/ must contain regular files only")
+    archive = work / "docs.tar"
+    git("archive", "--format=tar", "--output", archive, tree)
+    content = work / "content"
+    content.mkdir()
+    with tarfile.open(archive, "r:") as files:
+        files.extractall(content, filter="data")
+    if not (content / "index.html").read_bytes().strip():
+        raise ValueError("Empty docs/index.html")
+    content.rename(destination)
+
+
+def verify():
+    # Go through the local HTTPS virtual host, including certificate validation.
+    for path in ("index.html", "tour/index.html"):
+        page = CURRENT / path
+        if path != "index.html" and not page.exists():
+            continue
+        response = subprocess.run(
+            ["curl", "-fsS", "--noproxy", "*", "--max-time", "15",
+             "--resolve", "sujet.live:443:127.0.0.1",
+             "https://sujet.live/" + path.removesuffix("index.html")],
+            stdout=subprocess.PIPE, check=True
+        )
+        if response.stdout != page.read_bytes():
+            raise RuntimeError(f"Unexpected HTTPS response for {path}")
+
+
+def publish():
+    # Even a delayed or retried workflow always takes the newest main.
+    git("fetch", "--quiet", "--no-tags", "--no-recurse-submodules", "--depth=1",
+        SOURCE, "+refs/heads/main:refs/remotes/github/main", timeout=240)
+    commit, tree = git("rev-parse", "refs/remotes/github/main",
+                       "refs/remotes/github/main:docs", stdout=subprocess.PIPE,
+                       text=True).stdout.splitlines()
+    dest = RELEASES / f"auto-{tree}"
+    previous = CURRENT.resolve(strict=True)
+    with tempfile.TemporaryDirectory(dir=RELEASES, prefix=".stage-") as folder:
+        work = Path(folder)
+        if not dest.exists():
+            stage(tree, work, dest)
+        if dest != previous:
+            link = work / "next"
+            link.symlink_to(dest)
+            link.replace(CURRENT)
+            try:
+                verify()
+            except BaseException:
+                link.symlink_to(previous)
+                link.replace(CURRENT)
+                raise
+        else:
+            verify()
+    print(f"Verified main {commit} · docs {tree}", flush=True)
+
+    # Keep the active and previous releases plus three older automatic builds.
+    older = [p for p in RELEASES.iterdir()
+             if re.fullmatch(r"auto-[0-9a-f]{40}", p.name)
+             and p not in (dest, previous) and not p.is_symlink() and p.is_dir()]
+    for old in sorted(older, key=lambda p: p.stat().st_mtime, reverse=True)[3:]:
+        shutil.rmtree(old)
+
+
+if __name__ == "__main__":
+    if os.environ.get("SSH_ORIGINAL_COMMAND") != "publish":
+        raise SystemExit("Only the publish command is allowed")
+    os.umask(0o022)
+    os.environ["GIT_TERMINAL_PROMPT"] = "0"
+    with (CACHE / "publish.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        publish()

@@ -1,0 +1,39 @@
+name: Publish sujet.live
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**']
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: sujet-live
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment:
+      name: sujet-live
+      url: https://sujet.live/
+    steps:
+      - name: Ask FirstVDS to publish the latest main
+        env:
+          DEPLOY_KEY: ${{ secrets.SUJET_PUBLISH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/sujet-key.XXXXXXXX")
+          trap 'unlink "$key"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          unset DEPLOY_KEY
+          echo 'sujet.live ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakKql8VN8NjiulS9n3gPGV7VtOVbH2+E2cjtlihuHr' > "$RUNNER_TEMP/sujet-host"
+          ssh -4 -nT -F /dev/null -i "$key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/sujet-host" \
+            -o ConnectTimeout=20 -o ConnectionAttempts=3 -o ServerAliveInterval=30 \
+            sujet@sujet.live publish
+      - name: Check public HTTPS
+        run: curl --fail --silent --show-error --retry 3 --max-time 25 -o /dev/null https://sujet.live/
