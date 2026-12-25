@@ -10,7 +10,19 @@
 .playbill:before,.artist-run .back:before{
   /* Crop with the background bounds so turning a card never rotates a clip path. */
   content:'';position:absolute;left:0;top:20.08333%;width:100%;height:77.5%;
-  background:#000 url(metropol-cat.jpg) center bottom/100% 107.52688% no-repeat
+  /* ЛИОНА ФИЛЬ. Set the first name in the original print coordinates.
+     Both layers share one crop on the poster and every turning card. */
+  background-color:#000;
+  background-image:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1280' preserveAspectRatio='none'>\
+      <title>ЛИОНА</title><path d='M46 906H192V958H46Z'/>\
+      <g fill='none' stroke='%23fff7e6' stroke-width='2.25' stroke-linejoin='bevel'>\
+        <path d='M52 946.5Q57 946.5 60 938L67.5 919L77 947M80.5 918.6V946.7L101 919.2V947.3'/>\
+        <circle cx='118.1' cy='933' r='13.4'/>\
+        <path d='M135.2 918.6V947.3M155.2 918.6V947.3M135.2 933H155.2M158.5 947L171.5 919L184.5 947M162.6 938H180.4'/>\
+      </g></svg>"),
+    url(metropol-cat.jpg);
+  background-position:center bottom;background-size:100% 107.52688%;background-repeat:no-repeat
 }
 .playbill:after,.artist-run .back:after{
   content:'';position:absolute;top:1.75%;left:0;width:100%;height:18.25%;

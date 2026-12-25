@@ -299,10 +299,15 @@ async function checkDeck(page){
   assert(Math.max(...blink)-Math.min(...blink)>2,'The eyelids should close and reopen')
   assert.equal(await page.$eval('#cast-title [lang=en]',el=>el.textContent),'Line Up')
   assert.equal(await page.$eval('#cast-title',el=>getComputedStyle(el).opacity),'0')
-  const backPrint=await page.$$eval('.deck .back, .playbill',els=>els.map(el=>
+  // The cover, four deck sheets and every cloned reverse share the corrected credit.
+  const backPrint=await page.$$eval('.artist-run .back, .playbill',els=>els.map(el=>
     [getComputedStyle(el,'::before').backgroundImage,getComputedStyle(el,'::after').backgroundImage]))
-  assert.equal(backPrint.length,5)
-  for(const [print,logo] of backPrint)assert(print.includes('metropol-cat.jpg')&&logo.includes('absinthe-crest.webp'))
+  assert.equal(backPrint.length,1+4+8)
+  const [print,logo]=backPrint[0]
+  assert(print.includes('metropol-cat.jpg')&&logo.includes('absinthe-crest.webp'))
+  assert.equal(await page.$eval('.act.liona .caption h3',el=>el.textContent),'Лиона Филь')
+  assert(decodeURIComponent(print).includes('<title>ЛИОНА</title>'),'The print must include the corrected first name')
+  for(const pair of backPrint)assert.deepEqual(pair,[print,logo])
   const motion=()=>page.$$eval('.cat-head,.red-trace',els=>els.map(el=>{
     const css=getComputedStyle(el)
     return [css.transform,css.strokeDashoffset]
