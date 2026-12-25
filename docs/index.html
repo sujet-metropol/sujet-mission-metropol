@@ -16,21 +16,21 @@ if(shouldPlay)page.classList.add('opening-film')
 <meta property="og:image" content="https://sujet.live/assets/paper-mask.webp">
 <link rel="preload" as="image" href="assets/premiere/fan.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/premiere/absinthe-crest.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/premiere/premiere.css?v=14">
-<link rel="stylesheet" href="assets/premiere/story.css?v=8">
-<link rel="stylesheet" href="assets/premiere/encore.css?v=2">
+<link rel="stylesheet" href="assets/premiere/premiere.css?v=15">
+<link rel="stylesheet" href="assets/premiere/story.css?v=9">
+<link rel="stylesheet" href="assets/premiere/encore.css?v=3">
 <script defer src="assets/premiere/fan.js?v=2"></script>
 <script defer src="assets/premiere/paint.js?v=7" onerror="document.documentElement.classList.remove('opening-film')"></script>
 <link rel="stylesheet" href="assets/premiere/posters.css?v=4">
 <script defer src="assets/premiere/premiere.js?v=20" onerror="document.documentElement.classList.remove('opening-film')"></script>
 <script defer src="assets/premiere/key.js"></script>
-<link rel="stylesheet" href="assets/premiere/panorama.css?v=2">
-<link rel="stylesheet" href="assets/premiere/finale.css?v=2">
+<link rel="stylesheet" href="assets/premiere/panorama.css?v=3">
+<link rel="stylesheet" href="assets/premiere/finale.css?v=3">
 <link rel="stylesheet" href="assets/premiere/manifesto.css?v=2">
-<link rel="stylesheet" href="assets/premiere/playbill.css?v=4">
+<link rel="stylesheet" href="assets/premiere/playbill.css?v=5">
 <link rel="stylesheet" href="assets/premiere/absinthe.css?v=7">
-<link rel="stylesheet" href="assets/premiere/film.css?v=4">
-<script defer src="assets/premiere/film.js?v=5"></script>
+<link rel="stylesheet" href="assets/premiere/film.css?v=5">
+<script defer src="assets/premiere/film.js?v=6"></script>
 </head>
 <body>
 <button id="eye-sound" type="button" aria-label="Звук фильма «Миссия Метрополь»" aria-pressed="false" hidden>
@@ -184,7 +184,7 @@ if(shouldPlay)page.classList.add('opening-film')
       <div class="grip"><div class="mic">
         <svg width="0" height="0"><defs>
           <clipPath id="singer" clipPathUnits="objectBoundingBox">
-           <path transform="scale(.000598086124 .001062699256) translate(650 0)" clip-rule="evenodd" d="M1023 860Q980 831 921 812Q887 781 834 774L793 736Q775 714 760 711Q742 671 723 685L719 660Q698 652 697 625L671 540L642 498Q734 500 751 377C791 394 807 305 754 308L763 284L814 185Q817 136 769 90C723 42 596 -17 544 74L480 243C414 214 404 301 440 305L423 374Q417 403 431 419L396 473Q392 489 415 525L406 558L410 591L398 613L399 646Q377 687 428 730L437 741L444 760L435 796L443 807L426 849L452 857L478 815L509 771L588 814L626 852L688 914L692 941H1023ZM456 336Q454 377 493 405L436 414Q415 402 456 336ZM470 482L459 466L492 489ZM643 470Q701 461 722 353Q707 466 643 475Z"/>
+           <path transform="scale(.000598086124 .001062699256) translate(650 0)" clip-rule="evenodd" d="M1023 860Q980 831 921 812Q887 781 834 774L793 736Q775 714 760 711Q742 671 723 685L719 660Q698 652 697 625L671 540L642 498Q734 500 751 377C791 394 807 305 754 308L763 284L814 185Q817 136 769 90C723 42 596 -17 544 74L480 243C414 214 404 301 440 305L423 374Q417 403 431 419L396 473Q392 489 415 525L406 558L410 591L398 613L399 646Q377 687 428 730L437 741L444 760L435 796L443 807L430 835Q427 844 438 846Q444 846 447 840L464 808Q482 798 493 771Q557 797 588 814L626 852Q673 893 692 941H1023ZM456 336Q454 377 493 405L436 414Q415 402 456 336ZM470 482L459 466L492 489ZM643 470Q701 461 722 353Q707 466 643 475Z"/>
           </clipPath>
           <clipPath id="jack" clipPathUnits="objectBoundingBox">
            <path transform="scale(.000598086124 .001062699256) translate(650 0)" d="M446 851C330 1050 1 878 62 687C121 517 299 679 350 749L441 855L424 856C348 805 277 638 168 633C28 622 48 818 201 889Q340 962 430 839Z"/>
@@ -219,7 +219,7 @@ if(shouldPlay)page.classList.add('opening-film')
       <use href="#flex-scope" stroke="#fff1d2" stroke-width="1.5" transform="translate(-1 -5)" class="live-fleck" stroke-dasharray="44 740" opacity=".62"/>
     </g>
    </svg>          <div class="voice">
-           <div class="cord"></div><div class="sleeve"></div><div class="singer"></div>
+           <div class="cord"></div><div class="singer"></div>
            <svg class="shine-mic" viewBox="0 0 100 100"><use href="#light"/></svg>
           </div>
         </div>
@@ -359,10 +359,15 @@ if(shouldPlay)page.classList.add('opening-film')
    <div class="playbill" role="img" aria-label="Афиша SUJET «Миссия Метрополь». Кошка в жемчужном ожерелье в алой замочной скважине. 16 января, Шаляпин Бар.">
      <div class="cat-scene" aria-hidden="true">
        <svg class="cat-cut" viewBox="422 372 201 142">
+         <!-- Leave an overlap at the nape, but keep the pearls and star fixed. -->
          <defs>
-           <clipPath id="neck"><path id="neck-line" d="M422 485L490 485L518 514H623V394L531 387L521 377L474 372Z"/></clipPath>
+           <clipPath id="neck"><path d="M422 485H492L505 498L621 509V388L532 384L521 397L504 374H477Z"/></clipPath>
          </defs>
-         <use href="#neck-line" fill="black"/>
+         <path fill="black" d="M422 499H445L452 478H481L507 494L621 509V388L532 384L521 397L504 374H477Z"/>
+         <g fill="none" stroke="#fff4dd" stroke-linecap="round">
+           <path stroke-width="3.3" d="M447 478Q442.5 489 440.5 502"/>
+           <path stroke-width="2" d="M509.5 493Q506 498 507 506"/>
+         </g>
        </svg>
        <svg class="cat-head" viewBox="422 372 201 142">
          <image clip-path="url(#neck)" data-src="assets/premiere/metropol-cat.jpg" width="1024" height="1280"/>
@@ -385,30 +390,32 @@ if(shouldPlay)page.classList.add('opening-film')
        <svg class="pearl-cat" viewBox="0 0 100 100"><use href="#light"/></svg>
        <svg class="pearl-cat low" viewBox="0 0 100 100"><use href="#light"/></svg>
      </div>
-     <svg class="ripple" viewBox="0 0 2000 1280" fill="none" stroke="#e60020" stroke-width="2" aria-hidden="true">
-       <path d="M0 336 c160 -112 310 52 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 354 c160 -104 310 50 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 372 c160 -97 310 48 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 390 c160 -89 310 46 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 408 c160 -81 310 44 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 425 c160 -74 310 42 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 443 c160 -66 310 40 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 459 c160 -58 310 38 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 476 c160 -50 310 36 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 493 c160 -43 310 34 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 509 c160 -35 310 32 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 525 c160 -27 310 30 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 567 c160 -19 310 28 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 580 c160 -17 310 26 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 593 c160 -15 310 24 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 605 c160 -13 310 22 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 618 c160 -11 310 20 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 630 c160 -9 310 18 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 643 c160 -7 310 16 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 655 c160 -5 310 14 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 667 c160 -3 310 12 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 679 c160 -1 310 10 521 -24 s315 -125 531 -71 533 41 984 -78"/>
-       <path d="M0 691 c160 1 310 8 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+     <!-- Blend the last 64 print units into the continuing lines before the paper edge. -->
+     <svg class="ripple" viewBox="-64 0 2048 1280" fill="none" stroke="#dc001b" stroke-width="2.2" aria-hidden="true">
+       <rect x="-64" y="280" width="65" height="461" fill="black" stroke="none"/>
+       <path d="M-64 368.4 C-44 364.4 -22 353.8 0 335.6 c160 -132 310 52 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 383.2 C-44 379.9 -22 371 0 354.1 c160 -123 310 50 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 397.9 C-44 395.4 -22 388.4 0 372.9 c160 -113 310 48 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 412.7 C-44 411 -22 404.8 0 391 c160 -100 310 46 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 427.4 C-44 426.5 -22 421.1 0 408.9 c160 -89 310 44 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 442.2 C-44 441.6 -22 437.4 0 426.4 c160 -80 310 42 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 457.1 C-44 457.3 -22 453.9 0 444 c160 -72 310 40 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 472.3 C-44 472.7 -22 469.4 0 460.3 c160 -66 310 38 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 486.8 C-44 488.1 -22 485.7 0 477.3 c160 -61 310 36 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 502.2 C-44 504.2 -22 501.6 0 494 c160 -55 310 34 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 516.5 C-44 518.9 -22 517 0 510.3 c160 -49 310 32 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 530.6 C-44 533.8 -22 532.4 0 526.4 c160 -44 310 30 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 569.5 C-44 574 -22 573.1 0 568.4 c160 -34 310 28 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 581.4 C-44 586.2 -22 585.7 0 581.3 c160 -32 310 26 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 593.3 C-44 598.4 -22 598.4 0 594.3 c160 -30 310 24 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 605 C-44 610 -22 610.6 0 606.7 c160 -28 310 22 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 616.6 C-44 621.9 -22 622.8 0 619.2 c160 -26 310 20 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 627.9 C-44 633.5 -22 634.9 0 631.6 c160 -24 310 18 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 639.5 C-44 645.1 -22 647.1 0 644.1 c160 -22 310 16 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 650.9 C-44 656.7 -22 659.1 0 656.3 c160 -20 310 14 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 662.7 C-44 668.6 -22 670.9 0 668.4 c160 -18 310 12 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 674.7 C-44 680.8 -22 682.8 0 680.6 c160 -16 310 10 521 -24 s315 -125 531 -71 533 41 984 -78"/>
+       <path d="M-64 686.7 C-44 693.1 -22 694.5 0 692.6 c160 -14 310 8 521 -24 s315 -125 531 -71 533 41 984 -78"/>
      </svg>
      <div class="rim"></div>
    </div>

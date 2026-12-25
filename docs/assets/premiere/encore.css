@@ -22,12 +22,14 @@
  background:radial-gradient(ellipse closest-side,#fa2924 1%,#cb120ea8 68%,#af03057c 82%,transparent);
  transform-origin:30% 68%}
 .moving .recital{display:block;position:absolute;aspect-ratio:1672/941;--tilt:-13deg}
-.voice,.singer,.cord,.sleeve{position:absolute;inset:0}
+.voice,.singer,.cord{position:absolute;inset:0}
 .voice{transform-origin:68.06% 61.64%}
-.singer,.sleeve,.cord{background:url(cast-mic.webp) center /100% 100%}
+.singer,.cord{background:url(cast-mic.webp) center /100% 100%}
 .singer{clip-path:url(#singer)}
 .cord{clip-path:url(#jack);transform-origin:65% 90%}
-.sleeve{transform:translateY(99.9%) scaleY(-1);clip-path:polygon(80.25% 100%,83% 85%,100% 85%,100% 100%)}
+/* Fade the moving sleeve before the source edge. The lead underneath the
+   plug remains opaque, even at the full forward tilt of the microphone. */
+.moving .sound-print .voice{mask-image:linear-gradient(black 86%,transparent 100%)}
 .shine-mic{position:absolute;left:77%;top:3%;width:9%;opacity:0}
 .moving .story:not([hidden]) .mic:not([hidden]) .voice{animation:lean-in 5.4s cubic-bezier(.36,.03,.24,1) infinite;animation-play-state:var(--idle-state,running)}
 .moving .story:not([hidden]) .mic:not([hidden]) .cord{animation:sound-check 5.4s ease-in-out infinite;animation-play-state:var(--idle-state,running)}
@@ -63,10 +65,9 @@
   .moving .mic:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 46%,#17030440 57%,#160508 70.7%)}
   .moving .follow{left:32%;width:58%;height:124%}
 }
-.opening-film:not(.prints-ready) .mic :is(.cord,.singer,.sleeve){background-image:none}
+.opening-film:not(.prints-ready) .mic :is(.cord,.singer){background-image:none}
 .moving .story:not([hidden]) .mic:not([hidden]){animation-name:call}
 @keyframes call {50%{scale:1.021}}
-.sleeve{background-image:linear-gradient(transparent 78%,#200205 88%,#23020600 100%),url(cast-mic.webp)}
 /* A pour enters from the other side of the table. The condensed crop keeps
    the glass on the phone and leaves an undisturbed patch behind the type. */
 .toast{display:none}

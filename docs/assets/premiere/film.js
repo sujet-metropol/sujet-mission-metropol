@@ -183,6 +183,12 @@
     // Hand off only if the visitor stayed on the film. A scroll past it
     // must never pull them back up from the key or the artist deck.
     const advance=visible&&show&&!document.hidden&&performance.now()-lastScroll>500
+    // The pinned film is identical throughout its hold. Skip any remaining
+    // hold before the smooth exit so the key starts moving into view at once.
+    if(advance){
+      const hold=run.getBoundingClientRect().bottom-stage.offsetHeight
+      if(hold>0)scrollBy({top:hold,behavior:'instant'})
+    }
     screen.classList.toggle('finished',advance)
     film.preload='none'
     film.poster=invitation

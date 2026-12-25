@@ -32,6 +32,11 @@ async function visit(browser, tapEye) {
       const video = document.querySelector('#metropol')
       const section = document.querySelector('#now')
       const timing = window.startup = {}
+      video.addEventListener('ended', () => requestAnimationFrame(() => {
+        const frame = getComputedStyle(video.closest('.film-frame'))
+        timing.black = frame.visibility === 'visible' && frame.backgroundColor === 'rgb(0, 0, 0)'
+        timing.hold = document.querySelector('#clef').getBoundingClientRect().top - innerHeight
+      }))
       new MutationObserver(() => {
         if (timing.cue || !section.classList.contains('show-film')) return
         timing.cue = performance.now()
@@ -75,6 +80,7 @@ async function visit(browser, tapEye) {
   if (tapEye) {
     assert(await read(film + '.webkitAudioDecodedByteCount > 0'), 'Missing soundtrack')
     await until('Math.abs(document.querySelector("#clef").getBoundingClientRect().top) < 70', 38000)
+    assert(await read('startup.black && startup.hold < 2'), 'The film should exit on black without an empty scroll interval')
     assert(await read(film + '.paused'))
     console.log('Eye tap, silent story, audible film and automatic key handoff passed')
   } else {

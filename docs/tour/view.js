@@ -8,6 +8,7 @@ function createVenueView(frame, atlas) {
   const rest = {x:.5, y:.435, zoom:1, leanX:0, leanY:0}
   const camera = {...rest}, target = {...rest}
   const clamp = (n, low, high) => Math.max(low, Math.min(n, high))
+  let right=false, crossing=null
 
   function init() {
     if (!atlas || location.protocol === 'file:' || !window.WebGL2RenderingContext) return
@@ -94,7 +95,7 @@ function createVenueView(frame, atlas) {
       const type = i ? gl.RED : gl.RGBA
       gl.texImage2D(gl.TEXTURE_2D,0,i ? gl.R8 : gl.RGBA,type,gl.UNSIGNED_BYTE,image)
     }
-    return function render(rig) {
+    return function render(rig, now) {
       const {sx,sy,hx,hy} = size
       const dpi = Math.min(devicePixelRatio,2,Math.sqrt(2350000/(width*height)))
       const w = Math.round(width*dpi), h = Math.round(height*dpi)
@@ -119,30 +120,55 @@ function createVenueView(frame, atlas) {
       gl.uniform3fv(u.path,rig.slice(3,6))
       gl.uniformMatrix3fv(u.basis,false,[rig[6],rig[9],rig[12],rig[7],rig[10],rig[13],rig[8],rig[11],rig[14]])
       gl.uniform2f(u.principal,rig[15],rig[16])
-      gl.uniform2f(u.center,x,y)
       gl.uniform2f(u.span,sx,sy)
       gl.uniform2f(u.halfView,hx,hy)
       const reach = panorama ? 1 : .35+.65*rig[18]
       gl.uniform3f(u.shift,reach*(clamp((x-.5)*.8,-.086,.086)+leanX*.035),
         reach*(clamp((y-.45)*.34,-.05,.05)+leanY*.022),reach*.57*(1-1/zoom))
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+      // Dissolve between the two clean views with the same texture and
+      // depth map. A normal drag never pays for a second pass.
+      if (crossing) {
+        const t=clamp((now-crossing.start)/180,0,1)
+        if (t===1 || still.matches) crossing=null
+        else {
+          gl.uniform2f(u.center,limitX(crossing.x,size.mx,!right),y)
+          gl.drawArrays(gl.TRIANGLE_STRIP,0,220*192)
+          gl.clear(gl.DEPTH_BUFFER_BIT)
+          gl.enable(gl.BLEND)
+          gl.blendColor(0,0,0,t*t*(3-2*t))
+          gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA)
+          schedule()
+        }
+      }
+      gl.uniform2f(u.center,x,y)
       gl.drawArrays(gl.TRIANGLE_STRIP,0,220*192)
+      if (crossing) gl.disable(gl.BLEND)
     }
   }
 
+  function limitX(x, margin, side) {
+    const gap=panorama?.gap
+    return !gap ? clamp(x,margin,1-margin) : side
+      ? clamp(x,gap[1]+margin,1-margin)
+      : clamp(x,margin,gap[0]-margin)
+  }
   function bounds(state, focal) {
     const aspect = width/height
     const sx = panorama ? source.width/1420 : 1/focal
     const sy = panorama ? source.height/1420 : sx*16/9
     const curved = panorama && renderer
-    const maxX = curved ? Math.tan(sx*.35) : sx*.445
-    const hx = Math.min(maxX,sy*.455*aspect)/state.zoom
+    const top=panorama?.top || .029
+    // Both sides of the hall must fit at the same focal length. Keep
+    // enough margin for parallax, even at the extremes of the drag.
+    const span=panorama?.gap ? panorama.gap[0]/2-.046 : curved ? .35 : .445
+    const maxX = curved ? Math.tan(sx*span) : sx*span
+    const hx = Math.min(maxX,sy*(.484-top)*aspect)/state.zoom
     const hy = hx/aspect
     const mx = (curved ? Math.atan(hx) : hx)/sx+.036
-    const my = hy/sy+.029
-    state.x = clamp(state.x,mx,1-mx)
-    state.y = clamp(state.y,my,1-my)
-    return {sx,sy,hx,hy}
+    state.x = limitX(state.x,mx,right)
+    state.y = clamp(state.y,hy/sy+top,1-hy/sy-.029)
+    return {sx,sy,hx,hy,mx}
   }
   function flat() {
     const {sx,sy,hx,hy} = size
@@ -175,7 +201,7 @@ function createVenueView(frame, atlas) {
     }
     size=bounds(camera,rig[17])
     if (renderer) {
-      try { renderer(rig) }
+      try { renderer(rig,now) }
       catch { renderer = null }
     }
     canvas.hidden = !renderer
@@ -187,12 +213,17 @@ function createVenueView(frame, atlas) {
   function resize() {
     width=frame.clientWidth
     height=frame.clientHeight
+    // Keep the landscape view above the tabletops after rotating a phone.
+    if (panorama?.gap && target.zoom===1) target.y=.34
     schedule()
   }
   function present(image, frameNumber, wide = null) {
     if (panorama !== wide) {
       panorama=wide
-      frame.classList.toggle('wide',!!wide)
+      crossing=null
+      right=false
+      // Use the walk's side fades in landscape for the narrower hall views.
+      frame.classList.toggle('wide',!!wide && !wide.gap)
       resize()
       reset(true)
     }
@@ -202,7 +233,11 @@ function createVenueView(frame, atlas) {
     schedule()
   }
   function reset(instant=false) {
-    Object.assign(target,rest,panorama ? {x:panorama.x,y:.48} : {})
+    if (right) {
+      if (!instant && renderer) crossing={x:camera.x,start:performance.now()}
+      right=false
+    }
+    Object.assign(target,rest,panorama ? {x:panorama.x,y:panorama.gap ? .34 : .48} : {})
     if (instant) Object.assign(camera,target)
     schedule()
   }
@@ -210,6 +245,16 @@ function createVenueView(frame, atlas) {
     if (!size) return
     target.x-=dx*2*size.hx/(width*size.sx)
     target.y-=dy*2*size.hy/(height*size.sy)
+    if (panorama?.gap && dx) {
+      const [leftEdge,rightEdge]=panorama.gap
+      const leftLimit=leftEdge-size.mx, rightLimit=rightEdge+size.mx
+      if (right ? target.x<rightLimit && dx>0 : target.x>leftLimit && dx<0) {
+        if (renderer) crossing={x:camera.x,start:performance.now()}
+        right=!right
+        target.x+=right ? rightLimit-leftLimit : leftLimit-rightLimit
+        camera.x=right ? rightLimit : leftLimit
+      }
+    }
     schedule()
   }
   function magnify(ratio) {

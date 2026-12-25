@@ -87,6 +87,9 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 }
 .mask{--focus:78%;position:absolute;inset:0 0 0 auto;width:70%;height:100%;
  background:var(--mask) var(--focus) center/cover;overflow:hidden;container-type:size}
+/* Fade the finished print once. Masking the parent lets WebKit fade the
+   moving glove and card separately, exposing the face through both. */
+.mask::after{content:"";position:absolute;inset:0;pointer-events:none}
 .brand-dock{position:absolute;top:var(--landing);left:var(--gutter);width:var(--small);visibility:hidden}
 #brand{
  position:absolute;display:block;width:var(--diameter);aspect-ratio:1;border-radius:50%;
@@ -105,13 +108,14 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .synopsis b{display:block;font-weight:700;letter-spacing:-.036em;text-transform:uppercase}
 @media(max-aspect-ratio:1/1){
  .masthead{--cx:31vw;--cy:58svh;--diameter:min(45vw,30svh)}
- .mask{--focus:74%;width:100%;height:86%;mask-image:linear-gradient(black 35%,#000b 57%,transparent 94%)}
+ .mask{--focus:74%;width:100%;height:86%}
+ .mask::after{background:linear-gradient(transparent 35%,#0e131244 57%,var(--ink-night) 94%)}
  .synopsis h1{font-size:min(13.2vw,11.1svh)}
 }
 @media(max-aspect-ratio:1/1) and (min-aspect-ratio:7/10){
  .masthead{--cx:26vw;--cy:48svh;--diameter:33svh}
  .synopsis h1{font-size:10.4vw}
- .mask{mask-image:linear-gradient(black 32%,#0008 53%,transparent 94%)}
+ .mask::after{background:linear-gradient(transparent 32%,#0e131277 53%,var(--ink-night) 94%)}
 }
 @media(max-height:600px){
  .masthead{--small:clamp(43px,11svh,66px)}
@@ -147,7 +151,9 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
   50%{transform:translate(-.6%,.6%) scale(1.075)}
 }
 @keyframes wink{
-  0%,27%,34%,100%{transform:scaleY(0)}
+  /* A zero-height first frame can leave the SVG halftone blank in WebKit. */
+  0%,27%,34%,100%{transform:scaleY(.02);opacity:0}
+  27.1%,33.9%{opacity:1}
   29%,30.5%{transform:scaleY(1)}
 }
 @keyframes catch-light{

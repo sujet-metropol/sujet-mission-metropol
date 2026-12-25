@@ -111,7 +111,12 @@
     const name=buttons[active].dataset.name
     try {
       const [image,depth]=await Promise.all([load(asset(name+'-wide.webp')),load(asset(name+'-depth.webp'))])
-      await switchView(id,image,frame,{depth,x:active===2 ? .33 : .25})
+      // The hall has a motion-blurred stitch between the two columns.
+      // The lounge has a stepped join at the top of the arch.
+      const framing=active===2
+        ? {x:.21, gap:[1020/image.width,1450/image.width]}
+        : {x:.25, top:125/image.height}
+      await switchView(id,image,frame,{depth,...framing})
     } catch { if (id===token) failed(inspect) }
   }
   const cached = new Map()

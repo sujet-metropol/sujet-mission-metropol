@@ -11,7 +11,10 @@
 #premiere .mask{z-index:0}
 .stage:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:6;background:var(--grain) 0 0/4px 4px;opacity:.13}
 @media(min-aspect-ratio:1/1){
-  #premiere .mask{mask-image:linear-gradient(90deg,transparent 0%,#0005 18%,#000 41%),linear-gradient(black 68%,transparent 99%);mask-composite:intersect}
+  #premiere .mask::after{
+    background:linear-gradient(#100a0c 12%,var(--ink-night) 88%);
+    mask-image:linear-gradient(90deg,black,#000a 18%,transparent 41%),linear-gradient(transparent 68%,black 99%)
+  }
 }
 /* The scarlet sectors follow the hem of the poster and wrap around the dial. */
 .track{position:absolute;z-index:1;left:0;top:-50svh;width:100%;height:130svh;pointer-events:none;
@@ -45,13 +48,10 @@
 .voice{transform-origin:64.95% 89.1%;--tilt:-9.5deg;--sway:0}
 .moving .sound-print .cord{display:none}
 .voice:after{display:none}
-.sound-print .sleeve{mask-image:linear-gradient(black,transparent 95%)}
 @media(min-aspect-ratio:1/1){
- .voice{mask-image:linear-gradient(black 89%,transparent 112%)}
  .sound-print .grip{top:7%;bottom:-2%}
 }
 @media(max-aspect-ratio:1/1){
- .voice{mask-image:linear-gradient(black 81%,transparent 104%)}
  .sound-print .grip{top:4%;bottom:-1%}
  .sound-print .story-copy{margin-top:62svh}
  .sound-print .recital{width:120cqh;left:80.4%}
@@ -102,7 +102,6 @@
  .track{mask-image:linear-gradient(transparent 20%,#0007 32%,black 42%,#000a 68%,transparent 93%)}
  .stage .drape{bottom:-56svh;height:87svh;mask-image:linear-gradient(transparent 7%,#000 38%,#000 63%,transparent)}
  .sound-print .story-copy{margin-left:max(9.5vw,var(--gutter))}
- .stage .sound-print .voice{mask-image:linear-gradient(black 95%,transparent 117%)}
  .has-deck #cast{padding-top:10svh}
 }
 @media(max-aspect-ratio:1/1){

@@ -58,9 +58,9 @@
 }
 .endseal:focus-visible{outline:2px solid #ffdc92}
 .goodnight{z-index:8;position:relative;flex:none;text-shadow:0 2px 8px #17020898;display:flex;flex-direction:column;align-items:center}
-#ending{font:400 min(15vw,11.6svh)/1 Cut,sans-serif;letter-spacing:-.04em;margin:0 0 .47em}
+#ending{font:400 min(15vw,11.6svh)/1 Cut,sans-serif;margin:0 0 .47em}
 #ending em{display:block;font:400 1em/.78 Sign,serif;letter-spacing:0;position:relative;color:var(--accent);transform:rotate(-6deg) translate(-.19em,.05em);z-index:1}
-#ending b{text-transform:uppercase;display:block}
+#ending b{text-transform:uppercase;display:block;margin-top:.13em}
 .arrive,.where h3,.where p,.attire,.goodnight .actions{
  font:500 clamp(13px,min(3.84vw,2.38svh),24px)/1.47 Body,sans-serif
 }

@@ -39,7 +39,7 @@ async function hero(page) {
   assert.equal(disc.up,1)
   assert(Math.abs(spin.edge[1].cos)<.01 && spin.edge[0].cos<-.99, 'The ring stays open when the disc turns edge-on')
   assert(spin.back[0].cos>.99 && spin.back[1].cos<-.99)
-  for (const [width, height] of [[390,844],[320,568],[844,390],[1440,900],[768,1024]]) {
+  for (const [width, height] of [[390,844],[320,568],[574,582],[844,390],[1440,900],[768,1024]]) {
     await page.setViewport({width,height})
     const poses = await page.evaluate(async () => {
       const area = document.querySelector('#premiere')
@@ -64,8 +64,23 @@ async function hero(page) {
     assert(Math.abs(last.top)<1 && Math.abs(last.logo.left-Math.max(22,.068*width))<2)
     assert(Math.abs(last.logo.width-(height<=600?Math.max(43,.11*height):Math.max(66,Math.min(117,.108*height))))<1)
     assert(Math.abs(back.logo.width-first.logo.width)<1)
+    const print = await page.evaluate(() => {
+      const art = document.querySelector('#premiere .mask')
+      const title = document.querySelector('#ending b')
+      const text = getComputedStyle(title)
+      const box = title.getBoundingClientRect()
+      return {
+        mask: getComputedStyle(art).maskImage,
+        tracking: parseFloat(text.letterSpacing) || 0,
+        clearance: parseFloat(text.marginTop) / parseFloat(text.fontSize),
+        fits: box.left >= 0 && box.right <= innerWidth
+      }
+    })
+    assert.equal(print.mask,'none','WebKit must not mask the hand separately from the face')
+    assert(print.fits && print.tracking >= 0 && print.clearance >= .08,
+      'Keep Е and Т separate and the script clear of МЕТРОПОЛЕ at '+width+'×'+height)
   }
-  console.log('Brand handoff and reverse scroll passed in five sizes')
+  console.log('Brand handoff, reverse scroll and invitation typography passed in six sizes')
 }
 
 async function checkKey(page){
@@ -113,12 +128,16 @@ async function checkKey(page){
   await page.waitForFunction(top=>scrollY>top+40,{},top)
   assert.equal(await pressed(),'false','Vertical touch must scroll past the key')
   await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}])
+  await page.waitForFunction('!playing')
   await page.$eval('#clef',e=>e.scrollIntoView({block:'center'}))
   await page.click(key)
   assert.equal(await pressed(),'true')
   assert.equal(await page.$eval('.reverse',e=>getComputedStyle(e).visibility),'visible')
   assert.equal(await tilt(),0)
   await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}])
+  // The next hash jump reuses this document. Let the motion preference
+  // change reach the deck before checking its opening state.
+  await page.waitForFunction('playing')
   console.log('Tag flip, pendulum release, re-grab, vertical scroll, keyboard and reduced motion passed')
 }
 

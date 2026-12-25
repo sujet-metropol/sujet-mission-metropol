@@ -21,15 +21,15 @@
 .playbill{width:min(97vw,61svh);margin:7svh auto;background:#000;z-index:9}
 .playbill .rim{opacity:0}
 .cat-scene:not(.loaded){visibility:hidden}
-.ripple{left:99.93%;width:195.3125%;
-  mask-image:linear-gradient(90deg,black,transparent 58%)}
+.ripple{left:93.75%;width:200%;
+  mask-image:linear-gradient(90deg,transparent,black 2.8% 3.125%,transparent 60%)}
 /* Tight layers in the print's native 1024 × 1280 coordinate system. */
 .cat-scene>svg{
   position:absolute;left:calc(var(--x)*100%/1024);top:calc(var(--y)*100%/1280);
   width:calc(var(--w)*100%/1024);height:calc(var(--h,var(--w))*100%/1280)
 }
 .cat-cut,.cat-head{--x:422;--y:372;--w:201;--h:142}
-.cat-head{transform-origin:calc(21*100%/201) calc(113*100%/142);animation:cat-nod 6.5s cubic-bezier(.45,0,.25,1) infinite}
+.cat-head{transform-origin:calc(84*100%/201) calc(131*100%/142);animation:cat-nod 6.5s cubic-bezier(.45,0,.25,1) infinite}
 .cat-blink{transform-origin:114px 86px;animation:cat-wink 6.5s linear infinite;opacity:0}
 .cat-lock{--x:298;--y:288;--w:420;--h:568;contain:paint;transform:translateZ(0)}
 .red-trace{stroke-dasharray:147 1508;animation:rimlight 4.8s linear infinite}

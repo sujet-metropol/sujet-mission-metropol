@@ -32,7 +32,9 @@ The silent 60 fps route uses a stabilized edit of `IMG_0343.MOV`. The two MP4s i
 
 In `docs/tour/view.js`, WebGL projects the moving frames into 3D using camera poses from `route.js` and inverse depth maps from `geometry.webp`. The depth estimates use triangulated landmarks through the DJ booth. The final sweep uses relative depth. Movement stays close to the captured route. Local file previews and browsers without WebGL use flat pan and zoom. Update the two videos, stops, camera poses, depth maps and posters together when retiming the tour.
 
-Run `node tests/tour.cjs` with the preview server and Puppeteer setup below to check playback, seeking, navigation, touch, reduced motion and fallback views.
+The panorama framing in `docs/tour/tour.js` follows the source images. The hall skips a damaged join between the columns with a short dissolve in WebGL. The fireplace view stays below the uneven ceiling stitch. Check these limits after replacing either panorama.
+
+Run `node tests/tour.cjs` with the preview server and Puppeteer setup below to check playback, seeking, navigation, panorama framing, touch, reduced motion and fallback views.
 
 ## Mobile motion
 

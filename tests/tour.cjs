@@ -33,6 +33,14 @@ async function main() {
     }
     const start = () => page.waitForSelector('#step',{visible:true})
     const movies = () => requests.filter(url => url.includes('/tour/') && url.endsWith('.mp4'))
+    // Measure the panorama's field of view independently of any CSS fade.
+    const framing = () => page.$eval('canvas',canvas=>{
+      const gl=canvas.getContext('webgl2'), program=gl.getParameter(gl.CURRENT_PROGRAM)
+      const read=name=>gl.getUniform(program,gl.getUniformLocation(program,name))
+      const [x,y]=read('center'), [w,h]=read('halfView'), [sx,sy]=read('span')
+      const radius=Math.atan(w)/sx
+      return {left:x-radius,right:x+radius,top:y-h/sy}
+    })
 
     await page.setViewport(phone)
     await page.goto(home + '#guests')
@@ -59,6 +67,7 @@ async function main() {
     await page.tap('#panorama')
     await page.waitForSelector('.exploring')
     await wait(340)
+    assert((await framing()).top>102/1630, 'Stay below the stepped ceiling in the lounge')
     const screenshot=() => page.screenshot({clip:{x:50,y:200,width:240,height:200}})
     const before=await screenshot()
     await page.touchscreen.touchStart(295,325)
@@ -75,6 +84,31 @@ async function main() {
     assert.equal(movies().length,2)
     assert(await page.$('[aria-current][data-name=booth]'))
     await seek(426)
+    for (const [width,height] of [[540,320],[480,300],[600,750],[640,751],[390,844]]) {
+      await page.setViewport({...phone,width,height})
+      const gap=await page.evaluate(() => {
+        const label=document.querySelector('#destination').getBoundingClientRect()
+        const pano=document.querySelector('#panorama').getBoundingClientRect()
+        return Math.max(pano.top-label.bottom, label.top-pano.bottom)
+      })
+      assert(gap>=8, 'Panorama covers the play label at '+width+'×'+height)
+    }
+    await page.tap('#panorama')
+    await page.waitForSelector('.exploring')
+    await wait(380)
+    assert((await framing()).right<1020/2930, 'Start on the piano side')
+    await page.touchscreen.touchStart(295,325)
+    await page.touchscreen.touchMove(70,325)
+    await wait(200)
+    await page.touchscreen.touchEnd()
+    await wait(480)
+    assert((await framing()).left>1450/2930, 'Reach the booth side of the hall')
+    await page.tap('#reset')
+    await wait(480)
+    assert((await framing()).right<1020/2930, 'Return to the piano side after reset')
+    await page.tap('#panorama')
+    await page.waitForSelector('.exploring',{hidden:true})
+    console.log('Panorama label clearance, hall pan and reset passed')
     await page.keyboard.press('ArrowLeft')
     await stop(288)
     assert(await page.$('[aria-current][data-name=piano]'))

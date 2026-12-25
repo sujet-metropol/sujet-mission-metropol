@@ -31,10 +31,10 @@
   background:#050404
 }
 @media(min-aspect-ratio:3/5){
-  #metropol{mask-image:linear-gradient(90deg,transparent,#000 11% 89%,transparent)}
+  #metropol,.screening.finished .film-frame{mask-image:linear-gradient(90deg,transparent,#000 11% 89%,transparent)}
 }
 @media(max-aspect-ratio:9/16){
-  #metropol{mask-image:linear-gradient(transparent,#000 8% 92%,transparent)}
+  #metropol,.screening.finished .film-frame{mask-image:linear-gradient(transparent,#000 8% 92%,transparent)}
 }
 .screening button{
   position:absolute;display:grid;place-items:center;width:46px;height:46px;
@@ -120,4 +120,7 @@
 }
 .screening.is-playing .film-play svg{display:none}
 .screening.is-playing .film-play:focus-visible{outline-offset:-4px}
-.screening.finished .film-frame{visibility:hidden}
+/* Keep the film's final black frame and soft edges in place while the
+   player resets to the invitation behind the automatic exit. */
+.screening.finished .film-frame{background:#000}
+.screening.finished .film-frame>*{visibility:hidden}
