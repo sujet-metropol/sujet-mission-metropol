@@ -122,9 +122,15 @@
  }
  .has-deck .artist-run .deck{opacity:0}
  .has-deck .artist-run .packet:not(.dragging){cursor:auto}
- .has-deck .artist-run .playbill[aria-hidden="true"]{visibility:hidden}
- .has-deck .artist-run .playbill[aria-hidden="true"] *{animation-play-state:paused}
- .has-deck .artist-run .deal-controls[hidden]{display:none}
+ .has-deck .artist-run .playbill[aria-hidden="true"]{visibility:hidden;--idle-state:paused}
+ /* Lay out the first face and the controls under the poster before the
+    flip. They remain hidden and inert until their existing cues. */
+ .has-deck .artist-run #cast:not(.distant) .packet[inert] .act:first-of-type.in-film[hidden]{
+   display:grid!important;opacity:0;will-change:opacity
+ }
+ .has-deck .artist-run #cast:not(.distant) .packet[inert] .act:first-of-type.in-film .card{will-change:transform}
+ .has-deck .artist-run #cast:not(.distant) .lineup{will-change:transform,opacity}
+ .has-deck .artist-run .deal-controls[hidden]{display:flex!important;visibility:hidden}
 }
 @media(max-height:500px){
  .has-deck .artist-run #cast{--width:42svh}

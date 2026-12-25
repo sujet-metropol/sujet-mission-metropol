@@ -130,7 +130,7 @@ vec4 position(vec2 p){
     uniform vec4 axes;
     uniform vec4 quill;
     uniform vec4 motion;
-    uniform float randoms[52];
+    uniform float randoms[84];
     out vec4 inkColor;
     out float across;
     out float halfLine;
@@ -165,7 +165,7 @@ vec4 position(vec2 p){
         float amount=smoothstep(.34-.33*q,.76-.34*q,life);
         float margin=pow(sin(3.14159265*pow(q,1.48)),.61);
         float v=len*.098*margin*amount*(.95+.12*sin(phase*5.+fk*.19));
-        v*=float(1-instance%2*2)*randoms[k];
+        v*=float(1-instance%2*2)*randoms[k+int(motion.w)];
         float lift=len*(.217+.04*cos(fk*8.))*amount*(1.-.63*q);
         vec2 a=vec2(v*.57,-lift*.7),b=vec2(v*.77,-lift*.96),c=vec2(v,-lift);
         p=vec2(2.*bend*(1.-q)*q,-len*q*(1.08-.08*q));
@@ -259,7 +259,7 @@ vec4 position(vec2 p){
     if(shader.loc.zoom)gl.uniform1f(shader.loc.zoom,zoom)
     return shader.loc
   }
-  function begin(width,height,ratio,feather,star,images){
+  function begin(width,height,ratio,feather,star,images,opaque){
     if(gl.isContextLost())throw Error('Intro graphics context lost')
     w=width;h=height;d=ratio;zoom=1
     gl.viewport(0,0,canvas.width,canvas.height)
@@ -270,6 +270,10 @@ vec4 position(vec2 p){
     upload(4,images.shot)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+    // The closed fan's first layer is a solid, screen-sized sheet.
+    // Clear to its exact colour instead of blending another full quad.
+    if(opaque)gl.clearColor(22/255,6/255,8/255,1)
+    else gl.clearColor(0,0,0,0)
     gl.clear(gl.COLOR_BUFFER_BIT)
   }
   function batch(){
@@ -328,14 +332,23 @@ vec4 position(vec2 p){
   }
   const scatter=new Float32Array(52+32)
   for(let i=0;i<scatter.length;i++)scatter[i]=.81+.24*seed(i)
+  // All 32 lashes use overlapping windows of the same 52 fibre offsets.
+  gl.useProgram(strokes.p)
+  gl.uniform1fv(strokes.loc['randoms[0]'],scatter)
   function quill(x,y,angle,len,bend,life,bloom,phase,id,scale){
+    // Reject only whole strokes beyond the crop. Pad the shaft for its
+    // bend, the longest fibre and a pixel of antialiasing at this zoom.
+    const c=cos(angle),s=sin(angle)
+    const pad=.5*Math.abs(bend)+Math.max(6.6*scale,.112*len+.69*scale)+1/(d*zoom)
+    const rx=w/(2*zoom)+pad,ry=h/(2*zoom)+pad
+    const tipX=x+1.1*len*s,tipY=y-1.1*len*c
+    if((x>rx&&tipX>rx)||(x<-rx&&tipX<-rx)||(y>ry&&tipY>ry)||(y<-ry&&tipY<-ry))return
     batch()
     const loc=use(strokes)
     gl.bindVertexArray(null)
-    gl.uniform4f(loc.axes,x,y,cos(angle),sin(angle))
+    gl.uniform4f(loc.axes,x,y,c,s)
     gl.uniform4f(loc.quill,len,bend,life,bloom)
-    gl.uniform4f(loc.motion,phase,scale,.81*sin(life*1.57)*(1-ramp(.62,1,bloom)),0)
-    gl.uniform1fv(loc['randoms[0]'],scatter,id,52)
+    gl.uniform4f(loc.motion,phase,scale,.81*sin(life*1.57)*(1-ramp(.62,1,bloom)),id)
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,22,life<=.02?1:105)
   }
   function path(n,size,stain,mode){

@@ -16,19 +16,19 @@ if(shouldPlay)page.classList.add('opening-film')
 <meta property="og:image" content="https://sujet.live/assets/paper-mask.webp">
 <link rel="preload" as="image" href="assets/premiere/fan.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/premiere/absinthe-crest.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/premiere/premiere.css?v=15">
-<link rel="stylesheet" href="assets/premiere/story.css?v=9">
-<link rel="stylesheet" href="assets/premiere/encore.css?v=3">
-<script defer src="assets/premiere/fan.js?v=2"></script>
-<script defer src="assets/premiere/paint.js?v=7" onerror="document.documentElement.classList.remove('opening-film')"></script>
-<link rel="stylesheet" href="assets/premiere/posters.css?v=4">
-<script defer src="assets/premiere/premiere.js?v=20" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<link rel="stylesheet" href="assets/premiere/premiere.css?v=16">
+<link rel="stylesheet" href="assets/premiere/story.css?v=10">
+<link rel="stylesheet" href="assets/premiere/encore.css?v=4">
+<script defer src="assets/premiere/fan.js?v=3"></script>
+<script defer src="assets/premiere/paint.js?v=8" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<link rel="stylesheet" href="assets/premiere/posters.css?v=5">
+<script defer src="assets/premiere/premiere.js?v=21" onerror="document.documentElement.classList.remove('opening-film')"></script>
 <script defer src="assets/premiere/key.js"></script>
 <link rel="stylesheet" href="assets/premiere/panorama.css?v=3">
 <link rel="stylesheet" href="assets/premiere/finale.css?v=3">
 <link rel="stylesheet" href="assets/premiere/manifesto.css?v=2">
-<link rel="stylesheet" href="assets/premiere/playbill.css?v=5">
-<link rel="stylesheet" href="assets/premiere/absinthe.css?v=7">
+<link rel="stylesheet" href="assets/premiere/playbill.css?v=6">
+<link rel="stylesheet" href="assets/premiere/absinthe.css?v=8">
 <link rel="stylesheet" href="assets/premiere/film.css?v=5">
 <script defer src="assets/premiere/film.js?v=6"></script>
 </head>
@@ -338,7 +338,7 @@ if(shouldPlay)page.classList.add('opening-film')
     </svg></div>
     <div class="night-key">
       <button class="swing" type="button" aria-label="Перевернуть брелок" aria-pressed="false" aria-describedby="key-help" disabled>
-        <span class="bow-key" aria-hidden="true"><i></i></span>
+        <span class="bow-key" aria-hidden="true"><i class="tassel"></i></span>
         <span class="brass" aria-hidden="true">
           <span class="fob front"></span>
           <span class="fob reverse"><b>SUJET</b></span>
@@ -581,7 +581,7 @@ if(shouldPlay)page.classList.add('opening-film')
             </defs>
             <!-- The artwork, pupil and highlight all sit under the same moving lid. -->
             <g clip-path="url(#lower-lid)">
-              <image href="assets/premiere/look.webp" width="627" height="627" mask="url(#stock-edge)"/>
+              <image id="eye-print" width="627" height="627" mask="url(#stock-edge)"/>
               <g class="reel-pupil" transform="translate(307.5 317.5)">
                 <circle r="104" fill="#041411"/>
                 <image href="assets/premiere/absinthe-crest.webp" x="-104" y="-104" width="208" height="208"/>

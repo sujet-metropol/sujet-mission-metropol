@@ -130,4 +130,4 @@
 }
 .has-deck .packet:not(.dragging){cursor:pointer}
 .has-deck .packet:not(.dragging) .act[aria-hidden="false"] .card{pointer-events:auto;cursor:grab}
-.has-deck .act[aria-hidden="false"] .card *{pointer-events:none}
+.has-deck .card > :is(.stock,.back){pointer-events:none}

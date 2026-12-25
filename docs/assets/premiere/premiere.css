@@ -36,20 +36,17 @@
   #eye-sound span::after,#eye-sound[aria-pressed=false] svg path:last-child{animation:none}
 }
 .opening-film:not(.exposed) #intro,.opening-film:not(.prints-ready) #intro{background-color:#120408}
-/* The first fan completely covers the stage. Keep the underlying print
-   measurable for the handoff without compositing it behind every frame. */
-.opening-film:not(.prints-ready) #reel{visibility:hidden}
-.opening-film .waiting{--idle-state:paused}
+.waiting :is(.mask,.gesture,.eyelid,.ace-light,.seal-disc,.seal-rim),.waiting .silk:before,.waiting .silk:after{
+  animation-play-state:paused!important
+}
 .opening-film #cast .act{display:none}
-.opening-film .synopsis>*{opacity:0;will-change:opacity,transform}
+.opening-film .synopsis>h1{opacity:0;will-change:opacity,transform}
 .opening-film body{padding-inline-end:var(--scrollbar,0px)}
 /* Keep the initial fetch focused on the first frame. */
-.opening-film .mask{background-image:none}
-.opening-film .mask.ready{background-image:var(--mask)}
+.opening-film .mask{--mask:none}
 /* Lay out the page once, before the fan starts. Keep the heavy artwork
    off the connection until the opening prints have arrived. */
 .opening-film:not(.prints-ready) :is(.manifesto,.company,.clue,.magnifier)::before,
-.opening-film:not(.prints-ready) :is(.spokes,.ace-hand),
 .opening-film:not(.prints-ready) .magnifier::after,
 .opening-film .artist-run :is(.playbill,.back)::before{background-image:none}
 

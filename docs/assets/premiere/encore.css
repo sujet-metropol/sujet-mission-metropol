@@ -107,7 +107,7 @@
   .moving .toast{width:min(86vw,56svh);right:-25%;top:5%}
   .moving .coupe{background-position:center,30% 31%}
 }
-.opening-film:not(.prints-ready) .coupe .glass{background-image:none}
+.opening-film:not(.key-ready) .coupe .glass{background-image:none}
 .moving .coupe:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 62%,#24010599)}
 @media(max-aspect-ratio:1/1){
   .moving .toast{mask-image:linear-gradient(#000 61%,transparent 86%)}

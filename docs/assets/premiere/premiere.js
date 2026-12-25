@@ -3,23 +3,34 @@ let canvas=q('#screen')
 const stills=[q('#look'),q('#plume')]
 const logo=q('#gold'),entry=q('#intro'),eyeSound=q('#eye-sound')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+// Scroll and resize can read .matches before the queued media event.
+// In Chromium that read can consume a pending change on the same list.
+const motionChanges=matchMedia(reduced.media)
 let elapsed=0,last=0,raf=0,ready=false
 const pulseAngle=t=>tau*t/12
 
 // Let input and the deal keep running while the painter composites the next
 // frame. Keep at most one in flight per canvas and only the newest pending pose.
 let worker
+const pendingPrints=new Map()
 const players=new Map()
 function useMainThread(){
   worker?.terminate()
   worker=null
+  for(const resolve of pendingPrints.values())resolve(null)
+  pendingPrints.clear()
   for(const player of players.values())player.fallback()
 }
 if(window.Worker && window.createImageBitmap && window.OffscreenCanvas &&
    OffscreenCanvas.prototype.transferToImageBitmap){
   try{
-    worker=new Worker('assets/premiere/paint.js?v=7')
-    worker.onmessage=({data:{id,bitmap,version,accelerated}})=>players.get(id).present(bitmap,version,accelerated)
+    worker=new Worker('assets/premiere/paint.js?v=8')
+    worker.onmessage=({data:{id,bitmap,version,accelerated}})=>{
+      if(pendingPrints.has(id)){
+        pendingPrints.get(id)(bitmap)
+        pendingPrints.delete(id)
+      }else players.get(id).present(bitmap,version,accelerated)
+    }
     worker.onerror=worker.onmessageerror=useMainThread
   }catch{useMainThread()}
 }
@@ -209,17 +220,22 @@ function selectFrame(s){
   // Let the stage keep moving during a long fetch, without rewinding the film.
   return {t:pulseAngle(5.5+s*1.66)+.47*sin(hold*1.85),clock:clamp(7.85-s*2.85,0,7.85)}
 }
+let viewport
+function sizeOpening(){
+  viewport={width:innerWidth,height:innerHeight,ratio:devicePixelRatio}
+}
 function render(){
-  introPaint.draw({width:innerWidth,height:innerHeight,ratio:devicePixelRatio,
+  introPaint.draw({...viewport,
     s:elapsed,...selectFrame(elapsed),scene:ready?geometry:null})
 }
-function run(){
+function run(now){
   raf=0
   if(!live||!fanReady||document.hidden)return
   if(introPaint.busy){raf=requestAnimationFrame(run);return}
-  const now=performance.now()
-  const dt=last?Math.min(.125,(now-last)/1000):0
-  last=now
+  // Use the display timestamp so the motion stays evenly spaced even
+  // when input or image work delays a callback within its frame.
+  const dt=clamp((now-last)/1000,0,.125)
+  last=Math.max(last,now)
   // Only fold the fan when the eye is decoded. Hold the feathered eye until
   // the incoming scene has a decoded poster and final font metrics.
   const limit=ready?finishAt:eyeReady?1.49:.54
@@ -236,6 +252,7 @@ function resume(){
   raf=requestAnimationFrame(run)
 }
 function mountFan(){
+  sizeOpening()
   render()
   resume()
 }
@@ -260,7 +277,7 @@ document.addEventListener('visibilitychange',()=>{
 addEventListener('resize',()=>{
   if(live&&fanReady&&!ready)mountFan()
 })
-reduced.addEventListener('change',()=>{if(reduced.matches&&live)finishOpening()})
+motionChanges.addEventListener('change',()=>{if(reduced.matches&&live)finishOpening()})
 if(live){
   entry.setAttribute('aria-busy','true')
   if(location.hash)history.replaceState(null,'',location.pathname+location.search)
@@ -351,36 +368,42 @@ addEventListener('scroll',positionSeal,{passive:true})
 addEventListener('resize',measureDock)
 let watchdog=0,geometry
 
-// Let the fan and crest finish before the two full-size prints compete for bandwidth.
+// Converting a decoded DOM image to a bitmap can decode it again on
+// the main thread. Share the downloaded file with the worker instead.
+function preparePrint(id,file){
+  if(!worker)return createImageBitmap(file,{premultiplyAlpha:'premultiply'})
+  return new Promise(resolve=>{
+    pendingPrints.set(id,resolve)
+    worker.postMessage({id,file})
+  })
+}
 async function loadPrint(key,image,url){
-  // Decode from the original response outside the animation callback. A DOM
-  // image can otherwise be decoded again on the UI thread during texImage2D.
   let bitmap
   if(live && introPaint.renderer==='webgl' && window.createImageBitmap){
     try{
       const response=await fetch(url)
       if(!response.ok)throw Error('Missing artwork')
       const file=await response.blob()
-      bitmap=await createImageBitmap(file,{premultiplyAlpha:'premultiply'})
-      if(key==='shot'){
-        // Use the very same bytes for the CSS poster at the end of the zoom.
-        const local=URL.createObjectURL(file)
-        portrait.style.setProperty('--mask','url("'+local+'")')
-        image.src=local
-        await image.decode()
-      }
-    }catch{bitmap=null}
+      url=URL.createObjectURL(file)
+      bitmap=await preparePrint(key,file)
+    }catch{pendingPrints.delete(key)}
   }
-  if(!bitmap){
+  if(key==='eye'&&!eyePrint.hasAttribute('href'))eyePrint.setAttribute('href',url)
+  if(key==='shot'||!bitmap){
     image.src=url
     await image.decode()
   }
   if(key==='shot'){
+    portrait.style.setProperty('--mask','url("'+image.src+'")')
     for(const ink of portrait.querySelectorAll('.paper-grain'))ink.setAttribute('href',image.src)
     portrait.classList.add('ready')
   }
   await introPaint.load({[key]:bitmap||image})
 }
+// Reuse the opening eye for the closing lid. Deep links and reduced
+// motion can show the footer before the fan is decoded.
+const eyePrint=q('#eye-print')
+if(!live)eyePrint.setAttribute('href',stills[0].dataset.src)
 const printsLoaded=fanLoaded.then(()=>Promise.all([
   loadPrint('eye',stills[0],stills[0].dataset.src).then(()=>{eyeReady=true}),
   loadPrint('shot',shot,portrait.dataset.src)
@@ -397,6 +420,7 @@ function measureGutter(){
 }
 measureGutter()
 function measure(){
+  sizeOpening()
   const b=brand.getBoundingClientRect(),sealBox=q('.seal').getBoundingClientRect()
   const rect=portrait.getBoundingClientRect()
   const imageRatio=shot.naturalWidth/shot.naturalHeight
@@ -498,6 +522,7 @@ addEventListener('hashchange',()=>{
 addEventListener('resize',()=>{if(live){measureGutter();reframe()}})
 if(live){
   lockStage(true)
+  portrait.classList.add('ready')
   main.setAttribute('aria-busy','true')
   scrollTo(0,0)
   captions(0)
@@ -517,12 +542,17 @@ Promise.all([printsLoaded,fontsLoaded]).then(()=>{
   clearTimeout(watchdog)
   if(failed)return
   ready=true
-  page.classList.add('prints-ready')
   if(live){
     if(skipRequested){finishOpening();return}
     measure()
     resume()
   }
+  // Space the story and key image requests over separate frames after
+  // the portrait is registered. Skipping the opening bypasses both gates.
+  requestAnimationFrame(()=>{
+    page.classList.add('prints-ready')
+    requestAnimationFrame(()=>page.classList.add('key-ready'))
+  })
 }).catch(failOpen)
 
 const screenActs=(()=>{
@@ -697,7 +727,8 @@ async function preparePortraits(){
   for(const card of cards){
     if(card===cards[2])await waitForDeck()
     await screenActs.prepare(card).catch(()=>{})
-    if(!flight&&card===cards[reveal===1?wrap(index+1):0])portraits.prime(card)
+    if(!flight && (card===cards[reveal===1?wrap(index+1):0] ||
+        (inView && !reveal && card===cards[1])))portraits.prime(card)
     await new Promise(resolve=>requestAnimationFrame(resolve))
   }
 }
@@ -1009,7 +1040,10 @@ function measureCards(){
   position=-1
   readDeal()
   syncDeal()
-  if(!reveal)portraits.prime(cards[0])
+  if(!reveal){
+    portraits.prime(cards[0])
+    if(inView)portraits.prime(cards[1])
+  }
 }
 function adapt(){
   const nextPlaying=!reduced.matches
@@ -1035,7 +1069,7 @@ function adapt(){
 }
 page.classList.add('has-deck')
 measureDock()
-reduced.addEventListener('change',measureDock)
+motionChanges.addEventListener('change',measureDock)
 cast.setAttribute('aria-roledescription','Карусель')
 selectCard(0)
 // Reuse each printed curve as its own motion path. Only the speck of
@@ -1099,5 +1133,5 @@ addEventListener('resize',()=>{
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){releasePointer(true);endDeal()}
 })
-reduced.addEventListener('change',adapt)
+motionChanges.addEventListener('change',adapt)
 adapt()

@@ -50,9 +50,13 @@ The deck uses a sticky stage and native vertical scrolling. “Line Up” rises 
 
 `premiere.js` handles layout, scrolling and timing. `paint.js` provides the shared choreography, the Canvas 2D renderer and the artist worker. `fan.js` draws the intro directly on the GPU with WebGL 2 when available. The worker loads `portraits.js` to composite the artist layers on one shared WebGL 2 surface. It keeps textures for the two most recent acts and transfers completed frames to the visible cards. Canvas 2D can take over if either graphics context is unavailable or lost. Keep the scripts in their current order.
 
+The worker also prepares the full-size eye and portrait textures during the opening. The closing eye and the moving glove reuse those downloads. Keep the `paint.js` version in `index.html` and the worker URL in `premiere.js` in sync. The first artist and controls are laid out behind the poster before the flip starts.
+
 To run the optional browser check, start the preview, install `puppeteer-core` locally with `npm install --no-save --package-lock=false puppeteer-core`, then run `node tests/mobile.cjs`. Set `CHROME_BIN` if Chromium is outside `/usr/bin/chromium`. The test accepts an optional site URL and uses an emulated 390 × 844 viewport, 3× pixel density, 3× CPU slowdown and a 4 Mbps connection. It checks all eight animation loops, rotation, replay, skipping and reduced motion.
 
 For headless Chromium on a Linux machine with a working Vulkan driver, run `SUJET_GPU=vulkan node tests/mobile.cjs`. The test verifies hardware compositing, measures canvas submissions for the intro and portraits, and traces Chromium compositor frames for the spinning seal, its trip to the corner and back, the cat, poster fold, first flip and seven artist turns. It also simulates context loss in the deck and during intro replay. Compare runs on the same machine and check physical phones separately.
+
+For short transitions, check the frame intervals as well as the average. One frame crossing the edge of the 780 ms flip sample changes its count by about 1.3 fps. The test reports the 95th percentile, longest gap and number of intervals over 25 ms for the opening, portrait handoff and first flip.
 
 In the December 2026 comparison with `3512644`, the fan and unfolding feathers went from 18–21 fps to about 57–60 fps on a Radeon 660M with mobile emulation. The full opening went from about 34 fps to 58–60 fps. Physical phones can differ.
 

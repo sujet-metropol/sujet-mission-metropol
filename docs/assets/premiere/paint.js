@@ -341,7 +341,7 @@ function makeIntro(canvas,images,gpu=null){
     if(gpu){
       if(close<1)gpu.rect(3,-615*scale,-635*scale,poster,poster)
       if(close>0){
-        gpu.rect(4,-w/2,-h/2,w,h,close,0,0,0,0x160608)
+        if(close<1)gpu.rect(4,-w/2,-h/2,w,h,close,0,0,0,0x160608)
         if(clock<=5.9)liner(scale,clock)
       }
       return
@@ -454,7 +454,7 @@ function makeIntro(canvas,images,gpu=null){
   return function render({width,height,ratio,s,t,clock,scene}){
     if(w!==width||h!==height)size(width,height,ratio)
     if(!featherTexture)makeTextures()
-    if(gpu)gpu.begin(w,h,d,featherTexture,lightStamp,images)
+    if(gpu)gpu.begin(w,h,d,featherTexture,lightStamp,images,clock>=4.52)
     else ctx.setTransform(d,0,0,d,0,0)
     if(!scene){
       drawLashes(t,clock)
@@ -748,7 +748,23 @@ if(typeof document==='undefined'){
       return createPortraitGPU()
     }catch{return null}
   }
-  self.onmessage=({data:{id,images,frame,release,version}})=>{
+  // The full-size opaque prints can go straight from a worker canvas to
+  // a GPU-backed bitmap. Preserve every pixel and the original dimensions.
+  async function prepareTexture(id,file){
+    let bitmap
+    try{
+      bitmap=await createImageBitmap(file,{premultiplyAlpha:'premultiply'})
+      const c=new OffscreenCanvas(bitmap.width,bitmap.height)
+      const ctx=c.getContext('2d')
+      ctx.drawImage(bitmap,0,0)
+      const texture=c.transferToImageBitmap()
+      bitmap.close()
+      bitmap=texture
+    }catch{}
+    self.postMessage({id,bitmap},bitmap?[bitmap]:[])
+  }
+  self.onmessage=({data:{id,images,frame,release,version,file}})=>{
+    if(file)return prepareTexture(id,file)
     if(release){
       scenes.delete(id)
       return

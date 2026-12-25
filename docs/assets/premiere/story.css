@@ -108,7 +108,8 @@
   .moving .coupe{background-position:79% center}
 }
 
-.opening-film:not(.prints-ready) .story :is(.mic,.coupe,.fob,.bow-key i),
-.opening-film:not(.prints-ready) .bow-key:before,
-.opening-film:not(.prints-ready) .bow-key i:before,
-.opening-film:not(.prints-ready) .bow-key i:after{background-image:none}
+.opening-film:not(.prints-ready) .story .mic,
+.opening-film:not(.key-ready) .story :is(.coupe,.fob),
+.opening-film:not(.key-ready) .bow-key:before,
+.opening-film:not(.key-ready) .tassel:before,
+.opening-film:not(.key-ready) .tassel:after{background-image:none}

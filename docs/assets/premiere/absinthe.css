@@ -56,8 +56,9 @@
  background-position:56% 68%;transform:rotate(8deg);
  mask-image:linear-gradient(transparent 2%,black 48% 76%,transparent);
 }
-.opening-film:not(.prints-ready) .silk{display:none}
-.waiting .silk{opacity:0}
+/* Keep the silk rasterized behind the eye. Exact zero discards the layer
+   until the reveal. This is below one colour step even on a 10-bit panel. */
+.waiting .silk{opacity:.0001;transition:none}
 @media(max-aspect-ratio:1/1){
  .silk{
    width:107%;top:24%;
@@ -78,6 +79,9 @@
 .seal{position:relative;border-radius:inherit}
 .seal>*{display:none}
 @media(prefers-reduced-motion:no-preference){
+ .opening-film .silk{will-change:opacity}
+ .opening-film .silk:before,.opening-film .silk:after,
+ .opening-film .gesture,.opening-film .mask{will-change:transform}
  .silk{transition:opacity 1.15s ease-out}
  .silk:before{animation:satin-fall 10s ease-in-out infinite alternate}
  .silk:after{animation:satin-rise 7.6s ease-in-out infinite alternate}

@@ -5,6 +5,18 @@ const url = process.argv[2] || 'http://127.0.0.1:4173/'
 const phone = { width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
 const vulkan = process.env.SUJET_GPU === 'vulkan'
 
+// A 780 ms flip straddles partial display intervals. Report both the
+// original window count and the spacing of the actual delivered frames.
+function cadence(name, times) {
+  const gaps = times.slice(1).map((t,i) => t-times[i]).sort((a,b) => a-b)
+  const rate = 1000 * gaps.length / (times.at(-1) - times[0])
+  const p95 = gaps[Math.ceil(.95 * gaps.length)-1]
+  const longest = gaps.at(-1)
+  console.log(name, 'interval fps', rate.toFixed(2), 'p95 / max gap (ms)',
+    p95.toFixed(1), longest.toFixed(1), 'gaps over 25 ms', gaps.filter(g => g > 25).length)
+  return longest
+}
+
 // Measure compositor frames separately from the portraits' canvas updates.
 // The crest and paper move even while no canvas is submitting frames.
 async function checkCompositor(page, scene) {
@@ -68,11 +80,10 @@ async function checkCompositor(page, scene) {
     const rate = frames.length * 1e6 / (end - start)
     console.log(name, 'compositor fps', rate.toFixed(1))
     assert(rate >= 52, 'Check for sustained frame drops during ' + name)
-    if (scene === 'landing') {
-      const times = frames.map(e => e.ts).sort((a,b) => a-b)
-      const longest = Math.max(...times.slice(1).map((t,i) => t-times[i])) / 1000
-      console.log('Longest handoff frame gap (ms)', longest.toFixed(1))
-      assert(longest < 60, 'Check for a visible pause between the eye and the live portrait')
+    if (name === 'landing' || name === 'flip') {
+      const times = frames.map(e => e.ts / 1000).sort((a,b) => a-b)
+      const longest = cadence(name, times)
+      assert(longest < 60, 'Check for a visible pause during ' + name)
     }
   }
   if (scene === 'deck') await page.waitForFunction('!flight && index === 0 && reveal === 1')
@@ -151,6 +162,11 @@ async function check(browser) {
   if (vulkan) {
     assert.equal(renderer, 'webgl')
     assert(Math.min(fan, feathers, whole) >= 52, 'Check for sustained GPU frame drops')
+    const gap = cadence('opening', opening.map(f => f.now))
+    assert(gap < 60, 'Check full-resolution texture uploads and stage layout during the fan')
+    assert(await page.evaluate(() => ['look.webp','paper-mask.webp'].every(file =>
+      performance.getEntriesByType('resource').filter(e => e.name.endsWith('/'+file)).length === 1
+    ) && document.querySelector('#eye-print').hasAttribute('href')), 'Reuse both prints in the page')
   }
 
   // Compare rendered positions while touch and scroll input are idle.
