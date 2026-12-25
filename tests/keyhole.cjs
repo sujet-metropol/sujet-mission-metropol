@@ -173,6 +173,29 @@ async function checkDeck(page){
     return bounds.width
   }
   const full=await cover()
+  await page.waitForSelector('.cat-scene.loaded')
+  // Sample the travel between keyframes. A bad SVG pivot can look correct
+  // at full closure while the lids cross the forehead on the way there.
+  const blink=await page.$eval('.cat-head',head=>{
+    const lids=head.querySelector('.cat-blink')
+    const wink=lids.getAnimations()[0]
+    const time=wink.currentTime
+    const samples=[]
+    wink.pause()
+    for(const t of [18.6,19,19.1,20,21,65,67,69]){
+      wink.currentTime=wink.effect.getTiming().duration*t/100
+      const line=lids.lastElementChild
+      const box=line.getBBox()
+      const toPrint=head.getScreenCTM().inverse().multiply(line.getScreenCTM())
+      const point=new DOMPoint(box.x+box.width/2,box.y+box.height/2).matrixTransform(toPrint)
+      samples.push(point.y)
+    }
+    wink.currentTime=time
+    wink.play()
+    return samples
+  })
+  assert(blink.every(y=>y>438 && y<469),'Blink must stay at eye level in the original print')
+  assert(Math.max(...blink)-Math.min(...blink)>2,'The eyelids should close and reopen')
   assert.equal(await page.$eval('#cast-title [lang=en]',el=>el.textContent),'Line Up')
   assert.equal(await page.$eval('#cast-title',el=>getComputedStyle(el).opacity),'0')
   const backPrint=await page.$$eval('.deck .back, .playbill',els=>els.map(el=>

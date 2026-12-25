@@ -30,12 +30,12 @@
 }
 .cat-cut,.cat-head{--x:422;--y:372;--w:201;--h:142}
 .cat-head{transform-origin:calc(84*100%/201) calc(131*100%/142);animation:cat-nod 6.5s cubic-bezier(.45,0,.25,1) infinite}
-.cat-blink{transform-origin:114px 86px;animation:cat-wink 6.5s linear infinite;opacity:0}
+.cat-blink{transform:translateY(-16px);animation:cat-wink 6.5s ease-in-out infinite}
 .cat-lock{--x:298;--y:288;--w:420;--h:568;contain:paint;transform:translateZ(0)}
 .red-trace{stroke-dasharray:147 1508;animation:rimlight 4.8s linear infinite}
 .inner-trace{animation-duration:5.7s;animation-delay:-2.1s}
 .star-cat,.pearl-cat{transform-origin:center;animation:star-flash 4.6s ease infinite}
-.star-cat{--x:459;--y:294;--w:125}
+.star-cat{--x:492;--y:327;--w:59;opacity:0}
 .pearl-cat{--x:431;--y:460;--w:68;opacity:0;animation-delay:-3.7s}
 .pearl-cat.low{--x:567;--y:737;animation-delay:-1.6s}
 .playbill :is(.cat-head,.cat-blink,.red-trace,.star-cat,.pearl-cat){animation-play-state:var(--idle-state,running)}
@@ -46,8 +46,8 @@
   76%{transform:rotate(-1.7deg)}
 }
 @keyframes cat-wink{
-  0%,18%,22%,64%,70%,100%{opacity:0;transform:scaleY(.04)}
-  19.2%,20.8%,66%,68%{opacity:1;transform:scaleY(1)}
+  0%,18%,22%,64%,70%,100%{transform:translateY(-16px)}
+  19.2%,20.8%,66%,68%{transform:translateY(0)}
 }
 @keyframes rimlight{to{stroke-dashoffset:-1655}}
 @keyframes star-flash{

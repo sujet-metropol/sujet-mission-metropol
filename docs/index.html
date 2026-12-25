@@ -27,7 +27,7 @@ if(shouldPlay)page.classList.add('opening-film')
 <link rel="stylesheet" href="assets/premiere/panorama.css?v=3">
 <link rel="stylesheet" href="assets/premiere/finale.css?v=3">
 <link rel="stylesheet" href="assets/premiere/manifesto.css?v=2">
-<link rel="stylesheet" href="assets/premiere/playbill.css?v=6">
+<link rel="stylesheet" href="assets/premiere/playbill.css?v=7">
 <link rel="stylesheet" href="assets/premiere/absinthe.css?v=8">
 <link rel="stylesheet" href="assets/premiere/film.css?v=5">
 <script defer src="assets/premiere/film.js?v=6"></script>
@@ -66,7 +66,7 @@ if(shouldPlay)page.classList.add('opening-film')
     <rect x="-150" y="-400" width="2100" height="1600" fill="url(#fade-cord)"/>
   </mask>
   <radialGradient id="flare"><stop stop-color="#fff8d9"/><stop offset=".12" stop-color="#ffcb7a" stop-opacity=".85"/><stop offset="1" stop-color="#ff7237" stop-opacity="0"/></radialGradient>
-  <symbol id="light" viewBox="0 0 100 100"><circle fill="url(#flare)" cx="50" cy="50" r="50"/><path fill="#fffbed" d="M50 0C52 47 52 47 100 50C52 53 52 53 50 100C48 53 48 53 0 50C48 47 48 47 50 0Z"/></symbol>
+  <symbol id="light" viewBox="0 0 100 100"><circle fill="url(#flare)" cx="50" cy="50" r="50"/><path id="spark" fill="#fffbed" d="M50 0C52 47 52 47 100 50C52 53 52 53 50 100C48 53 48 53 0 50C48 47 48 47 50 0Z"/></symbol>
   <g id="crown" fill="none" stroke="url(#leaf)">
     <path d="M21 193V36Q21 21 36 21H248L276 36H324L352 21H509Q579 21 579 91V357" stroke-width="1.7"/>
     <path d="M21 182L31 164V151Q31 134 50 127Q69 121 69 96V57Q69 31 96 31H250L276 46H324L350 31H502Q569 31 569 98V333" stroke-width="1.15"/>
@@ -361,9 +361,9 @@ if(shouldPlay)page.classList.add('opening-film')
        <svg class="cat-cut" viewBox="422 372 201 142">
          <!-- Leave an overlap at the nape, but keep the pearls and star fixed. -->
          <defs>
-           <clipPath id="neck"><path d="M422 485H492L505 498L621 509V388L532 384L521 397L504 374H477Z"/></clipPath>
+           <clipPath id="neck"><path d="M422 485H480L493 493L505 498L534 507L618 513V388L532 384L521 397L504 374H477Z"/></clipPath>
          </defs>
-         <path fill="black" d="M422 499H445L452 478H481L507 494L621 509V388L532 384L521 397L504 374H477Z"/>
+         <path fill="black" d="M422 499H445L452 478H481L507 494L534 507L618 513V388L532 384L521 397L504 374H477Z"/>
          <g fill="none" stroke="#fff4dd" stroke-linecap="round">
            <path stroke-width="3.3" d="M447 478Q442.5 489 440.5 502"/>
            <path stroke-width="2" d="M509.5 493Q506 498 507 506"/>
@@ -371,9 +371,15 @@ if(shouldPlay)page.classList.add('opening-film')
        </svg>
        <svg class="cat-head" viewBox="422 372 201 142">
          <image clip-path="url(#neck)" data-src="assets/premiere/metropol-cat.jpg" width="1024" height="1280"/>
-         <g class="cat-blink" fill="#030202">
-           <path d="M504 442L536 448L542 467L508 461ZM546 462L564 452L558 469L549 474Z"/>
-           <path d="M511 453Q521 461 536 462M551 468L559 463" fill="none" stroke="#ffe8b7" stroke-width="2.8"/>
+         <!-- Keep the moving ink inside the two eyes, even as the head turns. -->
+         <clipPath id="cat-eyes">
+           <path d="M509 443Q537 446 539 466Q514 463 509 443ZM550 468Q549 455 561.5 452Q562 465 550 468Z"/>
+         </clipPath>
+         <g clip-path="url(#cat-eyes)">
+           <g class="cat-blink">
+             <path fill="black" d="M505 435H566V450L562 456Q557 463 551 467L537 463Q522 458 511 449L505 445Z"/>
+             <path fill="#fff4dd" d="M511 448Q522 457 537 462Q520 463 511 448ZM551 466Q557 462 562 455Q560 464 551 466Z"/>
+           </g>
          </g>
        </svg>
        <svg class="cat-lock" viewBox="298 288 420 568">
@@ -386,7 +392,7 @@ if(shouldPlay)page.classList.add('opening-film')
            <use href="#lock-line" class="red-trace inner-trace" transform="translate(513 573) scale(.93) translate(-513 -573)" stroke-width="4"/>
          </g>
        </svg>
-       <svg class="star-cat" viewBox="0 0 100 100"><use href="#light"/></svg>
+       <svg class="star-cat" viewBox="0 0 100 100"><use href="#spark"/></svg>
        <svg class="pearl-cat" viewBox="0 0 100 100"><use href="#light"/></svg>
        <svg class="pearl-cat low" viewBox="0 0 100 100"><use href="#light"/></svg>
      </div>
