@@ -10,9 +10,22 @@
 .synopsis{pointer-events:none}
 #premiere .mask{z-index:0}
 .stage:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:6;background:var(--grain) 0 0/4px 4px;opacity:.13}
-@media(min-aspect-ratio:1/1){
+/* Let the fade overlap the moving paper by a few pixels. Otherwise
+   the edge of the paper can show through during a fractional zoom. */
+#premiere .mask::before{
+  content:"";position:absolute;z-index:1;pointer-events:none;
+  inset:calc(100% - 3px) 0 -6%;
+  background:linear-gradient(var(--ink-night) 5px,transparent)
+}
+@media(aspect-ratio > 1/1){
+  #premiere .mask{--portrait-shade:linear-gradient(#100a0c 12%,var(--ink-night) 88%)}
+  #premiere .mask::before{
+    inset:0 calc(100% - 3px) 0 -8%;
+    background:var(--portrait-shade);
+    mask-image:linear-gradient(90deg,transparent,black calc(100% - 5px))
+  }
   #premiere .mask::after{
-    background:linear-gradient(#100a0c 12%,var(--ink-night) 88%);
+    background:var(--portrait-shade);
     mask-image:linear-gradient(90deg,black,#000a 18%,transparent 41%),linear-gradient(transparent 68%,black 99%)
   }
 }

@@ -83,7 +83,8 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
  position:sticky;top:0;height:100svh;overflow:clip
 }
 .mask{--focus:78%;position:absolute;inset:0 0 0 auto;width:70%;height:100%;
- background:var(--mask) var(--focus) center/cover;overflow:hidden;container-type:size}
+ background:var(--mask) var(--focus) center/cover;container-type:size}
+.portrait-crop{position:absolute;inset:0;overflow:hidden}
 /* Fade the finished print once. Masking the parent lets WebKit fade the
    moving glove and card separately, exposing the face through both. */
 .mask::after{content:"";position:absolute;inset:0;pointer-events:none}

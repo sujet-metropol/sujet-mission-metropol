@@ -16,7 +16,7 @@ if(shouldPlay)page.classList.add('opening-film')
 <meta property="og:image" content="https://sujet.live/assets/paper-mask.webp">
 <link rel="preload" as="image" href="assets/premiere/fan.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/premiere/absinthe-crest.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/premiere/premiere.css?v=16">
+<link rel="stylesheet" href="assets/premiere/premiere.css?v=17">
 <link rel="stylesheet" href="assets/premiere/story.css?v=10">
 <link rel="stylesheet" href="assets/premiere/encore.css?v=4">
 <script defer src="assets/premiere/fan.js?v=3"></script>
@@ -24,7 +24,7 @@ if(shouldPlay)page.classList.add('opening-film')
 <link rel="stylesheet" href="assets/premiere/posters.css?v=5">
 <script defer src="assets/premiere/premiere.js?v=21" onerror="document.documentElement.classList.remove('opening-film')"></script>
 <script defer src="assets/premiere/key.js"></script>
-<link rel="stylesheet" href="assets/premiere/panorama.css?v=3">
+<link rel="stylesheet" href="assets/premiere/panorama.css?v=4">
 <link rel="stylesheet" href="assets/premiere/finale.css?v=3">
 <link rel="stylesheet" href="assets/premiere/manifesto.css?v=2">
 <link rel="stylesheet" href="assets/premiere/playbill.css?v=7">
@@ -95,7 +95,8 @@ if(shouldPlay)page.classList.add('opening-film')
   <section id="premiere" tabindex="-1" aria-label="SUJET">
    <div class="masthead">
    <div class="mask" data-src="assets/paper-mask.webp" role="img" aria-label="Афиша с дамой в чёрной маске и червовым тузом">
-    <div class="poster-ink" aria-hidden="true">
+    <div class="portrait-crop" aria-hidden="true">
+    <div class="poster-ink">
      <svg class="underprint" viewBox="0 0 1536 1024" fill="none">
       <defs>
        <pattern id="vermilion" width="128" height="128" patternUnits="userSpaceOnUse">
@@ -131,6 +132,7 @@ if(shouldPlay)page.classList.add('opening-film')
         <path fill="#181310" d="M5 34Q82 37 168 2L152 16L170 11L141 25L156 23Q93 51 5 34M114 23L138 8L125 23M98 28L117 15L109 28M76 33L97 21L87 33"/>
       </g>
      </svg>
+    </div>
     </div>
    </div>
    <div class="silk" aria-hidden="true"></div>

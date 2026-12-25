@@ -5,6 +5,39 @@ const { pathToFileURL } = require('node:url')
 const url = process.env.SUJET_URL || 'http://127.0.0.1:4173/'
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
+// The GPU can expose a pixel of cream paper when the portrait moves
+// between pixels. Sample the join after the title docks.
+async function checkSilk(page){
+  await page.setViewport({width:1440,height:900})
+  const clip=await page.evaluate(async()=>{
+    scrollTo(0,innerHeight*.52)
+    const root=document.querySelector('#premiere')
+    for(const a of root.getAnimations({subtree:true})){
+      a.pause()
+      a.currentTime=4830
+    }
+    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+    const left=root.querySelector('.mask').getBoundingClientRect().left
+    return {x:Math.floor(left)-6,y:scrollY+660,width:13,height:145}
+  })
+  const png=await page.screenshot({clip,encoding:'base64'})
+  const spike=await page.evaluate(async src=>{
+    const img=new Image()
+    img.src='data:image/png;base64,'+src
+    await img.decode()
+    const canvas=document.createElement('canvas')
+    canvas.width=img.width
+    canvas.height=img.height
+    const ctx=canvas.getContext('2d')
+    ctx.drawImage(img,0,0)
+    const {width,height,data}=ctx.getImageData(0,0,img.width,img.height)
+    const red=new Float64Array(width)
+    for(let i=0;i<width*height;i++)red[i%width]+=data[4*i]/height
+    return Math.max(...red.slice(1,-1).map((v,i)=>v-(red[i]+red[i+2])/2))
+  },png)
+  assert(spike<4,'Bright vertical seam across the silk, red channel spike '+spike.toFixed(1))
+}
+
 async function hero(page) {
   await page.goto(url + '#premiere')
   await page.evaluate(() => document.fonts.ready)
@@ -80,7 +113,8 @@ async function hero(page) {
     assert(print.fits && print.tracking >= 0 && print.clearance >= .08,
       'Keep Е and Т separate and the script clear of МЕТРОПОЛЕ at '+width+'×'+height)
   }
-  console.log('Brand handoff, reverse scroll and invitation typography passed in six sizes')
+  await checkSilk(page)
+  console.log('Brand handoff, reverse scroll, portrait edge and invitation typography passed')
 }
 
 async function checkKey(page){
@@ -290,7 +324,10 @@ async function checkDeck(page){
 }
 
 async function main(){
-  const browser=await puppeteer.launch({executablePath:process.env.CHROME_BIN || '/usr/bin/chromium'})
+  // Use the same hardware compositor as tests/mobile.cjs on Linux.
+  const args=process.env.SUJET_GPU==='vulkan' ? ['--enable-gpu','--ignore-gpu-blocklist',
+    '--use-gl=angle','--use-angle=vulkan','--enable-gpu-compositing','--ozone-platform=headless'] : []
+  const browser=await puppeteer.launch({executablePath:process.env.CHROME_BIN || '/usr/bin/chromium',args})
   try{
     const page=await browser.newPage()
     const errors=[]
