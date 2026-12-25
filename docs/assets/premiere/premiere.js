@@ -18,7 +18,7 @@ function useMainThread(){
 if(window.Worker && window.createImageBitmap && window.OffscreenCanvas &&
    OffscreenCanvas.prototype.transferToImageBitmap){
   try{
-    worker=new Worker('assets/premiere/paint.js?v=6')
+    worker=new Worker('assets/premiere/paint.js?v=7')
     worker.onmessage=({data:{id,bitmap,version,accelerated}})=>players.get(id).present(bitmap,version,accelerated)
     worker.onerror=worker.onmessageerror=useMainThread
   }catch{useMainThread()}
@@ -274,6 +274,16 @@ const fanLoaded=Promise.all([logo.decode(),stills[1].decode()]).then(()=>{
 
 // From the last red feather to the first card. All timings below are in seconds.
 const main=q('main'), brand=q('#brand'), edition=q('#premiere')
+// The fixed opening covers the stage. Keep it out of the accessibility
+// tree and lock its controls without restyling every painted descendant.
+const stageControls=main.querySelectorAll('a,button,video')
+function lockStage(locked){
+  if(locked){
+    if(main.contains(document.activeElement))entry.focus({preventScroll:true})
+    main.setAttribute('aria-hidden','true')
+  }else main.removeAttribute('aria-hidden')
+  for(const control of stageControls)control.inert=locked
+}
 const portrait=q('.mask'), shot=new Image(), artText=[...document.querySelectorAll('.synopsis>*')]
 const revealSteps=[3.78]
 const masthead=q('.masthead'),dockTarget=q('.brand-dock'),synopsis=q('.synopsis')
@@ -396,12 +406,15 @@ function measure(){
     logoX:sealBox.x+sealBox.width*.5,logoY:sealBox.y+sealBox.height*.5,
     logoR:sealBox.width*.5,base:b.width*.5,
     x:rect.x+(rect.width-W)*focalX,y:rect.y+(rect.height-H)*.5,
-    W,H,wide:rect.width<edition.clientWidth*.94,bounds:{x:rect.x,y:rect.y,right:rect.right,bottom:rect.bottom},tall:getComputedStyle(portrait).maskImage.includes('32%')
+    W
   }
 }
 
 function captions(s){
-  portrait.style.visibility=s>=4.045?'visible':'hidden'
+  // Start the moving print as soon as the pupil reveals it. The canvas
+  // carries only the gilded glint for the last part of the opening.
+  edition.classList.toggle('waiting',s<pictureAt)
+  entry.style.opacity=1-ramp(4.21,4.59,s)
   for(let i=0;i<artText.length;i++){
     const p=ramp(revealSteps[i],revealSteps[i]+.5,s)
     const el=artText[i]
@@ -418,10 +431,11 @@ function arrive(target='#premiere',focus=false){
   cancelAnimationFrame(raf);raf=0;last=0
   clearTimeout(watchdog)
   page.classList.remove('opening-film','exposed')
-  main.inert=false
+  lockStage(false)
   loadCat()
   preparePortraits()
-  portrait.style.removeProperty('visibility')
+  edition.classList.remove('waiting')
+  entry.style.removeProperty('opacity')
   for(const el of [...artText]){
     el.style.removeProperty('opacity')
     el.style.removeProperty('transform')
@@ -444,12 +458,16 @@ function start(force=false){
   entry.setAttribute('aria-busy','true')
   if(location.hash)history.replaceState(null,'',location.pathname+location.search)
   page.classList.add('opening-film')
-  main.inert=true
+  lockStage(true)
   main.setAttribute('aria-busy','true')
   scrollTo(0,0)
   positionSeal()
   syncDeal()
   captions(0)
+  // Replay must meet the incoming print at its original pose.
+  for(const a of edition.getAnimations({subtree:true})){
+    if(a.animationName)a.currentTime=0
+  }
   if(ready){
     measure();render()
     resume()
@@ -479,7 +497,7 @@ addEventListener('hashchange',()=>{
 
 addEventListener('resize',()=>{if(live){measureGutter();reframe()}})
 if(live){
-  main.inert=true
+  lockStage(true)
   main.setAttribute('aria-busy','true')
   scrollTo(0,0)
   captions(0)

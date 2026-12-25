@@ -4,6 +4,8 @@ const clamp = (x,l=0,h=1)=>Math.min(h,Math.max(l,x))
 const mix=(x,y,n)=>x+(y-x)*n
 function smooth(x) { x=clamp(x);return x*x*(3-2*x) }
 function ramp(a,b,t){return smooth((t-a)/(b-a))}
+// Align the two prints before the live portrait starts to move.
+const pictureAt=3.90
 const seed = i => {const y=sin(i*427.78+53.343)*4879.161;return y-Math.floor(y)}
 
 function surface(width,height) {
@@ -411,34 +413,32 @@ function makeIntro(canvas,images,gpu=null){
   function enterPicture(s,opening,flight){
     const g=geometry
     const radius=pupil*.957*opening
-    const land=ramp(3.43,4.045,s)
+    const land=ramp(3.43,pictureAt,s)
     const peek=ramp(2.94,3.52,s)
     const from=pupil*4.54*(1+.085*peek)
     const W=mix(from,g.W,land), H=W*images.shot.height/images.shot.width
     const left=mix(w*.5-from*.692,g.x,land)
     const top=mix(h*.5-from*.242,g.y,land)
+    // Let the actual CSS masks and paper grain come through the pupil.
+    const ink=1-ramp(pictureAt,4.05,s)
     if(gpu){
-      gpu.picture(radius,left,top,W,H,land<1?ramp(3.60,4.04,s):-1,g)
+      gpu.picture(radius,left,top,W,H,ink)
       if(flight<.95)ring(0,0,radius,'#ffc274',Math.max(1,pupil*.011),(1-ramp(3.49,3.85,s))*.83)
       return
     }
     ctx.save()
     ctx.beginPath();ctx.arc(w/2,h/2,radius,0,tau);ctx.clip()
     ctx.clearRect(0,0,w,h)
-    if(land<1){
-      // Use just one copy of the print. Match the live poster's position and
-      // gradient exactly before handing it to the browser. No crossfade of faces.
+    if(ink>0){
+      ctx.globalAlpha=ink
       ctx.drawImage(images.shot,left,top,W,H)
-      const soften=ramp(3.60,4.04,s)
-      if(soften>0) {
-        const b=g.bounds
-        const shade=g.wide?
-          ctx.createLinearGradient(b.x,0,b.right,0):
-          ctx.createLinearGradient(0,b.y,0,b.bottom)
-        const stops=g.wide?[[0,1],[.18,.6667],[.41,0]]:g.tall?
-          [[.32,0],[.53,.4667],[.94,1]]:[[.35,0],[.57,.2667],[.94,1]]
-        for(const [offset,alpha] of stops)shade.addColorStop(offset,'rgba(0,0,0,'+alpha*soften+')')
-        ctx.globalCompositeOperation='destination-out'
+      // Soften the exposed edges of the sheet as the pupil grows past it.
+      ctx.globalAlpha=1
+      ctx.globalCompositeOperation='destination-out'
+      for(const shade of [ctx.createLinearGradient(left,0,left+W*.39,0),
+                         ctx.createLinearGradient(0,top+H*.98,0,top+H*.59)]){
+        shade.addColorStop(0,'black')
+        shade.addColorStop(1,'transparent')
         ctx.fillStyle=shade
         ctx.fillRect(0,0,w,h)
       }

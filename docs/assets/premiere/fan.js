@@ -190,8 +190,7 @@ vec4 position(vec2 p){
       pixel=inkColor*(clamp(.5+halfLine-t,0.,1.)-clamp(.5-halfLine-t,0.,1.));
     }`)
 
-  // The pupil replaces the drawing with the poster. Match the CSS mask
-  // stop for stop, including the transparent handoff to the page underneath.
+  // Empty the pupil as the underlying print takes over.
   const poster=program(`
     out vec2 point;
     void main(){
@@ -201,18 +200,15 @@ vec4 position(vec2 p){
     in vec2 point;
     uniform sampler2D shot;
     uniform vec4 rect;
-    uniform vec4 gradient;
     uniform vec2 cut;
-    uniform vec2 axis;
     out vec4 pixel;
     void main(){
       if(distance(point,view.xy*.5)>cut.x)discard;
       vec2 uv=(point-rect.xy)/rect.zw;
-      if(cut.y<0.||min(uv.x,uv.y)<0.||max(uv.x,uv.y)>1.){pixel=vec4(0.);return;}
-      float p=axis.x<0.?1.-(point.x-axis.y)/(-axis.x):(point.y-axis.y)/axis.x;
-      float a=mix(0.,gradient.w,clamp((p-gradient.x)/(gradient.y-gradient.x),0.,1.));
-      a=mix(a,1.,clamp((p-gradient.y)/(gradient.z-gradient.y),0.,1.));
-      pixel=texture(shot,uv)*(1.-a*cut.y);
+      if(min(uv.x,uv.y)<0.||max(uv.x,uv.y)>1.){pixel=vec4(0.);return;}
+      // The expanding pupil can pass the print's lower and left edges.
+      float edge=smoothstep(0.,.39,uv.x)*(1.-smoothstep(.59,.98,uv.y));
+      pixel=texture(shot,uv)*(edge*cut.y);
     }`)
 
   const data=new Float32Array(512*14)
@@ -379,17 +375,12 @@ vec4 position(vec2 p){
       path(n,1,-1,gl.TRIANGLE_STRIP)
     }
   }
-  function picture(radius,x,y,width,height,soften,g){
+  function picture(radius,x,y,width,height,ink){
     batch()
     const loc=use(poster)
     gl.bindVertexArray(null)
     gl.uniform4f(loc.rect,x,y,width,height)
-    gl.uniform2f(loc.cut,radius,soften)
-    const b=g.bounds
-    gl.uniform2f(loc.axis,g.wide?b.x-b.right:b.bottom-b.y,g.wide?b.x:b.y)
-    if(g.wide)gl.uniform4f(loc.gradient,.59,.82,1,.6667)
-    else if(g.tall)gl.uniform4f(loc.gradient,.32,.53,.94,.4667)
-    else gl.uniform4f(loc.gradient,.35,.57,.94,.2667)
+    gl.uniform2f(loc.cut,radius,ink)
     gl.disable(gl.BLEND)
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
     gl.enable(gl.BLEND)

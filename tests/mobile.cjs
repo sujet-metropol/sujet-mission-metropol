@@ -21,6 +21,20 @@ async function checkCompositor(page, scene) {
       } while (t < duration)
       performance.mark(name + '-end')
     }
+    if (scene === 'landing') {
+      // Include the first frames *after* the canvas goes away. Counting
+      // WebGL submissions alone misses a stall while the page takes over.
+      while (live && elapsed < 3.5) await next()
+      performance.mark('landing-start')
+      while (live && elapsed < 4.38) await next()
+      const hand = document.querySelector('.gesture').getAnimations()[0]
+      const moving = live && hand?.playState === 'running' && hand.currentTime > 0
+      while (live) await next()
+      const arrived = await next()
+      while ((await next()) - arrived < 350) {}
+      performance.mark('landing-end')
+      return moving && hand === document.querySelector('.gesture').getAnimations()[0]
+    }
     if (scene === 'seal') {
       await measure('spin', 3750, () => {})
       const range = document.querySelector('#premiere').offsetHeight - document.querySelector('.masthead').offsetHeight
@@ -45,13 +59,21 @@ async function checkCompositor(page, scene) {
   const data = await page.tracing.stop()
   const { traceEvents } = JSON.parse(Buffer.from(data).toString())
   if (scene === 'deck') assert.deepEqual(stops, [0,1,2,3,4,5,6,7])
+  if (scene === 'landing') assert(stops, 'The same hand motion must run across the handoff')
   const mark = name => traceEvents.find(event => event.name === name).ts
-  for (const name of scene === 'seal' ? ['spin','dock'] : ['cat','fold','flip','turns']) {
+  const phases = { landing: ['landing'], seal: ['spin','dock'], deck: ['cat','fold','flip','turns'] }
+  for (const name of phases[scene]) {
     const start = mark(name + '-start'), end = mark(name + '-end')
     const frames = traceEvents.filter(e => e.ts >= start && e.ts < end && e.name === 'DrawFrame')
     const rate = frames.length * 1e6 / (end - start)
     console.log(name, 'compositor fps', rate.toFixed(1))
     assert(rate >= 52, 'Check for sustained frame drops during ' + name)
+    if (scene === 'landing') {
+      const times = frames.map(e => e.ts).sort((a,b) => a-b)
+      const longest = Math.max(...times.slice(1).map((t,i) => t-times[i])) / 1000
+      console.log('Longest handoff frame gap (ms)', longest.toFixed(1))
+      assert(longest < 60, 'Check for a visible pause between the eye and the live portrait')
+    }
   }
   if (scene === 'deck') await page.waitForFunction('!flight && index === 0 && reveal === 1')
 }
@@ -109,6 +131,10 @@ async function check(browser) {
     }
   })
   await page.goto(url, { waitUntil: 'domcontentloaded' })
+  if (vulkan) {
+    await page.waitForFunction('ready && live && elapsed >= 2.4')
+    await checkCompositor(page, 'landing')
+  }
   await page.waitForFunction('ready && !live && cards[0].film && cards[1].film')
   const { opening, renderer } = await page.evaluate(() => ({
     opening: openingFrames, renderer: introPaint.renderer || 'canvas'

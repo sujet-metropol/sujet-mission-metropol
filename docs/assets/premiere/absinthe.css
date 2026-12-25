@@ -57,7 +57,7 @@
  mask-image:linear-gradient(transparent 2%,black 48% 76%,transparent);
 }
 .opening-film:not(.prints-ready) .silk{display:none}
-.opening-film .silk{opacity:0}
+.waiting .silk{opacity:0}
 @media(max-aspect-ratio:1/1){
  .silk{
    width:107%;top:24%;
@@ -76,31 +76,29 @@
  background-blend-mode:normal,color,normal;
 }
 .seal{position:relative;border-radius:inherit}
-.opening-film #brand{background:var(--dark)}
 .seal>*{display:none}
 @media(prefers-reduced-motion:no-preference){
  .silk{transition:opacity 1.15s ease-out}
  .silk:before{animation:satin-fall 10s ease-in-out infinite alternate}
  .silk:after{animation:satin-rise 7.6s ease-in-out infinite alternate}
  .silk:before,.silk:after{animation-play-state:var(--idle-state,running)}
- .opening-film .silk:before,.opening-film .silk:after{animation-play-state:paused}
 
  /* Separate the border from the entire print along the empty band inside
     the gold. The original bezel is slightly left of the bitmap centre. */
  @supports (mask-image:radial-gradient(black,transparent)) and (transform-style:preserve-3d){
-  .moving:not(.opening-film) #brand:not(.docked){
+  .moving #brand:not(.docked){
     --axis:49.1% 50%;
     --turn:7.2s;
     --depth:calc(var(--diameter)*.006);
     background:none;box-shadow:none
   }
-  .moving:not(.opening-film) #brand:not(.docked) .seal{
+  .moving #brand:not(.docked) .seal{
     background:none;
     perspective:calc(var(--diameter)*3.2);
     perspective-origin:var(--axis);
     transform-style:preserve-3d
   }
-  .moving:not(.opening-film) #brand:not(.docked) .seal>span{
+  .moving #brand:not(.docked) .seal>span{
     position:absolute;display:block;inset:0;pointer-events:none;
     transform-origin:var(--axis);transform-style:preserve-3d;
     animation-play-state:var(--spin-state,var(--idle-state,running))
