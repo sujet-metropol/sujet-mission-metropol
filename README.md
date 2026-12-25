@@ -7,15 +7,28 @@ Run `npm run dev` with Python 3 installed and open [localhost:4173](http://127.0
 GitHub Pages publishes `docs/` from `main`. The `site` symlink points to the same folder. Keep source media, drafts and archives outside `docs/` because every file there is public.
 
 - `docs/index.html` contains the event details, SUJET manifesto, lineup and links. Open [the manifesto](http://127.0.0.1:4173/#sujet) to skip the opening and start at the reel.
-- `docs/assets/premiere/absinthe.css` sets the event palette and loads after the scene styles. [The key and champagne scene](http://127.0.0.1:4173/#clef) follows the roulette and leads into the artist deck.
+- `docs/assets/premiere/absinthe.css` sets the event palette and loads after the scene styles. [The key and champagne scene](http://127.0.0.1:4173/#clef) follows the film and leads into the artist deck.
+- `docs/assets/premiere/film.css` and `film.js` move [«СЕЙЧАС»](http://127.0.0.1:4173/#now) into [the Metropol film](http://127.0.0.1:4173/#film). The 29-second film starts automatically with sound when permitted. If the browser blocks audio, playback starts muted and a tap anywhere on the film enables sound without restarting it. Guests can scroll ahead at any time or let the film advance to the key. Reduced motion keeps the title and film separate and uses tap to play. The two MP4 files share the same cut at 1080p and 720p.
 - `docs/assets/premiere/manifesto.css` styles the text, thread, film reel, feathers and detective illustration. The gold thread follows separate portrait and landscape paths in the HTML. Keep their endpoints aligned across adjacent sections.
-- [The brand opening](http://127.0.0.1:4173/#premiere) lands the seal beside the masked portrait. The first scroll docks it in the corner. The date and venue are in [the invitation](http://127.0.0.1:4173/#guests).
+- In [the opening](http://127.0.0.1:4173/#intro), tap the eye or speaker to enable the film soundtrack. Tap outside the eye to skip. The seal lands beside the masked portrait, then docks in the corner on the first scroll. The date and venue are in [the invitation](http://127.0.0.1:4173/#guests).
 - [The artist sequence](http://127.0.0.1:4173/#artists) opens on `metropol-cat.jpg`. The original print is shared by the poster and card backs. The live crest, moving head and keyhole are separate layers in `playbill.css` and `index.html`. If replacing the poster, check the alignment of the SVG artwork against the new print.
 - `docs/assets/premiere/` contains the animation, layout and artwork. The poster is `docs/assets/paper-mask.webp`.
 - `docs/assets/fonts/` contains the web fonts and their licenses.
 - `docs/assets/sujet.ics` is the calendar download. Update it alongside the event details in the HTML.
 
+## Venue tour
+
+The address in the invitation opens [the tour](http://127.0.0.1:4173/tour/). Only the tour page loads its assets. Press «Начать тур» for a continuous 18.45-second walk, or choose a thumbnail to travel to that location. Drag to look around, pinch or scroll to zoom, and use the slider to pause at any point. The hall and fireplace also offer wider panoramas. Reduced motion and data saver make thumbnails open stills immediately. The play button still starts the walk.
+
+The silent 60 fps route uses a stabilized edit of `IMG_0343.MOV`. The two MP4s in `docs/tour/media/` are forward and reverse encodes of the same 1,107 frames. The browser loads each direction on demand. The last camera turn blends two passes across the stained glass.
+
+In `docs/tour/view.js`, WebGL projects the moving frames into 3D using camera poses from `route.js` and inverse depth maps from `geometry.webp`. The depth estimates use triangulated landmarks through the DJ booth. The final sweep uses relative depth. Movement stays close to the captured route. Local file previews and browsers without WebGL use flat pan and zoom. Update the two videos, stops, camera poses, depth maps and posters together when retiming the tour.
+
+Run `node tests/tour.cjs` with the preview server and Puppeteer setup below to check playback, seeking, navigation, touch, reduced motion and fallback views.
+
 ## Mobile motion
+
+Run `node tests/film.cjs` to check two fresh visits under Chromium's strict autoplay policy. It tests the eye tap, a silent manifesto, playback with sound after the initial gesture expires, the key handoff and a scroll-only visit.
 
 The deck uses a sticky stage and native vertical scrolling. Each performer has a stop. A swipe, a button or an arrow key moves to the corresponding stop. Reduced motion keeps the poster above a manually controlled deck. Run `node tests/keyhole.cjs` with the preview server running to check both scroll sequences and the local file fallback.
 

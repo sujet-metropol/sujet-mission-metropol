@@ -1,4 +1,4 @@
-/* The first ace hides the stranger's smile, as in the message on the wheel.
+/* The first ace hides the stranger's smile.
    Stop and start all four layers with the poster, including during replay. */
 .underprint,.gesture,.ace-hand{position:absolute;inset:0;width:100%;height:100%}
 .ace-hand{background:var(--mask) 0 0/100% 100% no-repeat;clip-path:url(#wrist)}
@@ -111,11 +111,4 @@
 @media(max-aspect-ratio:1/1){
   .moving .toast{mask-image:linear-gradient(#000 61%,transparent 86%)}
 }
-
-/* A free-running spindle keeps its momentum as the wheel stops. Its axis is slightly off the wheel's axis. */
-.moving .dispatch:not([hidden]) .rotor:after{
- content:'';position:absolute;left:29.77%;top:27.07%;width:40.2%;aspect-ratio:1;
- background:var(--wheel) 49.7826% 45.2676% /248.75622% auto no-repeat;
- border-radius:50%;animation:wheel-turn 10.2s linear infinite;
- animation-play-state:var(--idle-state,running)
-}
+@keyframes wheel-turn{to{rotate:1turn}}

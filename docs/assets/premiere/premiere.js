@@ -1,7 +1,7 @@
 const q=s=>document.querySelector(s)
 let canvas=q('#screen')
 const stills=[q('#look'),q('#plume')]
-const logo=q('#gold'),entry=q('#intro')
+const logo=q('#gold'),entry=q('#intro'),eyeSound=q('#eye-sound')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let elapsed=0,last=0,raf=0,ready=false
 const pulseAngle=t=>tau*t/12
@@ -18,7 +18,7 @@ function useMainThread(){
 if(window.Worker && window.createImageBitmap && window.OffscreenCanvas &&
    OffscreenCanvas.prototype.transferToImageBitmap){
   try{
-    worker=new Worker('assets/premiere/paint.js?v=5')
+    worker=new Worker('assets/premiere/paint.js?v=6')
     worker.onmessage=({data:{id,bitmap,version,accelerated}})=>players.get(id).present(bitmap,version,accelerated)
     worker.onerror=worker.onmessageerror=useMainThread
   }catch{useMainThread()}
@@ -169,8 +169,19 @@ function openingPlayer(onPaint){
     reload(){return backup?.reload()}
   }
 }
+let soundRadius=0
+function positionSound({width,height,scene,s}){
+  const {x,y,r,mark}=openingSeal(width,height,scene,s)
+  if(mark!==soundRadius){
+    eyeSound.style.width=2*mark+'px'
+    soundRadius=mark
+  }
+  eyeSound.style.transform='translate3d('+(x-mark)+'px,'+(y-mark)+'px,0) scale('+r/mark+')'
+  eyeSound.classList.toggle('departing',s>=4.24)
+}
 const introPaint=openingPlayer(frame=>{
   if(!live)return
+  positionSound(frame)
   if(!page.classList.contains('exposed'))page.classList.add('exposed')
   if(frame.scene&&frame.s>=revealSteps[0])captions(frame.s)
 })
@@ -234,6 +245,7 @@ entry.addEventListener('click',e=>{
 })
 addEventListener('keydown',e=>{
   if(!live||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+  if(e.target===eyeSound&&e.key!=='Escape')return
   if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();skipOpening()}
 })
 function pauseIdleMotion(){
@@ -382,7 +394,7 @@ function arrive(target='#premiere',focus=false){
   if(focus)dest.focus({preventScroll:true})
   requestAnimationFrame(syncDeal)
 }
-finishOpening=(focus=document.activeElement===entry)=>arrive('#premiere',focus)
+finishOpening=(focus=document.activeElement===entry||document.activeElement===eyeSound)=>arrive('#premiere',focus)
 function start(force=false){
   if(reduced.matches&&!force){arrive();return}
   if(failed){arrive();return}
@@ -685,7 +697,7 @@ function goToStop(i){
 }
 function readDeal(){
   scrollFrame=0
-  if(live||!playing||!stageHeight)return
+  if(live||!playing||reduced.matches||!stageHeight)return
   const next=clamp(-runway.getBoundingClientRect().top/stageHeight,0,travel)
   if(next===position)return
   const was=position
@@ -880,7 +892,9 @@ packet.addEventListener('wheel',e=>{
 },{passive:false})
 
 function measureCards(){
-  if(live)return
+  // CSS can resize the film and deck before the motion preference change
+  // reaches adapt(). Keep the current artist until it saves their position.
+  if(live||playing===reduced.matches)return
   const width=parseFloat(getComputedStyle(backs[0]).width)
   if(!width)return
   const height=cast.offsetHeight
@@ -974,7 +988,6 @@ if('IntersectionObserver' in window){
   for(const [panel,extras] of [
     [q('.toast-print'),'.track'],
     [q('#music'),'.drape, .lead'],
-    [q('#message'),'.table'],
     [cast,'.ostrich'],
     [q('#guests'),'.bows img']
   ]){

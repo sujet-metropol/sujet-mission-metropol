@@ -26,7 +26,6 @@
 .drape:after{background:linear-gradient(120deg,var(--ink-night),transparent 69%)}
 .evidence{background:var(--ink-night)}
 .now{--light-at:49% 35%;--wash:var(--pool);--under:var(--ink-night)}
-.stage .table .wheel:after{background:linear-gradient(123deg,var(--shade),transparent 38%)}
 .has-deck .artist-run #cast:before{
  background:radial-gradient(ellipse at 50% 46%,var(--tone),var(--flood) 39%,var(--ink-night) 70%,var(--shade) 95%)
 }

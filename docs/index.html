@@ -7,7 +7,7 @@
 const page=document.documentElement
 const navType=performance.getEntriesByType('navigation')[0]?.type
 const premiereRefresh=location.hash==='#premiere' && navType==='reload'
-const shouldPlay=(premiereRefresh||!['#sujet','#stories','#music','#dream','#now','#message','#clef','#artists','#guests','#premiere'].includes(location.hash)) && !matchMedia('(prefers-reduced-motion: reduce)').matches
+const shouldPlay=(premiereRefresh||!['#sujet','#stories','#music','#dream','#now','#film','#message','#clef','#artists','#guests','#premiere'].includes(location.hash)) && !matchMedia('(prefers-reduced-motion: reduce)').matches
 if(shouldPlay){
   page.classList.add('opening-film')
   // Avoid a second fetch and decode of the large crest while the fan turns.
@@ -20,21 +20,31 @@ if(shouldPlay){
 <meta property="og:image" content="https://sujet-metropol.github.io/sujet-mission-metropol/assets/paper-mask.webp">
 <link rel="preload" as="image" href="assets/premiere/fan.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/premiere/crest.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/premiere/premiere.css?v=10">
-<link rel="stylesheet" href="assets/premiere/story.css?v=6">
-<link rel="stylesheet" href="assets/premiere/letter.css?v=4">
-<link rel="stylesheet" href="assets/premiere/encore.css">
+<link rel="stylesheet" href="assets/premiere/premiere.css?v=11">
+<link rel="stylesheet" href="assets/premiere/story.css?v=7">
+<link rel="stylesheet" href="assets/premiere/encore.css?v=2">
 <script defer src="assets/premiere/fan.js"></script>
-<script defer src="assets/premiere/paint.js?v=5" onerror="document.documentElement.classList.remove('opening-film')"></script>
-<link rel="stylesheet" href="assets/premiere/posters.css?v=2">
-<script defer src="assets/premiere/premiere.js?v=13" onerror="document.documentElement.classList.remove('opening-film')"></script>
-<link rel="stylesheet" href="assets/premiere/panorama.css">
-<link rel="stylesheet" href="assets/premiere/finale.css">
-<link rel="stylesheet" href="assets/premiere/manifesto.css">
+<script defer src="assets/premiere/paint.js?v=6" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<link rel="stylesheet" href="assets/premiere/posters.css?v=3">
+<script defer src="assets/premiere/premiere.js?v=15" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<link rel="stylesheet" href="assets/premiere/panorama.css?v=2">
+<link rel="stylesheet" href="assets/premiere/finale.css?v=2">
+<link rel="stylesheet" href="assets/premiere/manifesto.css?v=2">
 <link rel="stylesheet" href="assets/premiere/playbill.css?v=2">
-<link rel="stylesheet" href="assets/premiere/absinthe.css?v=1">
+<link rel="stylesheet" href="assets/premiere/absinthe.css?v=2">
+<link rel="stylesheet" href="assets/premiere/film.css?v=3">
+<script defer src="assets/premiere/film.js?v=4"></script>
 </head>
 <body>
+<button id="eye-sound" type="button" aria-label="Звук фильма «Миссия Метрополь»" aria-pressed="false" hidden>
+  <span aria-hidden="true">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.5 13h5L16 7v18l-6.5-6h-5z"/>
+      <path d="M20 12.2a5.5 5.5 0 0 1 0 7.6"/>
+      <path d="M23.6 8.8a10.5 10.5 0 0 1 0 14.4"/>
+    </svg>
+  </span>
+</button>
 <a id="intro" href="#premiere" aria-label="Пропустить заставку и открыть «Миссия Метрополь»">
 <canvas id="screen" aria-hidden="true"></canvas></a>
 <div hidden>
@@ -237,23 +247,38 @@ if(shouldPlay){
       <p>Например, всегда хотел быть сыщиком, но&nbsp;не&nbsp;смог&nbsp;— так <span>напишу-ка</span> сценарий о&nbsp;том, как им&nbsp;стал.</p>
     </div>
   </section>
-  <section id="now" class="manifesto now" aria-labelledby="now-title">
-    <svg class="filament" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-      <path class="scope" d="M827 0 C801 94 204 -26 113 246 S9 795 238 907 C451 1012 1003 982 924 686 S767 870 833 1080"/>
-      <path class="slim" d="M927 0 C940 134 311 -30 131 171 S-60 706 184 844 S1030 884 799 1340"/>
-    </svg>
-    <h2 id="now-title"><em>И это</em> «ЗДЕСЬ» <em>начинается прямо</em> «СЕЙЧАС»<svg class="spark" aria-hidden="true" viewBox="0 0 100 100"><use href="#light"/></svg></h2>
-  </section>
-  <section id="message" class="dispatch" aria-labelledby="message-title" tabindex="-1">
-    <div class="casino" aria-hidden="true">
-      <div class="table"><div class="wheel"><div class="rotor-window"><div class="rotor"></div></div></div>
-        <div class="orbit"><i><svg viewBox="0 0 100 100"><use href="#light"/></svg></i></div>
+  <section id="now" class="film-run" aria-labelledby="now-title">
+    <div class="film-stage">
+      <div class="manifesto now">
+        <svg class="filament" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+          <path class="scope" d="M827 0 C801 94 204 -26 113 246 S9 795 238 907 C451 1012 1003 982 924 686 S767 870 833 1080"/>
+          <path class="slim" d="M927 0 C940 134 311 -30 131 171 S-60 706 184 844 S1030 884 799 1340"/>
+        </svg>
+        <h2 id="now-title">
+          <span class="here"><em>И это</em> «ЗДЕСЬ»</span>
+          <em class="begins">начинается прямо</em>
+          <span class="moment">«СЕЙЧАС»<svg class="spark" aria-hidden="true" viewBox="0 0 100 100"><use href="#light"/></svg></span>
+        </h2>
+      </div>
+      <div class="screening" role="group" aria-label="Фильм «Миссия Метрополь»">
+        <div class="film-frame">
+          <video id="metropol" playsinline controls preload="none" src="assets/premiere/metropol.mp4"
+            aria-label="Пластинка превращается в рулетку. Шарик останавливается на числе 16. Миссия Метрополь, 16 января 2027 года, Шаляпин Бар."></video>
+          <div class="needle-light" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#light"/></svg></div>
+          <button type="button" class="film-play" aria-label="Смотреть фильм" hidden>
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M10 5 27 16 10 27Z"/></svg>
+          </button>
+          <button type="button" class="film-sound has-sound" aria-label="Выключить звук" hidden>
+            <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 13H9L16 7V25L9 19H4Z"/>
+              <path class="silent" d="m21 13 6 6m0-6-6 6"/>
+              <path class="audible" d="M20 12Q24 16 20 20M24 8Q32 16 24 24"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
-    <div class="message-copy">
-      <h2 id="message-title">Совершенно секретно</h2>
-      <p>Семь вечера. В «Шаляпине» звенят бокалы. Незнакомка прячет улыбку за&nbsp;червовым тузом.</p>
-    </div>
+    <div id="film" class="cue"><span id="message"></span></div>
   </section>
   <section id="clef" class="story toast-print" aria-label="Кинематограф. Музыка. Интрига.">
     <svg class="filament" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
@@ -618,6 +643,12 @@ if(shouldPlay){
       <div class="where">
         <h3>Шаляпин Бар <i>·</i> Отель «Метрополь»</h3>
         <p>Москва, Театральный проезд, 2</p>
+        <a class="visit" href="tour/index.html">
+          <svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 7V2l11 1v4m0 7v5l-11 1v-5M4.5 8C-5 12 10 16 21 13c5-1.4 4.7-3.8.5-5M10 11l3.5 3-3.5 3"/>
+          </svg>
+          Виртуальный тур
+        </a>
       </div>
       <p class="attire">Дресс-код <i lang="en">Black Tie &amp; Elegant</i></p>
       <div class="actions">

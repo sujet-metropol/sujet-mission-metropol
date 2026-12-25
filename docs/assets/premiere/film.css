@@ -1,0 +1,120 @@
+/* The manifesto and the film share a single viewport. Native scrolling
+   moves on to the key at any point, independently of the 29-second film. */
+.film-stage,.now{position:relative}
+.film-stage{z-index:7}
+.film-run .now{height:100svh;min-height:0;padding:0}
+.now::before{bottom:-9svh}
+#now-title>span{display:block;position:relative}
+#now-title .moment{transform-origin:50% 54%}
+.screening{
+  height:100svh;position:relative;display:grid;place-items:center;overflow:clip;
+  background:radial-gradient(ellipse at 50% 46%,#451b0d,#110909 58%,#070a09);
+  color:#ffe3ab;isolation:isolate
+}
+/* The record grooves extend the vertical frame on wider screens. The
+   film itself stays in its original aspect ratio, including its type. */
+@media(min-aspect-ratio:9/16){
+  .screening::before{
+    content:'';position:absolute;inset:-40% -16%;z-index:-1;
+    background:
+      repeating-radial-gradient(circle,#0b060688 0 1px,transparent 1.6px 4px),
+      conic-gradient(from 25deg,#060808,#ae63362e 15%,#f8aa6138 17%,#0a0909 25%,#150806 32%,#0c0907 58%,#c16f452e 63%,#100909 71%,#060808);
+    mask-image:radial-gradient(ellipse closest-side,#000 24%,#000b 67%,transparent)
+  }
+}
+.film-frame{
+  position:relative;height:min(100svh,177.778vw);aspect-ratio:9/16;
+  max-width:100%;isolation:isolate
+}
+#metropol{
+  display:block;width:100%;height:100%;object-fit:contain;outline-offset:-4px;
+  background:#050404
+}
+@media(min-aspect-ratio:3/5){
+  #metropol{mask-image:linear-gradient(90deg,transparent,#000 11% 89%,transparent)}
+}
+@media(max-aspect-ratio:9/16){
+  #metropol{mask-image:linear-gradient(transparent,#000 8% 92%,transparent)}
+}
+.screening button{
+  position:absolute;display:grid;place-items:center;width:46px;height:46px;
+  border:1px solid #e8bb7e99;background:#130b08a8;border-radius:50%;
+  color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+.screening button:hover,.screening button:focus-visible{background:#26130e;color:#fff4dc}
+.screening button svg{width:24px;height:24px}
+.film-sound{right:max(12px,4%);bottom:max(15px,3%,env(safe-area-inset-bottom))}
+.film-sound:not(.has-sound) .audible,.film-sound.has-sound .silent{display:none}
+.film-play{top:50%;left:50%;transform:translate(-50%,-50%)}
+.screening .film-play{width:62px;height:62px;background:#120a08de}
+.screening .film-play svg{width:32px;height:32px}
+.film-sound.sound-hint::before{
+  content:attr(aria-label);position:absolute;right:calc(100% + 8px);white-space:nowrap;
+  padding:8px 12px;color:#ffe3ab;background:#130b08bd;border-radius:20px;
+  font:600 14px/1.3 Body,sans-serif
+}
+#film{position:absolute;inset:100svh 0 auto}
+.needle-light{display:none}
+
+@media(prefers-reduced-motion:no-preference){
+  .film-sound.sound-hint::before{animation:sound-hint 5s both}
+  @keyframes sound-hint{0%,100%{opacity:0;visibility:hidden}12%,88%{opacity:1;visibility:visible}}
+  .cinema .film-run{height:calc(100dvh + 118svh)}
+  /* The fade belongs to the end of the scroll, not the pinned picture. */
+  .cinema .film-run.show-film{
+    z-index:7;mask-image:linear-gradient(black calc(100% - 32svh),transparent)
+  }
+  .cinema #film{top:68svh}
+  .cinema .film-stage{position:sticky;top:0;height:100dvh}
+  .cinema .film-run .now{height:100%}
+  .cinema .screening{
+    position:absolute;inset:0;height:auto;z-index:8;opacity:0;visibility:hidden;
+    transition:opacity .32s,visibility 0s .32s;
+  }
+  .cinema .film-frame{height:min(100dvh,177.778vw)}
+  .cinema .film-run.show-film .screening{visibility:visible;opacity:1;transition:opacity .6s .94s}
+  .cinema .film-run.show-film .film-frame{
+    animation:print-in .76s cubic-bezier(.15,.73,.23,1) .91s both
+  }
+  .cinema #now-title>*{transition:transform .47s cubic-bezier(.19,.62,.23,1),opacity .45s}
+  .cinema .now .filament{transition:opacity .45s}
+  .show-film .now .filament{opacity:0;transition-delay:.55s}
+  .cinema .show-film #now-title .here,
+  .cinema .show-film #now-title .begins{
+    transform:translate3d(-112vw,0,0);
+    transition:transform .7s cubic-bezier(.6,.015,.64,.59)
+  }
+  .cinema .show-film #now-title .begins{
+    transform:translate3d(-112vw,0,0) rotate(-3deg);transition-delay:.17s;transition-duration:.56s
+  }
+  .cinema .show-film #now-title .moment{animation:cue-film 1.36s both}
+  .show-film .needle-light{
+    display:block;position:absolute;width:21%;aspect-ratio:1;top:52.25%;left:28.2%;
+    translate:-50% -50%;pointer-events:none;animation:find-needle 1.06s 1.04s both;
+  }
+  .needle-light::after{
+    content:'';position:absolute;left:50%;top:50%;height:1px;width:80vw;
+    transform:rotate(8deg);transform-origin:0 50%;
+    background:linear-gradient(90deg,#ffedbb,#db973dc9,transparent);box-shadow:0 0 7px #ffae4729
+  }
+  .needle-light svg{display:block;width:100%}
+}
+@keyframes cue-film{
+  0%,43%{transform:none;animation-timing-function:cubic-bezier(.17,.7,.32,1)}
+  62%,69%{transform:translateY(-.74em) scale(1.095);animation-timing-function:cubic-bezier(.56,.04,.65,.68)}
+  100%{transform:translate3d(-115vw,-.74em,0) scale(1.095)}
+}
+@keyframes print-in{from{transform:translateX(42vw)}to{transform:none}}
+@keyframes find-needle{
+  0%{opacity:0;transform:translate(56vw,10svh)}
+  22%{opacity:1}
+  58%{opacity:1;transform:none}
+  100%{opacity:0;transform:none}
+}
+/* The first tap brings in blocked audio. Otherwise the picture toggles pause. */
+.screening.is-playing .film-play{
+  inset:0;transform:none;width:100%;height:100%;border:0;border-radius:0;background:none
+}
+.screening.is-playing .film-play svg{display:none}
+.screening.is-playing .film-play:focus-visible{outline-offset:-4px}
+.screening.finished .film-frame{visibility:hidden}

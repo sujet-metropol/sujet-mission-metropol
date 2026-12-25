@@ -13,6 +13,18 @@ function surface(width,height) {
   return c
 }
 
+// One set of coordinates for the painted seal and its sound control.
+function openingRadius(w,h){
+  return Math.min(Math.max(1.088*w,1.05*h)*.15,Math.min(w,h)*.29)
+}
+function openingSeal(w,h,g,s){
+  const mark=openingRadius(w,h)
+  const dock=g?ramp(2.80,3.67,s):0
+  if(!dock)return {x:w/2,y:h/2,r:mark,mark,dock}
+  return {x:mix(w/2,g.logoX,dock),y:mix(h/2,g.logoY,dock),
+    r:mix(mark,g.logoR,1-Math.pow(1-dock,1.42)),mark,dock}
+}
+
 function makeIntro(canvas,images,gpu=null){
   const ctx=gpu?null:canvas.getContext('2d')
   let w,h,d,unit,diagonal,poster,mark,pupil,geometry
@@ -23,7 +35,7 @@ function makeIntro(canvas,images,gpu=null){
     canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)
     poster=Math.max(1.088*w,1.05*h)
     pupil=poster*208/1254
-    mark=Math.min(poster*.15,unit*.29)
+    mark=openingRadius(w,h)
   }
   function disk(x,y,r,fill) {
     if(gpu)return gpu.circle(x,y,r,fill)
@@ -474,10 +486,8 @@ function makeIntro(canvas,images,gpu=null){
       }else ctx.restore()
     }
     // Keep the emblem fixed until the blink, then land it on the printed seal.
-    const dock=ramp(2.80,3.67,s)
     const g=geometry
-    const slide=mix(h/2,g.logoY,dock),x=mix(w/2,g.logoX,dock)
-    const r=mix(mark,g.logoR,1-Math.pow(1-dock,1.42))
+    const {x,y:slide,r,dock}=openingSeal(w,h,g,s)
     const cx=gpu?x-w*.5:x,cy=gpu?slide-h*.5:slide
     if(dock>0)disk(cx,cy,r*mix(1.02,g.base/g.logoR,dock),'#100a0c')
     seal(x,slide,r,t)

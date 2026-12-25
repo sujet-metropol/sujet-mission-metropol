@@ -2,8 +2,8 @@
 .day{display:inline-block;font:inherit}
 .cue{height:0;pointer-events:none}
 /* Keep the words in the negative space of each print. */
-.story,.dispatch{position:relative;display:flex;align-items:center;min-height:var(--height);isolation:isolate;overflow:hidden}
-.story-copy,.message-copy{position:relative;z-index:3;margin-left:var(--gutter);color:#fff1d2;
+.story{position:relative;display:flex;align-items:center;min-height:var(--height);isolation:isolate;overflow:hidden}
+.story-copy{position:relative;z-index:3;margin-left:var(--gutter);color:#fff1d2;
   font:500 clamp(15px,min(1.63vw,3svh),28px)/1.52 Body,sans-serif}
 .story-copy{margin-top:14svh}
 .story-copy h2{width:max-content;font:700 min(5.6vw,10svh)/1 Cut,sans-serif;letter-spacing:-.03em;
@@ -32,8 +32,8 @@
 .reverse{background-image:url(hotel-key-reverse.webp)}
 .reverse b{position:absolute;top:60.5%;left:42.5%;transform:translate(-50%,-50%);font:700 12cqw/1 Cut,sans-serif;color:#462106;letter-spacing:.045em;text-shadow:0 1px 1px #ffdb8d}
 @media(max-aspect-ratio:1/1){
-  .story,.dispatch{align-items:flex-end}
-  .story-copy,.message-copy{margin-block:0 max(env(safe-area-inset-bottom),9svh);font-size:clamp(14px,min(4.35vw,2.52svh),23px)}
+  .story{align-items:flex-end}
+  .story-copy{margin-block:0 max(env(safe-area-inset-bottom),9svh);font-size:clamp(14px,min(4.35vw,2.52svh),23px)}
   .story-copy h2{font-size:min(10.55vw,7.2svh)}
   .mic{background:linear-gradient(transparent 46%,#17030440 57%,#160508 71%),url(cast-mic.webp) 80.4% 0 / auto 71% no-repeat #160508}
   .night-key{width:min(27vw,14.4svh);left:2%;top:5%}

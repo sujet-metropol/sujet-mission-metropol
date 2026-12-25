@@ -138,8 +138,8 @@
  background:radial-gradient(ellipse at 42% 34%,#b11c0e80,#3c040ac4 56%,transparent 84%),url(velour.webp) center/cover}
 #now-title{font-size:min(13.45vw,22svh)}
 #now-title em{font-size:.6em;position:relative;transform:rotate(-3deg);margin:0 0 -.14em -.65em}
-#now-title em:nth-child(2){margin:.085em 0 .36em .2em;font-size:.565em;color:#ffb17c}
-#now-title .spark{top:60%;right:-3%;width:24%;animation-delay:-1s}
+#now-title .begins{margin:.085em 0 .36em .2em;font-size:.565em;color:#ffb17c}
+#now-title .spark{top:-16%;right:-3%;width:24%;animation-delay:-1s}
 .manifesto :is(.spokes,.exposures b,.spark,.quill,.magnifier){animation-play-state:var(--idle-state,running)}
 
 @media(min-aspect-ratio:1/1) and (max-width:1000px){

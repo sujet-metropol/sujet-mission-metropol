@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081914">
+  <title>Шаляпин Бар · Виртуальный тур · SUJET</title>
+  <link rel="icon" href="../assets/premiere/crest.webp" type="image/webp">
+  <link rel="stylesheet" href="tour.css">
+  <script defer src="route.js"></script>
+  <script defer src="view.js"></script>
+  <script defer src="tour.js"></script>
+</head>
+<body>
+  <main>
+    <div class="room" tabindex="0" role="region" aria-label="Вид зала" aria-describedby="instructions">
+      <div class="frame">
+        <img id="photo" src="media/entrance.webp" alt="Вход в бар через красные кулисы" fetchpriority="high" draggable="false">
+        <canvas aria-hidden="true" hidden></canvas>
+        <video playsinline muted preload="none" aria-hidden="true" data-file="walk"></video>
+        <video playsinline muted preload="none" aria-hidden="true" data-file="return"></video>
+      </div>
+    </div>
+
+    <header>
+      <img src="../assets/premiere/crest.webp" alt="SUJET" width="70" height="70">
+      <div>
+        <h1>Шаляпин Бар</h1>
+        <p>Отель «Метрополь»</p>
+      </div>
+      <a class="close" href="../index.html#guests" title="К приглашению" aria-label="Закрыть тур и вернуться к приглашению">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </a>
+    </header>
+
+    <p id="instructions" class="sr">Тяните изображение или используйте клавиши W, A, S, D, чтобы осмотреться. Пробел запускает или останавливает прогулку. Стрелки вправо и влево меняют место. Плюс и минус меняют масштаб. Ноль возвращает исходный вид. Escape закрывает тур.</p>
+    <p class="sr" id="status" role="status"></p>
+    <div class="tools" role="group" aria-label="Управление видом" hidden>
+      <button id="plus" aria-label="Приблизить" title="Приблизить (+)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>
+      </button>
+      <button id="minus" aria-label="Отдалить" title="Отдалить (−)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg>
+      </button>
+      <button id="reset" aria-label="Вернуть исходный вид" title="Вернуть исходный вид (0)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg>
+      </button>
+    </div>
+    <button id="step" hidden>
+      <span class="marker"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M9 5 21 13 9 21Z" fill="currentColor"/></svg></span>
+      <span id="destination">Начать тур</span>
+    </button>
+    <button id="panorama" hidden aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5Q12 9 22 5V19Q12 15 2 19ZM7 9v6m10 0V9"/></svg>
+      <span>Панорама</span>
+    </button>
+    <p id="hint" hidden>
+      <svg viewBox="0 0 32 22" aria-hidden="true"><path d="m5 7-4 4 4 4m22-8 4 4-4 4M2 11h7m14 0h7"/><circle cx="16" cy="11" r="4"/></svg>
+      Тяните, чтобы осмотреться
+    </p>
+
+    <div class="transport" hidden>
+      <button id="play" aria-label="Начать тур">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="play-icon" fill="currentColor" d="M7 4 20 12 7 20Z"/>
+          <path class="pause-icon" stroke-width="4" d="M8 5v14m8-14v14"/>
+        </svg>
+      </button>
+      <input type="range" min="0" max="1106" value="0" id="position" aria-label="Положение на маршруте">
+      <span id="time">0:00</span>
+    </div>
+    <nav aria-label="Места в баре">
+      <a href="media/entrance.webp" data-name="entrance" aria-current="step"><img src="media/entrance-thumb.webp" alt="">Вход</a>
+      <a href="media/piano.webp" data-name="piano"><img src="media/piano-thumb.webp" alt="">Рояль</a>
+      <a href="media/hall.webp" data-name="hall"><img src="media/hall-thumb.webp" alt="">Зал</a>
+      <a href="media/booth.webp" data-name="booth"><img src="media/booth-thumb.webp" alt="">DJ-пульт</a>
+      <a href="media/lounge.webp" data-name="lounge"><img src="media/lounge-thumb.webp" alt="">Камин</a>
+    </nav>
+    <p id="error" role="alert" hidden>Не удалось загрузить тур. <button>Повторить</button></p>
+  </main>
+</body>
+</html>

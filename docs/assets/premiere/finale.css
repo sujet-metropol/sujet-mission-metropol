@@ -72,6 +72,13 @@
 .where h3{font-weight:720}
 .where h3 i{color:var(--gold);font-style:normal;padding:0 .12em}
 .where p{color:#edd4bf}
+.where .visit{
+ display:inline-flex;align-items:center;gap:.55em;min-height:44px;margin-top:.25em;
+ font:720 clamp(14px,min(3.84vw,2.38svh),22px)/1.35 Body,sans-serif;
+ color:var(--gold);text-decoration:underline;text-underline-offset:.36em;text-decoration-color:#ffcf8877
+}
+.visit svg{width:1.55em;height:auto}
+.where .visit:hover{color:#fff3dc;text-decoration-color:currentColor}
 .attire{font:italic 400 clamp(16px,min(4.55vw,2.78svh),28px)/1.34 Pen,serif;color:#ffcb90;margin-top:1.68svh}
 .attire i{color:inherit}
 .goodnight .actions{display:flex;align-items:center;justify-content:center;gap:2.1em;position:relative;margin-top:3svh;

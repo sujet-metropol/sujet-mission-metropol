@@ -2,6 +2,39 @@
 #screen{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
 .opening-film{overflow:hidden;overscroll-behavior:none}
 .opening-film #intro{display:block}
+/* The transparent button covers the eye. Its small enamel speaker sits
+   on the rim of the reel, clear of the SUJET lettering. */
+#eye-sound{
+  display:none;position:fixed;left:0;top:0;z-index:101;aspect-ratio:1;
+  background:none;border:0;border-radius:50%;padding:0;cursor:pointer;
+  color:#ffda8d;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  will-change:transform;transition:opacity .32s ease
+}
+.opening-film.exposed #eye-sound:not([hidden]){display:block}
+#eye-sound.departing{opacity:0;pointer-events:none}
+#eye-sound::before{content:"";position:absolute;inset:-6% -44%;border-radius:50%}
+#eye-sound span{
+  position:absolute;display:grid;place-items:center;left:94%;top:76%;
+  transform:translate(-50%,-50%);width:clamp(44px,7vmin,64px);aspect-ratio:1;
+  border:1px solid #f3c272;border-radius:50%;background:#130b09;
+  box-shadow:0 0 0 3px #160903bf,0 3px 14px #12040694,inset 0 0 0 3px #170e0a,inset 0 0 0 4px #efb45959
+}
+#eye-sound svg{width:63%;height:63%;display:block}
+#eye-sound span::after{
+  content:"";position:absolute;inset:-3px;border:1.5px solid #ffda8d;border-radius:50%;
+  animation:listen 1.36s ease-out infinite;pointer-events:none
+}
+#eye-sound[aria-pressed=true] span{
+  color:#271109;background:linear-gradient(145deg,#fff1bc,#ffc567 65%,#c77d32)
+}
+#eye-sound[aria-pressed=true] span::after{animation:acknowledge .7s ease-out both}
+#eye-sound[aria-pressed=false] svg path:last-child{animation:sound-wave 1.36s ease-in-out infinite}
+@keyframes listen{0%{opacity:0}18%{opacity:1}95%,100%{opacity:0;transform:scale(1.48)}}
+@keyframes acknowledge{from{opacity:1}to{opacity:0;transform:scale(2.1)}}
+@keyframes sound-wave{0%,100%{opacity:.22}45%,68%{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  #eye-sound span::after,#eye-sound[aria-pressed=false] svg path:last-child{animation:none}
+}
 .opening-film:not(.exposed) #intro,.opening-film:not(.prints-ready) #intro{background-color:#120408}
 /* The first fan completely covers the stage. Keep the underlying print
    measurable for the handoff without compositing it behind every frame. */

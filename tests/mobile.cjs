@@ -137,11 +137,11 @@ async function check(browser) {
     moving.forEach((selector, i) => assert.notDeepEqual(before.art[i], after.art[i], selector + ' stopped'))
   }
   const idleAnimations = () => page.evaluate(() =>
-    [...document.querySelectorAll('#premiere,.story,.manifesto,.dispatch,#cast,.company')].flatMap(el =>
+    [...document.querySelectorAll('#premiere,.story,.manifesto,.screening,#cast,.company')].flatMap(el =>
       el.getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation).map(a => a.animationName)))
   assert.equal(await page.$$eval('.stage a[href^="#"]:not([href="#intro"])', els => els.length), 0)
   async function showPoster(selector) {
-    await page.$eval(selector, el => el.scrollIntoView({ block: el.id === 'premiere' ? 'start' : 'center' }))
+    await page.$eval(selector, el => el.scrollIntoView({ block: ['premiere','now'].includes(el.id) ? 'start' : 'center' }))
     await page.waitForFunction(selector => {
       const el = document.querySelector(selector)
       const box = el.getBoundingClientRect()
@@ -176,16 +176,23 @@ async function check(browser) {
   await checkCopy('#now-title')
   assert(await page.$eval('#sujet', el => el.getAnimations({subtree:true})
     .every(a => a.playState === 'paused')), 'Offscreen film reel must pause')
-  await showPoster('#message')
-  await checkCopy('.message-copy')
-  // The wheel holds on 16 for a portion of the loop.
-  await page.waitForFunction(() => {
-    const animation = document.querySelector('.rotor').getAnimations()[0]
-    const progress = animation.effect.getComputedTiming().progress
-    return progress > .10 && progress < .60
-  })
-  await checkIdle(['.rotor', '.orbit i'], '.message-copy')
-  await showPoster('#message + .toast-print')
+  assert(await page.$eval('#metropol', v => v.paused && !v.muted && v.playsInline))
+  await page.evaluate(() => scrollBy(0, innerHeight * .42))
+  await page.waitForFunction(() => document.querySelector('#metropol').currentTime > .85)
+  if (await page.$eval('#metropol', v => v.muted)) {
+    assert(await page.$('.film-sound.sound-hint'))
+    await page.tap('.film-play')
+    await page.waitForFunction(() => !document.querySelector('#metropol').muted)
+    assert(await page.$eval('#metropol', v => !v.paused && v.currentTime > .85))
+  }
+  assert(await page.$eval('#metropol', v => !v.muted && v.volume > 0))
+  await page.tap('.film-sound')
+  await page.waitForFunction(() => document.querySelector('#metropol').muted)
+  await page.tap('.film-sound')
+  await page.waitForFunction(() => !document.querySelector('#metropol').muted)
+  await checkCopy('.film-frame')
+  await showPoster('#now + .toast-print')
+  await page.waitForFunction(() => document.querySelector('#metropol').paused)
   await checkIdle(['.swing', '.bow-key i', '.toast'], '.titles')
   for (const word of ['b:first-child', 'em', 'b:last-child']) await checkCopy('.titles ' + word)
   await page.$eval('#artists', el=>el.scrollIntoView())
@@ -248,7 +255,7 @@ async function check(browser) {
     return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight &&
       el.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2))
   }))
-  assert.deepEqual(links, [true, true, true], 'All invitation links must be reachable')
+  assert.deepEqual(links, [true, true, true, true], 'Replay, virtual tour, map and calendar must all be reachable')
   // The final lid must obscure the entire logo before the glint can appear.
   await page.waitForFunction(() => {
     const lid = document.querySelector('.opening.ink-move')
@@ -270,7 +277,8 @@ async function check(browser) {
     await page.waitForFunction(n => live && introPaint.renderer === 'canvas' &&
       openingFrames.length >= n + 3 && canvas.getContext('2d'), {}, before)
   }
-  await page.tap('#intro')
+  // The centre now opts into film sound. Tapping the outer fan skips.
+  await page.touchscreen.tap(25, 30)
   await page.waitForFunction('!live && scrollY === 0')
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
   await page.waitForFunction('!playing && !live')

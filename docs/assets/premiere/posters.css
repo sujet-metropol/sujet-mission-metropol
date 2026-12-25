@@ -3,7 +3,7 @@
 .stage{background:var(--velvet)}
 .stage>:is(section,footer){position:relative;isolation:isolate}
 .stage .resting{--idle-state:paused}
-.story,.dispatch{min-height:100svh}
+.story{min-height:100svh}
 #premiere{height:100svh;overflow:visible}
 @media(prefers-reduced-motion:no-preference){.has-deck #premiere{height:152svh}}
 #premiere:after{content:"";position:absolute;inset:auto 0 0;height:9%;background:linear-gradient(transparent,var(--velvet));pointer-events:none}
@@ -37,7 +37,7 @@
 .sound-print .story-copy{margin-top:0}
 .sound-print .salon{mask-image:linear-gradient(transparent,black 6%,black 86%,transparent)}
 .moving .sound-print .salon{z-index:0}
-.story-copy,.message-copy{text-shadow:0 2px 12px #160304a6}
+.story-copy{text-shadow:0 2px 12px #160304a6}
 @media(min-aspect-ratio:1/1){
   #premiere:after{height:14%}
   .sound-print .story-copy{margin-top:-6svh}
@@ -50,49 +50,13 @@
   .moving .toast-print .toast{top:9%}
   .moving .recital{width:126.154cqh;left:80.4%;top:0;transform:translateX(-80.4%)}
   .sound-print .grip{top:5%;bottom:-3%}
-  .story-copy,.message-copy{margin-bottom:max(6.7svh,env(safe-area-inset-bottom))}
+  .story-copy{margin-bottom:max(6.7svh,env(safe-area-inset-bottom))}
   .sound-print .story-copy{margin-top:61svh}
   .moving .mic:after{background:linear-gradient(transparent 46%,#17030452 56%,#160508 70.7%)}
 }
 @media(max-aspect-ratio:1/1) and (min-aspect-ratio:7/10){
   .moving .toast-print .titles{font-size:min(17vw,11.8svh)}
   .moving .recital{left:70%;transform:translateX(-70%)}
-}
-/* The number at 196.2 degrees on the print meets the pearl at -18.
-   Ball and rim travel in opposing directions, dwell together, then separate. */
-.dispatch{background:var(--velvet);isolation:isolate}
-.casino{mask-image:linear-gradient(transparent,black 9%,black 85%,transparent)}
-.moving .dispatch:not([hidden]) .rotor{animation:roll-wheel 8s linear infinite;animation-play-state:var(--idle-state,running)}
-.moving .dispatch:not([hidden]) .orbit{animation:roll-ball 8s linear infinite;animation-play-state:var(--idle-state,running)}
-.orbit i{animation:drop-ball 8s ease-in-out infinite;animation-play-state:var(--idle-state,running)}
-.orbit svg{animation:hit-sixteen 8s ease-in-out infinite;animation-play-state:var(--idle-state,running)}
-@keyframes roll-wheel{
-  0%,8%{rotate:-214.2deg;animation-timing-function:cubic-bezier(.43,0,.33,1)}
-  73%,100%{rotate:145.8deg}
-}
-@keyframes roll-ball{
-  0%,8%{rotate:-18deg;animation-timing-function:cubic-bezier(.35,.03,.35,1)}
-  73%,100%{rotate:-738deg}
-}
-@keyframes drop-ball{
-  0%,8%,71%,100%{transform:translateY(575%)}
-  17%,59%{transform:translateY(0)}
-  65%{transform:translateY(369%)}
-  68%{transform:translateY(303%)}
-}
-@keyframes hit-sixteen{
-  0%,71%,86%,100%{opacity:0;transform:scale(.1)}
-  77%{opacity:.92;transform:scale(1.2) rotate(85deg)}
-}
-@media(max-aspect-ratio:1/1){
-  .dispatch{min-height:94svh}
-  .dispatch .table{top:calc(.476 * var(--diameter) + 2svh)}
-  .message-copy{margin-top:66svh}
-  .casino{mask-image:linear-gradient(transparent,black 7%,black 89%,transparent)}
-}
-@media(min-aspect-ratio:1/1){
-  .dispatch .table{--diameter:min(74vw,104svh)}
-  .wheel:after{background:linear-gradient(90deg,#160508 0%,#16050844 13%,transparent 35% 92%,#160508)}
 }
 /* The stack remains a readable list when JavaScript is unavailable. */
 .moving .deck,.deal-controls{display:none}
@@ -145,10 +109,8 @@
 /* Let the pools of light meet across each boundary. */
 .sound-print .salon{background:var(--velvet)}
 .moving .sound-print .mic{mask-image:linear-gradient(transparent,black 6%,black 91%,transparent)}
-.dispatch .table{mask-image:linear-gradient(transparent,black 6%,black 92%,transparent)}
 @media(max-aspect-ratio:1/1){
   .sound-print .grip{top:2.4%;bottom:-1%}
-  .dispatch .table{mask-image:linear-gradient(transparent,black 8%,black 89%,transparent)}
   .has-deck #cast{min-height:min(100svh,calc(var(--width)*2.12 + 142px))}
 }
 .has-deck .packet:not(.dragging){cursor:pointer}
