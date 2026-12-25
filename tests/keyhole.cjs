@@ -20,8 +20,7 @@ async function checkSilk(page){
     const left=root.querySelector('.mask').getBoundingClientRect().left
     return {x:Math.floor(left)-6,y:scrollY+660,width:13,height:145}
   })
-  const png=await page.screenshot({clip,encoding:'base64'})
-  const spike=await page.evaluate(async src=>{
+  const sample=async (clip,horizontal=false)=>page.evaluate(async (src,horizontal)=>{
     const img=new Image()
     img.src='data:image/png;base64,'+src
     await img.decode()
@@ -31,11 +30,29 @@ async function checkSilk(page){
     const ctx=canvas.getContext('2d')
     ctx.drawImage(img,0,0)
     const {width,height,data}=ctx.getImageData(0,0,img.width,img.height)
-    const red=new Float64Array(width)
-    for(let i=0;i<width*height;i++)red[i%width]+=data[4*i]/height
-    return Math.max(...red.slice(1,-1).map((v,i)=>v-(red[i]+red[i+2])/2))
-  },png)
+    const red=new Float64Array(horizontal?height:width)
+    for(let i=0;i<width*height;i++){
+      if(horizontal)red[Math.floor(i/width)]+=data[4*i]/width
+      else red[i%width]+=data[4*i]/height
+    }
+    return Array.from(red)
+  },await page.screenshot({clip,encoding:'base64'}),horizontal)
+  const columns=await sample(clip)
+  const spike=Math.max(...columns.slice(1,-1).map((v,i)=>v-(columns[i]+columns[i+2])/2))
   assert(spike<4,'Bright vertical seam across the silk, red channel spike '+spike.toFixed(1))
+
+  // At maximum zoom the moving print extends below its sticky window.
+  // Compare whole periods of the four-pixel grain on either side of the join.
+  const edge=await page.evaluate(async()=>{
+    scrollTo(0,innerHeight*.94)
+    for(const a of document.querySelector('#premiere').getAnimations({subtree:true}))a.currentTime=5500
+    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+    return Math.round(document.querySelector('#sujet').getBoundingClientRect().top+scrollY)
+  })
+  const rows=await sample({x:1250,y:edge-4,width:165,height:8},true)
+  const mean=values=>values.reduce((a,b)=>a+b)/values.length
+  const step=Math.abs(mean(rows.slice(0,4))-mean(rows.slice(4)))
+  assert(step<3,'Portrait cut off above the story, red channel step '+step.toFixed(1))
 }
 
 async function hero(page) {
@@ -114,7 +131,57 @@ async function hero(page) {
       'Keep Е and Т separate and the script clear of МЕТРОПОЛЕ at '+width+'×'+height)
   }
   await checkSilk(page)
-  console.log('Brand handoff, reverse scroll, portrait edge and invitation typography passed')
+  console.log('Brand handoff, reverse scroll, portrait edges, story blend and invitation typography passed')
+}
+
+// Hang a story font for the whole visit, then stop returning worker frames
+// after the blink. Neither should strand the guest behind the opening.
+async function checkLoading(browser){
+  const page=await browser.newPage()
+  const errors=[]
+  page.on('pageerror',err=>errors.push(err.message))
+  await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true})
+  await page.setCacheEnabled(false)
+  await page.setRequestInterception(true)
+  let font
+  page.on('request',req=>{
+    if(req.url().endsWith('/brygada-latin.woff2'))font=req
+    else req.continue()
+  })
+  await page.evaluateOnNewDocument(()=>{
+    const get=HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext=function(kind,...args){
+      if(this.id==='screen'&&kind==='webgl2')return null
+      return get.call(this,kind,...args)
+    }
+    const post=Worker.prototype.postMessage
+    Worker.prototype.postMessage=function(data,...args){
+      if(data.id==='intro'&&data.frame?.s>3.1){window.stalled=true;return}
+      post.call(this,data,...args)
+    }
+  })
+  await page.goto(url,{waitUntil:'domcontentloaded'})
+  await page.waitForFunction('ready && live && elapsed > 0',{timeout:8000})
+  assert(font,'The story font should still be pending')
+  const swipe=async()=>{
+    await page.touchscreen.touchStart(65,690)
+    for(let i=1;i<=8;i++)await page.touchscreen.touchMove(65,690-i*17)
+    await page.touchscreen.touchEnd()
+  }
+  await swipe()
+  await page.mouse.wheel({deltaY:180})
+  await page.keyboard.press('PageDown')
+  await page.waitForFunction('window.stalled',{timeout:8000})
+  assert(await page.evaluate(()=>live&&scrollY===0),'Keep the poster aligned during the opening')
+  await page.waitForFunction('!live',{timeout:8000})
+  assert(await page.evaluate(()=>!worker&&!failed&&elapsed>=finishAt&&!brand.inert&&
+    !main.hasAttribute('aria-hidden')&&document.fonts.status==='loading'))
+  await font.continue()
+  await swipe()
+  await page.waitForFunction('scrollY > 50')
+  assert.deepEqual(errors,[])
+  await page.close()
+  console.log('Delayed story font, stalled renderer, input lock and scroll recovery passed')
 }
 
 async function checkKey(page){
@@ -337,6 +404,7 @@ async function main(){
     if(process.argv[2]!=='hero'){
       await checkKey(page)
       await checkDeck(page)
+      await checkLoading(browser)
     }
     assert.deepEqual(errors,[])
   }finally{await browser.close()}

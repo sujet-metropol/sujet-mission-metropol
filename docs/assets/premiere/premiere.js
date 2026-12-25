@@ -199,8 +199,7 @@ const introPaint=openingPlayer(frame=>{
 
 // Advance the opening as the eye, poster and type finish loading.
 const finishAt=4.65
-let live=shouldPlay,fanReady=false,eyeReady=false,failed=false,hold=0
-let skipRequested=false
+let live=page.classList.contains('opening-film'),fanReady=false,eyeReady=false,failed=false,hold=0
 let finishOpening=()=>{
   live=false
   page.classList.remove('opening-film','exposed')
@@ -213,8 +212,7 @@ function failOpen(){
   if(live)finishOpening()
 }
 function skipOpening(){
-  if(ready||failed)finishOpening(document.activeElement===entry)
-  else skipRequested=true
+  finishOpening(document.activeElement===entry)
 }
 function selectFrame(s){
   // Let the stage keep moving during a long fetch, without rewinding the film.
@@ -222,7 +220,7 @@ function selectFrame(s){
 }
 let viewport
 function sizeOpening(){
-  viewport={width:innerWidth,height:innerHeight,ratio:devicePixelRatio}
+  viewport={width:page.clientWidth,height:innerHeight,ratio:devicePixelRatio}
 }
 function render(){
   introPaint.draw({...viewport,
@@ -231,7 +229,17 @@ function render(){
 function run(now){
   raf=0
   if(!live||!fanReady||document.hidden)return
-  if(introPaint.busy){raf=requestAnimationFrame(run);return}
+  if(introPaint.busy){
+    // A worker can stop replying without firing an error, even after the
+    // prints are ready. Resume at this pose with the same full-size images.
+    if(now-last>1500){
+      if(!worker){failOpen();return}
+      useMainThread()
+      last=now
+    }
+    raf=requestAnimationFrame(run)
+    return
+  }
   // Use the display timestamp so the motion stays evenly spaced even
   // when input or image work delays a callback within its frame.
   const dt=clamp((now-last)/1000,0,.125)
@@ -260,8 +268,15 @@ entry.addEventListener('click',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return
   e.preventDefault();skipOpening()
 })
+// Only the two fixed opening controls intercept scrolling. Leave zoom
+// gestures available and the page's ordinary wheel listeners passive.
+for(const surface of [entry,eyeSound]){
+  surface.addEventListener('wheel',e=>{if(live&&!e.ctrlKey)e.preventDefault()},{passive:false})
+}
 addEventListener('keydown',e=>{
-  if(!live||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+  if(!live||e.ctrlKey||e.metaKey||e.altKey)return
+  if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault()
+  if(e.repeat)return
   if(e.target===eyeSound&&e.key!=='Escape')return
   if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();skipOpening()}
 })
@@ -345,6 +360,7 @@ function alignSeal(dock){
 }
 let dockRange=0,previousDock=-1,dockX=0,dockY=0,dockScale=1
 function positionSeal(){
+  if(live&&scrollY)scrollTo(0,0)
   const dock=live||!dockRange?0:ramp(0,dockRange,scrollY)
   if(dock===previousDock)return
   previousDock=dock
@@ -372,16 +388,19 @@ let watchdog=0,geometry
 // the main thread. Share the downloaded file with the worker instead.
 function preparePrint(id,file){
   if(!worker)return createImageBitmap(file,{premultiplyAlpha:'premultiply'})
+  // The download is complete. A stalled texture conversion can safely
+  // fall back to decoding that same file as an ordinary image.
+  const timeout=setTimeout(useMainThread,2000)
   return new Promise(resolve=>{
     pendingPrints.set(id,resolve)
     worker.postMessage({id,file})
-  })
+  }).finally(()=>clearTimeout(timeout))
 }
 async function loadPrint(key,image,url){
   let bitmap
   if(live && introPaint.renderer==='webgl' && window.createImageBitmap){
     try{
-      const response=await fetch(url)
+      const response=await fetch(url,{priority:key==='eye'?'high':'auto'})
       if(!response.ok)throw Error('Missing artwork')
       const file=await response.blob()
       url=URL.createObjectURL(file)
@@ -404,21 +423,16 @@ async function loadPrint(key,image,url){
 // motion can show the footer before the fan is decoded.
 const eyePrint=q('#eye-print')
 if(!live)eyePrint.setAttribute('href',stills[0].dataset.src)
-const printsLoaded=fanLoaded.then(()=>Promise.all([
-  loadPrint('eye',stills[0],stills[0].dataset.src).then(()=>{eyeReady=true}),
-  loadPrint('shot',shot,portrait.dataset.src)
-]))
+const printsLoaded=fanLoaded.then(()=>{
+  const eye=loadPrint('eye',stills[0],stills[0].dataset.src).then(()=>{eyeReady=true})
+  const loadPortrait=()=>loadPrint('shot',shot,portrait.dataset.src)
+  // The feathers need the eye first. Keep the two large downloads from
+  // sharing a slow connection at that cue, but never block the portrait
+  // indefinitely on a missing eye. Deep links need both immediately.
+  const cue=live?Promise.race([eye,new Promise(resolve=>setTimeout(resolve,1500))]):Promise.resolve()
+  return Promise.all([eye,cue.then(loadPortrait,loadPortrait)])
+})
 
-// Check the scrollbar before animation starts. Inserting a temporary element
-// while the eye texture uploads can force an extra layout in that frame.
-function measureGutter(){
-  const gauge=document.createElement('div')
-  gauge.style.cssText='position:fixed;visibility:hidden;width:100px;height:100px;overflow:scroll;pointer-events:none'
-  document.body.append(gauge)
-  page.style.setProperty('--scrollbar',(gauge.offsetWidth-gauge.clientWidth)+'px')
-  gauge.remove()
-}
-measureGutter()
 function measure(){
   sizeOpening()
   const b=brand.getBoundingClientRect(),sealBox=q('.seal').getBoundingClientRect()
@@ -449,15 +463,12 @@ function captions(s){
 
 function arrive(target='#premiere',focus=false){
   live=false
-  introPaint.release()
   entry.removeAttribute('aria-busy')
   main.removeAttribute('aria-busy')
   cancelAnimationFrame(raf);raf=0;last=0
   clearTimeout(watchdog)
   page.classList.remove('opening-film','exposed')
   lockStage(false)
-  loadCat()
-  preparePortraits()
   edition.classList.remove('waiting')
   entry.style.removeProperty('opacity')
   for(const el of [...artText]){
@@ -469,7 +480,18 @@ function arrive(target='#premiere',focus=false){
   if(target==='#premiere')scrollTo(0,0)
   else dest.scrollIntoView()
   if(focus)dest.focus({preventScroll:true})
-  requestAnimationFrame(syncDeal)
+  // Show the moving poster first. Releasing the GPU surface and beginning
+  // the deck's decodes in that same frame can cost an entire refresh.
+  requestAnimationFrame(()=>{
+    if(live)return
+    introPaint.release()
+    syncDeal()
+    requestAnimationFrame(()=>{
+      if(live)return
+      loadCat()
+      preparePortraits()
+    })
+  })
 }
 finishOpening=(focus=document.activeElement===entry||document.activeElement===eyeSound)=>arrive('#premiere',focus)
 function start(force=false){
@@ -478,7 +500,8 @@ function start(force=false){
   if(canvas.width===0)introPaint.reload()
   // A rotation during replay must not restore the previously pinned card.
   position=-1
-  live=true;elapsed=0;hold=0;skipRequested=false
+  live=true;elapsed=0;hold=0
+  if(!ready)watchLoading()
   entry.setAttribute('aria-busy','true')
   if(location.hash)history.replaceState(null,'',location.pathname+location.search)
   page.classList.add('opening-film')
@@ -519,7 +542,7 @@ addEventListener('hashchange',()=>{
   requestAnimationFrame(syncDeal)
 })
 
-addEventListener('resize',()=>{if(live){measureGutter();reframe()}})
+addEventListener('resize',reframe)
 if(live){
   lockStage(true)
   portrait.classList.add('ready')
@@ -530,20 +553,22 @@ if(live){
 
 
 // Wait for what the reveal actually uses. Ancillary sections can load normally.
-watchdog=setTimeout(()=>{if(live&&!ready)failOpen()},12000)
+function watchLoading(){
+  clearTimeout(watchdog)
+  // A late download should still be available for a deliberate replay.
+  watchdog=setTimeout(()=>{if(live&&!ready)finishOpening()},12000)
+}
+clearTimeout(openingStartup)
+if(live)watchLoading()
 const fontsLoaded=Promise.all([
-  document.fonts.load('700 52px Cut','Миссия Метрополь'),
-  document.fonts.load('italic 400 20px Pen','Сбор гостей'),
-  document.fonts.load('400 28px Sign','Миссия'),
-  document.fonts.load('500 16px Body','Москва'),
-  document.fonts.load('500 16px Body','19:00')
-]).then(()=>document.fonts.ready)
+  document.fonts.load('700 52px Cut','РОСКОШЬ'),
+  document.fonts.load('400 28px Sign','Светская')
+])
 Promise.all([printsLoaded,fontsLoaded]).then(()=>{
   clearTimeout(watchdog)
   if(failed)return
   ready=true
   if(live){
-    if(skipRequested){finishOpening();return}
     measure()
     resume()
   }

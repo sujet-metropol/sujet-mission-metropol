@@ -1,6 +1,9 @@
 #intro{display:none;position:fixed;inset:0;cursor:pointer;z-index:100;outline-offset:-6px;-webkit-tap-highlight-color:transparent}
 #screen{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
-.opening-film{overflow:hidden;overscroll-behavior:none}
+.opening-film{overscroll-behavior:none}
+/* Keep the same scrolling surface through the reveal. Changing root
+   overflow at the cut makes Chromium repaint the entire poster strip. */
+.opening-film :is(#intro,#eye-sound){touch-action:pinch-zoom}
 .opening-film #intro{display:block}
 /* The transparent button covers the eye. Its small enamel speaker sits
    on the rim of the reel, clear of the SUJET lettering. */
@@ -41,7 +44,6 @@
 }
 .opening-film #cast .act{display:none}
 .opening-film .synopsis>h1{opacity:0;will-change:opacity,transform}
-.opening-film body{padding-inline-end:var(--scrollbar,0px)}
 /* Keep the initial fetch focused on the first frame. */
 .opening-film .mask{--mask:none}
 /* Lay out the page once, before the fan starts. Keep the heavy artwork

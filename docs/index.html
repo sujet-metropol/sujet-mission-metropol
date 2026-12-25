@@ -8,7 +8,13 @@ const page=document.documentElement
 const navType=performance.getEntriesByType('navigation')[0]?.type
 const premiereRefresh=location.hash==='#premiere' && navType==='reload'
 const shouldPlay=(premiereRefresh||!['#sujet','#stories','#music','#dream','#now','#film','#message','#clef','#artists','#guests','#premiere'].includes(location.hash)) && !matchMedia('(prefers-reduced-motion: reduce)').matches
-if(shouldPlay)page.classList.add('opening-film')
+// The deferred player may itself be waiting on a connection. Don't leave
+// an empty curtain over the page, or restart the film over a reading guest.
+let openingStartup
+if(shouldPlay){
+  page.classList.add('opening-film')
+  openingStartup=setTimeout(()=>page.classList.remove('opening-film'),12000)
+}
 </script>
 <meta name="description" content="Миссия Метрополь · Иммерсивный вечер SUJET. 16 января 2027, Шаляпин Бар, отель «Метрополь», Москва. Сбор гостей в 19:00 МСК.">
 <meta property="og:title" content="Миссия Метрополь · SUJET">
@@ -16,19 +22,19 @@ if(shouldPlay)page.classList.add('opening-film')
 <meta property="og:image" content="https://sujet.live/assets/paper-mask.webp">
 <link rel="preload" as="image" href="assets/premiere/fan.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/premiere/absinthe-crest.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/premiere/premiere.css?v=17">
+<link rel="stylesheet" href="assets/premiere/premiere.css?v=18">
 <link rel="stylesheet" href="assets/premiere/story.css?v=10">
 <link rel="stylesheet" href="assets/premiere/encore.css?v=4">
 <script defer src="assets/premiere/fan.js?v=3"></script>
 <script defer src="assets/premiere/paint.js?v=8" onerror="document.documentElement.classList.remove('opening-film')"></script>
 <link rel="stylesheet" href="assets/premiere/posters.css?v=5">
-<script defer src="assets/premiere/premiere.js?v=21" onerror="document.documentElement.classList.remove('opening-film')"></script>
+<script defer src="assets/premiere/premiere.js?v=22" onerror="document.documentElement.classList.remove('opening-film')"></script>
 <script defer src="assets/premiere/key.js"></script>
-<link rel="stylesheet" href="assets/premiere/panorama.css?v=4">
+<link rel="stylesheet" href="assets/premiere/panorama.css?v=5">
 <link rel="stylesheet" href="assets/premiere/finale.css?v=3">
 <link rel="stylesheet" href="assets/premiere/manifesto.css?v=2">
 <link rel="stylesheet" href="assets/premiere/playbill.css?v=7">
-<link rel="stylesheet" href="assets/premiere/absinthe.css?v=8">
+<link rel="stylesheet" href="assets/premiere/absinthe.css?v=9">
 <link rel="stylesheet" href="assets/premiere/film.css?v=5">
 <script defer src="assets/premiere/film.js?v=6"></script>
 </head>

@@ -7,7 +7,9 @@
  --velvet:var(--ink-night);
  background:linear-gradient(180deg,#100a0c 0%,var(--ink-night) 8%,var(--pool) 18%,var(--ink-night) 28%,#270810 34%,var(--ink-night) 45%,var(--shade) 72%,var(--ink-night))
 }
-#premiere{background:linear-gradient(#100a0c 8%,var(--ink-night) 58%,transparent)}
+/* Carry the same ink across the join before fading into the story velvet. */
+#premiere{background:linear-gradient(#100a0c 8%,var(--ink-night) 58%)}
+#sujet{background:linear-gradient(var(--ink-night),transparent 22svh)}
 .moving .toast-print .coupe {
  background-image:linear-gradient(90deg,color-mix(in srgb,var(--pool),transparent 30%),var(--ink-night) 73%),url(guest-coupe.webp);
  background-blend-mode:color,normal;

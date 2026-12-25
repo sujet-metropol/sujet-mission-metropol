@@ -26,7 +26,10 @@
   }
   #premiere .mask::after{
     background:var(--portrait-shade);
-    mask-image:linear-gradient(90deg,black,#000a 18%,transparent 41%),linear-gradient(transparent 68%,black 99%)
+    /* At the peak of close-up the crop ends at 95.18% of the moving
+       sheet. Ease into solid ink just inside that edge. */
+    mask-image:linear-gradient(90deg,black,#000a 18%,transparent 41%),
+      linear-gradient(transparent 68%,#000b 86%,#000f 94%)
   }
 }
 /* The scarlet sectors follow the hem of the poster and wrap around the dial. */
