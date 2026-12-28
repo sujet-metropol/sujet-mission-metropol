@@ -37,6 +37,9 @@ if(shouldPlay){
 <link rel="stylesheet" href="assets/premiere/absinthe.css?v=9">
 <link rel="stylesheet" href="assets/premiere/film.css?v=5">
 <script defer src="assets/premiere/film.js?v=6"></script>
+<link rel="stylesheet" href="tickets/entry.css?v=2">
+<script defer src="tickets/event.js?v=2"></script>
+<script defer src="tickets/booking.js?v=2"></script>
 </head>
 <body>
 <button id="eye-sound" type="button" aria-label="Звук фильма «Миссия Метрополь»" aria-pressed="false" hidden>
@@ -58,6 +61,13 @@ if(shouldPlay){
 <svg height="0" width="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
   <symbol id="save" viewBox="0 0 22 22"><path d="M11 1V15M5 9L11 15L17 9M2 14V20H20V14" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
   <symbol id="out" viewBox="0 0 22 22"><path d="M4 18L18 4M4 4H18V18" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+ <symbol id="admission" viewBox="0 0 32 26">
+   <g transform="rotate(-16 16 13)" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+     <path d="M3 5H29V10A3 3 0 0 0 29 16V21H3V16A3 3 0 0 0 3 10Z"/>
+     <path d="M21 5V21" stroke-dasharray="2 2"/>
+     <path d="m13 8 3.5 5-3.5 5-3.5-5Z" fill="currentColor" stroke="none"/>
+   </g>
+ </symbol>
   <symbol id="heart" viewBox="0 0 100 100"><path d="M50 95C37 68 3 57 3 29C3 1 36 -4 50 21C62 -4 97 1 97 29C97 54 63 69 50 95Z"/></symbol>
   <symbol id="spade" viewBox="0 0 100 100"><path d="M50 2C41 20 4 38 4 59C4 83 30 88 46 69Q45 87 30 96H70Q55 87 54 69C70 88 96 83 96 59C96 37 61 24 50 2Z"/></symbol>
   <symbol id="club" viewBox="0 0 100 100"><path d="M47 64C38 91 2 85 2 61C2 45 18 35 33 42C16 26 26 2 50 2S84 26 67 42C82 35 98 45 98 61C98 85 62 91 53 64Q54 87 69 96H31Q46 87 47 64Z"/></symbol>
@@ -150,6 +160,7 @@ if(shouldPlay){
      </span>
    </a>
     <div class="synopsis"><h1><em>Светская</em> <b>роскошь</b></h1></div>
+    <a class="ticket-link" href="tickets/" hidden><svg aria-hidden="true"><use href="#admission"/></svg>Билеты</a>
    </div>
   </section>
   <section id="sujet" class="manifesto mechanism" tabindex="-1" aria-labelledby="philosophy-title">
@@ -674,6 +685,7 @@ if(shouldPlay){
         </a>
       </div>
       <p class="attire">Дресс-код <i lang="en">Black Tie &amp; Elegant</i></p>
+      <a class="ticket-link" href="tickets/" hidden><svg aria-hidden="true"><use href="#admission"/></svg>Выбрать билеты</a>
       <div class="actions">
         <a href="https://yandex.ru/maps/-/CHeteWL4" target="_blank" rel="noopener">Открыть карту <svg aria-hidden="true"><use href="#out"/></svg></a>
         <a href="assets/sujet.ics?v=2" download="sujet-metropol.ics">В календарь <svg aria-hidden="true"><use href="#save"/></svg></a>

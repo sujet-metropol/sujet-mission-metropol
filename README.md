@@ -4,6 +4,18 @@
 
 Run `npm run dev` with Python 3 installed and open [localhost:4173](http://127.0.0.1:4173/). The site uses static HTML, CSS and JavaScript with no build step.
 
+## Ticket checkout
+
+The public test uses TicketCode’s embed for a separate, unpublished event. Both [sujet.live](https://sujet.live/tickets/) and the [GitHub Pages mirror](https://sujet-metropol.github.io/sujet-mission-metropol/tickets/) use the same public widget ID in `docs/tickets/event.js`. Anyone with access to the site can make a real test payment. The draft stays outside TicketCode’s event listings. Keep account keys and private preview links out of the repository.
+
+Open [the invitation](https://sujet.live/#guests) and select **Выбрать билеты**. Each option costs 10 ₽, including the pair. The pair is one ticket for two guests arriving together. Payment by СБП transfers real money. Test tickets cannot be used for admission.
+
+To check a paid test, match the amount and order in YooKassa and **Заказы** in TicketCode. Confirm the payment notification was received, then check the buyer’s inbox for the ticket and event details. Before testing another payment, check for an existing pending or paid order.
+
+For launch, keep the test draft unpublished. Configure the production event separately in TicketCode. Confirm inventory, guest counting for pairs, receipt handling and the pair’s end date before turning on the public links. The planned prices are 5,000 ₽ for one, 9,500 ₽ for a pair and 10,000 ₽ for VIP. The single changes to 7,000 ₽ on 5 January 2027 at 00:00 Moscow time. The site currently assumes pair sales end then. Set the single’s base and Early Bird prices in TicketCode so the provider charges the advertised amount. Verify the provider form before replacing the entire configuration in `docs/tickets/event.js` with `window.sujetEvent = { live: 'PUBLISHED_EVENT_ID' }` using the real ID. Use `window.sujetEvent = {}` to disable the website checkout. Bump `event.js?v` in both HTML pages with each switch. The site controls display only. Retire the draft inside TicketCode when testing ends so old direct links stop working. Run `node --test tests/tickets.cjs` to check the time boundary, test prices and checkout settings.
+
+For a separate loopback test, put a draft event ID on one line in the ignored file `.ticketcode-preview` at the repository root and restart `npm run dev`. This replaces the event configuration only on [127.0.0.1](http://127.0.0.1:4173/tickets/). Remove the file and restart to follow the public configuration.
+
 Push changes in `docs/` to `main` to update both sujet.live and GitHub Pages. The `site` symlink points to the same folder. Keep source media, drafts and archives outside `docs/` because every file there is public.
 
 ## Publishing

@@ -16,3 +16,6 @@ __pycache__/
 .env
 .env.local
 *.log
+
+# Local-only TicketCode event for the checkout rehearsal
+/.ticketcode-preview

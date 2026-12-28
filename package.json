@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "python3 -m http.server 4173 --bind 127.0.0.1 --directory docs",
+    "dev": "python3 tools/preview.py",
     "start": "npm run dev"
   }
 }
