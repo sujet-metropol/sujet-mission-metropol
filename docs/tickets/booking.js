@@ -1,9 +1,8 @@
 (() => {
   const { draft, rehearsal, live } = window.sujetEvent || {}
-  const testEvent = rehearsal || (location.hostname === '127.0.0.1' && draft)
-  if (testEvent && live) return
-  const preview = Boolean(testEvent)
-  const event = testEvent || live
+  if (rehearsal || (draft && (live || location.hostname !== '127.0.0.1'))) return
+  const preview = Boolean(draft)
+  const event = draft || live
   if (!/^[a-z0-9]{20,40}$/.test(event || '')) return
   const destination = 'https://ticketcode.ru/embed/' + event
 
@@ -34,9 +33,9 @@
     }
     ticket.querySelector('.early-notice').hidden = preview || !early
     ticket.querySelector('.rehearsal').hidden = !preview
-    // Keep the pair in rehearsal. Its only confirmed selling price is Early Birds.
-    ticket.querySelector('.pair').hidden = !preview && !early
-    ticket.querySelector('.early').hidden = !preview && !early
+    for (const badge of ticket.querySelectorAll('.early')) {
+      badge.hidden = !preview && !early
+    }
   }
   updatePrices()
   window.addEventListener('pageshow', updatePrices)
