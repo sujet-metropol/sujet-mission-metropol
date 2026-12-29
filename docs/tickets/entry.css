@@ -19,13 +19,22 @@
 }
 /* Keep the invitation and the new action together on shorter displays.
    The original scene stays untouched when the box office is closed. */
-@media (min-height:591px) and (max-height:940px) and (min-aspect-ratio:1/1){
+@media (max-aspect-ratio:1/1) and (min-height:681px){
+ .stage #guests:has(.ticket-link:not([hidden])){--eye:min(85vw,38svh);padding-top:3svh}
+}
+@media (min-height:481px) and (max-height:680px),
+       (min-height:681px) and (max-height:940px) and (min-aspect-ratio:1/1){
  .stage #guests:has(.ticket-link:not([hidden])){
-   --eye:41svh;padding-block:2.5svh max(2.5svh,env(safe-area-inset-bottom))
+   /* Leave room for the links and ticket button as the window gets shorter. */
+   --eye:min(85vw,70svh - 195px,41svh);
+   padding-block:2.5svh max(2.5svh,env(safe-area-inset-bottom))
  }
- .goodnight:has(.ticket-link:not([hidden])) #ending{font-size:10svh;margin-bottom:.3em}
+ .goodnight:has(.ticket-link:not([hidden])) #ending{font-size:min(15vw,10svh);margin-bottom:.3em}
  .goodnight:has(.ticket-link:not([hidden])) .attire{margin-top:1svh}
 }
-@media (max-aspect-ratio:1/1) and (min-height:591px){
- .stage #guests:has(.ticket-link:not([hidden])){--eye:min(85vw,38svh);padding-top:3svh}
+@media (min-height:481px) and (max-height:680px){
+ .stage #guests:has(.ticket-link:not([hidden])) .eye-theatre{margin:1.5svh 0 0}
+ .goodnight:has(.ticket-link:not([hidden])) .where{margin-top:1svh}
+ .goodnight .ticket-link{margin-top:1.5svh}
+ .goodnight .ticket-link:not([hidden])+.actions{padding-top:0}
 }

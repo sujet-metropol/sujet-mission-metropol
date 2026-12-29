@@ -84,10 +84,10 @@
 .goodnight .actions{display:flex;align-items:center;justify-content:center;gap:2.1em;position:relative;margin-top:3svh;
  border-top:1px solid #cc955d78;padding-top:.45em}
 .goodnight .actions:before{content:'';position:absolute;width:.44em;height:.44em;top:0;left:50%;transform:translate(-50%,-50%) rotate(45deg);background:#f3c07d;box-shadow:0 0 0 4px #210407}
-.goodnight .actions a{color:var(--gold);font:730 .96em/1.35 Body,sans-serif;gap:.49em;min-height:48px;white-space:nowrap}
+.goodnight .actions a{display:inline-flex;align-items:center;color:var(--gold);font:730 .96em/1.35 Body,sans-serif;gap:.49em;min-height:48px;white-space:nowrap}
 .goodnight .actions a:hover{color:#fff3dc}
 .goodnight .actions svg{height:1.1em;width:1.1em}
-@media(min-aspect-ratio:1/1) and (min-height:591px){.eye-theatre{margin-top:2svh}}
+@media(min-aspect-ratio:1/1) and (min-height:481px){.eye-theatre{margin-top:2svh}}
 @media(max-aspect-ratio:1/1){
  .stage #guests{--eye:min(92vw,56svh);padding-inline:4vw}
  .stage #guests:before{background-size:100% 100%,100% 100%,185% 100%}
@@ -97,14 +97,16 @@
  .attire{margin-top:2.2svh}
  .goodnight .actions{margin-top:4svh}
 }
-@media(min-aspect-ratio:1/1) and (max-height:590px){
- .stage #guests{flex-direction:row;gap:6.5vw;--eye:min(42vw,68svh);padding:4svh 3vw}
- #ending{font-size:min(7vw,12svh)}
+/* Only split the invitation on short screens with room for both columns. */
+@media(min-width:640px) and (max-height:480px){
+ .stage #guests{flex-direction:row;gap:6.5vw;--eye:min(42vw,68svh);
+   padding:4svh 3vw max(2svh,env(safe-area-inset-bottom))}
+ #ending{font-size:min(7vw,12svh);margin-bottom:.25em}
  .where{margin-top:2svh}
  .eye-theatre .bows{opacity:.92}
  .eye-theatre:after{content:'';position:absolute;inset:-83% -160% -86% 60%;pointer-events:none;
   background:linear-gradient(90deg,transparent 11%,#1d0209de 42%,#1d020996 75%,transparent 100%);z-index:-1}
- .goodnight .actions{gap:1.5em}
+ .goodnight .actions{gap:1.5em;padding-top:0}
 }
 @media(min-aspect-ratio:53/100) and (max-aspect-ratio:1/1){
  .stage #guests{--eye:48.5svh;padding-top:9svh}
