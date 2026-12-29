@@ -11,7 +11,7 @@ MENU = {
     "/site": ("САЙТ", "https://sujet.live/", "Откройте сайт вечера SUJET «Миссия Метрополь»."),
     "/program": ("ПРОГРАММА", "https://sujet.live/tickets/program/",
                  "16 января · Шаляпин Бар, отель «Метрополь»\nСбор гостей в 19:00, начало программы в 20:00."),
-    "/tickets": ("БИЛЕТЫ", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=checkout",
+    "/tickets": ("БИЛЕТЫ", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets",
                  "Выберите билеты на вечер «Миссия Метрополь»."),
 }
 
@@ -39,6 +39,7 @@ def reply(update):
         response["reply_markup"] = {
             "keyboard": [[button(item)] for item in MENU],
             "resize_keyboard": True,
+            "is_persistent": True,
         }
     elif text == BOOKING or command == "/table":
         response["text"] = f"Для бронирования депозитного стола позвоните по номеру\n{PHONE}"
@@ -47,12 +48,9 @@ def reply(update):
         response["reply_markup"] = {"inline_keyboard": [[button(command)]]}
     elif command == "/help":
         response["text"] = (
-            "Нажмите на нужную команду или выберите её в меню рядом с полем сообщения.\n\n"
-            "/site — открыть сайт SUJET\n"
-            "/program — посмотреть программу вечера\n"
-            "/tickets — выбрать и купить билеты\n\n"
+            "Нажмите «САЙТ», «ПРОГРАММА» или «БИЛЕТЫ» под полем сообщения.\n\n"
             "/table — узнать телефон для бронирования стола\n"
-            "/start — вернуть кнопки под полем сообщения"
+            "/start — вернуть кнопки"
         )
     else:
         return None

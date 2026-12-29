@@ -33,8 +33,7 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
   }
   const layer = (hidden = false) => ({ hidden, querySelector: () => ({ focus() {} }) })
   const vip = layer(true)
-  const menu = layer(true)
-  const selection = layer()
+  const selection = { ...layer(), scrollIntoView() { this.scrolled = true } }
   const listing = { ...layer(), querySelectorAll: () => [] }
   const dialog = { open: false, showModal() { this.open = true }, close() { this.open = false } }
   const standalone = {
@@ -60,7 +59,7 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
     querySelector(selector) { return selector === 'button' ? exit : this.frame }
   }
   const elements = { listing, 'vip-view': vip, ticket: { hidden: false }, standalone,
-    visit, launch: menu, selection, 'site-view': site,
+    visit, selection, 'site-view': site,
     checkout: dialog, choose: { click: () => dialog.showModal() } }
   let script
   const observers = new Set()
@@ -70,7 +69,7 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
     documentElement: { dataset: {} },
     getElementById: id => elements[id],
     querySelector: selector => selector === 'dialog[open]' ? [dialog, site].find(d => d.open) : null,
-    querySelectorAll: selector => selector === 'footer a, .program-link' ? [invite, tour, program] : [dialog, site, vip, menu],
+    querySelectorAll: selector => selector === 'footer a, .program-link' ? [invite, tour, program] : [dialog, site, vip],
     addEventListener: on
   }
   class MutationObserver {
@@ -82,7 +81,7 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
   runInNewContext(load('telegram.js'), context)
   runInNewContext(load('invitations.js'), context)
   return {
-    events, links, location, script, vip, listing, dialog, back, standalone, visit, menu, selection,
+    events, links, location, script, vip, listing, dialog, back, standalone, visit, selection,
     site, exit, app, tour, invite, program,
     connect() { window.Telegram = { WebApp: app }; script.onload() },
     refresh() { listeners.hashchange(); for (const refresh of observers) refresh() }
@@ -97,14 +96,14 @@ test('ordinary web visits, including VIP, do not request the Telegram SDK', () =
     assert.equal(page.program.click, undefined)
     assert.equal(page.tour.click, undefined)
     assert.equal(page.vip.hidden, hash !== '#vip')
-    assert.ok(page.menu.hidden && !page.selection.hidden)
+    assert.ok(!page.selection.hidden)
   }
 })
 
 test('Telegram opens SUJET inside the app and native Back returns directly to tickets', () => {
   for (const search of ['?telegram=1', '']) {
     const page = launch({ search })
-    assert.ok(!page.menu.hidden && page.selection.hidden && page.vip.hidden)
+    assert.ok(!page.listing.hidden && !page.selection.hidden && page.vip.hidden)
     page.connect()
     assert.ok(!page.back.visible)
     assert.equal(page.site.frame, null)
@@ -117,7 +116,7 @@ test('Telegram opens SUJET inside the app and native Back returns directly to ti
     page.back.press()
     page.refresh()
     assert.equal(page.location.hash, '#tickets')
-    assert.ok(!page.site.open && page.menu.hidden && !page.selection.hidden && !page.listing.hidden)
+    assert.ok(!page.site.open && !page.selection.hidden && !page.listing.hidden)
     assert.equal(page.site.frame, null)
     assert.ok(page.app.isVerticalSwipesEnabled)
     assert.deepEqual(page.links, [])
@@ -144,7 +143,10 @@ test('website, invitation and tour share an in-app return button with or without
 test('the Mini App links to the January evening program before and during checkout', () => {
   const html = load('index.html')
   const link = /class="program-link" href="program\/".*?Программа вечера/s
-  assert.match(html.match(/<header class="poster">.*?<\/header>/s)[0], link)
+  const nav = html.match(/<nav class="destinations".*?<\/nav>/s)[0]
+  assert.deepEqual([...nav.matchAll(/href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([, url, text]) => [url, text]), [
+    ['../#premiere', 'САЙТ'], ['program/', 'ПРОГРАММА'], ['#selection', 'БИЛЕТЫ']
+  ])
   assert.match(html.match(/<dialog id="checkout".*?<\/dialog>/s)[0], link)
   const program = load('program/index.html')
   assert.match(program, /<h1>Программа вечера<\/h1>/)
@@ -176,35 +178,26 @@ test('the program returns to the same ticket list or open checkout, including VI
   }
 })
 
-test('menu choice and direct ticket links both show the list with Back to the menu', () => {
-  const entrance = launch()
-  entrance.location.hash = '#tickets'
-  for (const page of [entrance, launch({ search: '?telegram=1&tgWebAppStartParam=tickets' })]) {
+test('Open, Меню, БИЛЕТЫ and old checkout links start on SUJET with no automatic order or chooser', () => {
+  for (const param of ['', 'tickets', 'checkout', 'menu']) {
+    const page = launch({ search: '?telegram=1&tgWebAppStartParam=' + param })
     page.connect()
+    assert.ok(!page.listing.hidden && !page.selection.hidden && page.vip.hidden)
+    assert.ok(!page.back.visible && !page.dialog.open && !page.site.open)
+    page.location.hash = '#menu'
     page.refresh()
-    assert.ok(page.menu.hidden && !page.selection.hidden && !page.listing.hidden)
-    assert.ok(page.back.visible)
-    page.back.press()
-    page.refresh()
-    assert.ok(!page.menu.hidden && page.selection.hidden && !page.back.visible)
+    assert.ok(!page.listing.hidden && !page.dialog.open && !page.back.visible)
   }
+  assert.doesNotMatch(load('index.html'), /id="launch"|Открыть сайт/)
 })
 
-test('БИЛЕТЫ opens checkout once over the ticket list and respects explicit navigation', () => {
-  const search = '?telegram=1&tgWebAppStartParam=checkout'
-  const page = launch({ search })
-  assert.ok(page.dialog.open && !page.selection.hidden && !page.listing.hidden)
+test('the ticket navigation link goes to the SUJET selection even from VIP', () => {
+  const page = launch({ search: '?telegram=1&tgWebAppStartParam=vip' })
   page.connect()
-  page.back.press()
+  page.location.hash = '#selection'
   page.refresh()
-  assert.ok(!page.dialog.open && !page.selection.hidden && page.menu.hidden)
-  page.back.press()
-  page.refresh()
-  assert.ok(!page.menu.hidden && !page.dialog.open)
-  for (const hash of ['#tickets', '#menu', '#vip']) {
-    assert.ok(!launch({ search, hash }).dialog.open)
-  }
-  assert.ok(!launch({ search: '?tgWebAppStartParam=checkout', hash: '' }).dialog.open)
+  assert.ok(page.vip.hidden && !page.listing.hidden && page.selection.scrolled)
+  assert.ok(!page.dialog.open && !page.back.visible)
 })
 
 test('only the VIP start parameter opens VIP, even if the SDK is unavailable', () => {
@@ -228,10 +221,8 @@ test('native Back closes checkout, then returns from VIP to all tickets', () => 
   assert.ok(!page.dialog.open && !page.vip.hidden)
   page.back.press()
   page.refresh()
-  assert.ok(!page.listing.hidden && !page.selection.hidden && page.back.visible)
-  page.back.press()
-  page.refresh()
-  assert.ok(!page.menu.hidden && !page.back.visible)
+  assert.ok(!page.listing.hidden && !page.selection.hidden && !page.back.visible)
+  assert.equal(page.location.hash, '#tickets')
 })
 
 test('the fallback opens only the original event, after a click', () => {
@@ -261,19 +252,18 @@ test('a ticket details dialog enables Back only while open', () => {
   assert.ok(!page.dialog.open && !page.back.visible)
 })
 
-test('ordinary visits, reduced motion, data saver, closed sales and direct checkout bypass the opening', () => {
-  for (const skip of ['web', 'reduced', 'saver', 'closed', 'checkout']) {
+test('ordinary visits, reduced motion, data saver, closed sales and direct ticket links bypass the opening', () => {
+  for (const skip of ['web', 'reduced', 'saver', 'closed', 'checkout', 'tickets']) {
     const document = {
       documentElement: { dataset: { miniApp: skip === 'web' ? undefined : 'true' } },
       getElementById(id) {
-        if (skip === 'checkout' && id === 'opening') return { showModal() {} }
-        if (skip === 'checkout' && id === 'checkout') return { open: true }
         assert.equal(id, 'ticket')
         return { hidden: skip === 'closed' }
       }
     }
     runInNewContext(load('opening.js'), {
-      document, matchMedia: () => ({ matches: skip === 'reduced' }),
+      document, URLSearchParams, location: { search: '?tgWebAppStartParam=' + skip },
+      matchMedia: () => ({ matches: skip === 'reduced' }),
       navigator: { connection: { saveData: skip === 'saver' } }
     })
   }

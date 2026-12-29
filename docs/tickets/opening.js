@@ -5,8 +5,11 @@
   if (!page.dataset.miniApp || document.getElementById('ticket').hidden ||
       matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return
 
+  // Direct chat buttons, including older links, should respond immediately.
+  const start = new URLSearchParams(location.search).get('tgWebAppStartParam')
+  if (start === 'tickets' || start === 'checkout') return
   const opening = document.getElementById('opening')
-  if (!opening.showModal || document.getElementById('checkout').open) return
+  if (!opening.showModal) return
   const canvas = opening.querySelector('canvas')
   const vip = !document.getElementById('vip-view').hidden
   const poster = document.querySelector(vip ? '.vip-art' : '.poster')

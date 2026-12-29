@@ -22,6 +22,18 @@ test('the website offers tickets first, then the same program as the Mini App', 
   assert.ok(ticketPage.includes('class="program-link" href="program/"'))
 })
 
+test('the SUJET invitation and VIP page have the program’s table reservation number', () => {
+  const phone = load('program/index.html').match(/href="(tel:[+0-9]+)"/)[1]
+  assert.equal(phone, 'tel:+79859998009')
+  for (const view of ['listing', 'vip-view']) {
+    const html = ticketPage.split('id="' + view + '"')[1].split('\n      </section>')[0]
+    const link = html.match(/<a class="reservation" href="([^"]+)">(.*?)<\/a>/s)
+    assert.equal(link[1], phone)
+    assert.match(link[2], /Бронь столов/)
+    assert.match(link[2], /\+7 985 999-80-09/)
+  }
+})
+
 function render(config, now = change - 1, hostname = '127.0.0.1') {
   const links = [{ hidden: true }, { hidden: true }]
   const elements = new Map()

@@ -23,7 +23,7 @@ main {width:min(100%,500px);min-width:0}
   mask-image:linear-gradient(black 92%,transparent);
 }
 #vip-view::before {background-position-x:99.45%}
-.poster,.selection,.vip-art,.benefits,#launch {container-type:inline-size}
+.poster,.selection,.vip-art,.benefits {container-type:inline-size}
 .date {padding-top:85.3cqw;font-size:4.7cqw;line-height:1.13;text-shadow:0 2px 6px #000}
 .date time {font:600 5cqw/1.05 var(--numbers);letter-spacing:.01em}
 .date p {margin-top:.45cqw;font-size:4.2cqw}
@@ -86,7 +86,7 @@ main {width:min(100%,500px);min-width:0}
   height:14.5cqw;min-height:44px;background-size:106.27% 750.9%;background-position:50% 96.23%;
   font:bold 6.5cqw/1 var(--type);letter-spacing:-.025em;color:#031f16;
 }
-.gold-action::after,.all-tickets::before,#visit::after,.poster .program-link::after {
+.gold-action::after,.all-tickets::before {
   content:"";width:1.15em;height:.65em;background:currentColor;
   clip-path:polygon(0 44%,87% 44%,67% 7%,73% 0,100% 50%,73% 100%,67% 93%,87% 56%,0 56%);
 }
@@ -205,63 +205,49 @@ footer em {font:italic 400 1.15em Pen,serif;color:var(--gold);margin-left:.22em}
   .rates section,.gold-action {transition:none;transform:none}
 }
 
-/* Telegram opens onto the same printed invitation as the ticket list. */
-main:has(#launch:not([hidden])) footer {display:none}
-.scene:has(#launch:not([hidden])) .date time {
-  display:flex;align-items:center;justify-content:center;gap:3cqw;
-}
-.scene:has(#launch:not([hidden])) .date time::before,
-.scene:has(#launch:not([hidden])) .date time::after {
-  content:"";width:10%;height:1px;background:linear-gradient(90deg,transparent,#f3cb83);
-}
-.scene:has(#launch:not([hidden])) .date time::after {transform:scaleX(-1)}
-#launch {padding-block:7% 3%;align-self:center}
-#launch a {
-  position:relative;display:grid;grid-template-columns:1.55em minmax(0,1fr) 1.55em;
-  justify-items:center;align-items:center;gap:0;
-  margin-inline:auto;width:87%;height:16cqw;min-height:48px;padding-inline:5cqw;
-  font:600 5.55cqw/1.1 var(--type);transition:transform .24s;
-}
-#launch svg {width:1.36em;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round}
-#visit,.poster .program-link {
-  color:#ffe2a0;margin-top:3.6cqw;border:1px solid #e8b264;border-radius:2.4cqw;
+/* A second way to book, in the same position as the invitation details. */
+.reservation {
+  display:flex;align-items:center;justify-content:center;gap:2.1cqw;
+  width:fit-content;max-width:96%;min-height:44px;margin:3cqw auto 0;padding:.58em 3.5cqw;
+  color:#ffe2a0;font:500 max(14px,4.35cqw)/1.2 var(--type);
+  border:1px solid #e8b264;border-radius:2.4cqw;
   background:linear-gradient(155deg,#185443ab,#00170fdd 75%);
   box-shadow:inset 0 0 0 3px #041e18,inset 0 0 0 4px #dca35c94,0 1.1cqw 1.5cqw #0006;
 }
-#launch p {
-  display:flex;align-items:center;justify-content:center;gap:.8em;
-  margin-top:5.5cqw;color:#f1d7a4;font-size:max(14px,4cqw);
+.reservation svg {
+  flex:none;width:1.13em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;
 }
-#launch p span {color:#ebad5f;font-size:.85em}
-#launch a:active,.poster .program-link:active {transform:scale(.98)}
-@media(hover:hover) {#visit:hover,.poster .program-link:hover {transform:translateY(-3px)}}
-
-/* Mini App guests can read the program before or during a purchase. */
-.program-link {display:none}
-[data-mini-app] .program-link {display:inline-flex;align-items:center;justify-content:center;gap:.65em}
-#listing:has(#launch:not([hidden])) .program-link {display:none}
-.poster .program-link {
-  min-height:44px;padding:.56em 1.15em;margin-top:3cqw;
-  font:500 max(16px,4.85cqw)/1.2 var(--type);
+.reservation strong {
+  white-space:nowrap;font:600 1.1em/1.1 var(--numbers);color:#fff0ca;
+  padding-left:2.1cqw;border-left:1px solid #e8b26499;
 }
-.program-link svg,#checkout .program-link svg {
-  width:1.26em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
-}
+.reservation:active {transform:scale(.98)}
+@media(hover:hover) {.reservation:hover {color:#fff3ce;transform:translateY(-2px)}}
 @media(prefers-reduced-motion:no-preference) {
-  .poster .program-link {transition:transform .24s}
+  .reservation {transition:transform .24s}
 }
-@media(max-width:819px) {
-  main:has(#launch:not([hidden])) {width:min(100%,500px,max(320px,61svh))}
-  .scene:has(#launch:not([hidden])) .date {padding-top:88cqw}
-  .scene:has(#launch:not([hidden]))::before {
-    mask-image:linear-gradient(black 56%,transparent 76%);
-  }
+
+/* Telegram's menu opens directly on the invitation, with no separate chooser. */
+.destinations,.program-link {display:none}
+[data-mini-app] .destinations {
+  display:flex;align-items:center;justify-content:center;gap:clamp(0px,2vw,18px);
+  font:500 clamp(13px,3.8vw,17px)/1.1 var(--type);letter-spacing:.055em;
+  color:#ffe4ac;background:#05261f;border-bottom:1px solid #d5ab6080;
 }
-@media(max-width:500px) {
-  .scene:has(#launch:not([hidden])) {
-    display:grid;grid-template-rows:auto 1fr;
-    min-height:calc(var(--tg-viewport-stable-height,100svh) - var(--inset-top,env(safe-area-inset-top)) - max(22px,var(--inset-bottom,env(safe-area-inset-bottom))));
-  }
+.destinations a {
+  display:flex;align-items:center;justify-content:center;min-height:46px;
+  padding-inline:clamp(8px,3.7vw,20px);outline-offset:-3px;
+}
+.destinations a + a {position:relative}
+.destinations a + a::before {
+  content:"";position:absolute;left:clamp(-9px,-1vw,0px);
+  width:5px;height:5px;transform:translateX(-50%) rotate(45deg);background:#d8aa61;
+}
+.destinations a[aria-current] {color:#fff2cf;box-shadow:inset 0 -2px #f4cb7a}
+.destinations a:is(:hover,:focus-visible) {color:white}
+[data-mini-app] .bar .program-link {display:inline-flex;align-items:center;justify-content:center;gap:.65em}
+#checkout .program-link svg {
+  width:1.26em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
 }
 
 /* Let the site own its scroll area. The return action never covers the film or tour. */

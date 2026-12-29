@@ -1,4 +1,4 @@
-"""Register @SujetLiveBot or update its command menu from a private terminal."""
+"""Register @SujetLiveBot or install its direct menu from a private terminal."""
 import argparse
 import getpass
 import json
@@ -12,12 +12,13 @@ from urllib.request import Request, urlopen
 
 WEBHOOK = "https://sujet.live/telegram/updates"
 BOT = "sujetlivebot"
+TICKETS = "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets"
 DESTINATIONS = [
     ("site", "САЙТ", "https://sujet.live/"),
     ("program", "ПРОГРАММА", "https://sujet.live/tickets/program/"),
-    ("tickets", "БИЛЕТЫ", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=checkout"),
+    ("tickets", "БИЛЕТЫ", TICKETS),
 ]
-COMMANDS = [{"command": name, "description": label} for name, label, _ in DESTINATIONS]
+MENU_BUTTON = {"type": "web_app", "text": "Меню", "web_app": {"url": TICKETS}}
 
 
 def post(url, data, headers=None):
@@ -36,10 +37,10 @@ def check_route(secret):
 
     welcome = simulate("/start")
     keyboard = [[{"text": label, "web_app": {"url": url}}] for _, label, url in DESTINATIONS]
-    if welcome["reply_markup"]["keyboard"] != keyboard:
+    if welcome["reply_markup"]["keyboard"] != keyboard or not welcome["reply_markup"].get("is_persistent"):
         raise SystemExit("Unexpected menu. Check the webhook before registering.")
-    for item, row in zip(COMMANDS, keyboard):
-        command = "/" + item["command"]
+    for (name, _, _), row in zip(DESTINATIONS, keyboard):
+        command = "/" + name
         if simulate(command)["reply_markup"]["inline_keyboard"] != [row]:
             raise SystemExit(f"Unexpected reply to {command}. Check the webhook before registering.")
     booking = simulate("/table")["text"]
@@ -67,18 +68,9 @@ def register(api, secret):
 def set_menu(api):
     if check_bot(api) != WEBHOOK:
         raise SystemExit("The SUJET webhook is not active. Nothing changed.")
-    scope = {"type": "all_private_chats"}
-    # A language-specific list takes precedence over the shared private menu.
-    for language in ("", "ru"):
-        options = {"scope": scope, "language_code": language}
-        current = api("getMyCommands", **options)
-        if current == COMMANDS or (language and not current):
-            continue
-        api("setMyCommands", commands=COMMANDS, **options)
-        if api("getMyCommands", **options) != COMMANDS:
-            raise SystemExit("Telegram did not confirm the command list.")
-    api("setChatMenuButton", menu_button={"type": "commands"})
-    if api("getChatMenuButton")["type"] != "commands":
+    # A command always sends a chat message. Open SUJET directly instead.
+    api("setChatMenuButton", menu_button=MENU_BUTTON)
+    if api("getChatMenuButton") != MENU_BUTTON:
         raise SystemExit("Telegram did not confirm the menu button.")
 
 
@@ -86,7 +78,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="test the live replies without changing Telegram")
-    mode.add_argument("--menu", action="store_true", help="update only the private chat command menu")
+    mode.add_argument("--menu", action="store_true", help="connect the chat menu to the SUJET ticket page")
     args = parser.parse_args()
     # The FirstVDS helper uses the existing temporary admin connection.
     session = Path(__file__).resolve().parents[1] / "production/firstvds/session"
@@ -108,9 +100,8 @@ def main():
 
     if args.menu:
         set_menu(api)
-        print("Verified @SujetLiveBot command menu in Telegram.")
-        for item in COMMANDS:
-            print(f'/{item["command"]} — {item["description"]}')
+        print("Verified @SujetLiveBot direct menu in Telegram.")
+        print("Send /start once to refresh the three direct buttons.")
         return
 
     started = time.time()

@@ -17,7 +17,7 @@
         event.preventDefault()
         const frame = document.createElement('iframe')
         frame.id = 'sujet-site'
-        frame.title = link === visit ? 'Миссия Метрополь' : link.textContent.trim()
+        frame.title = link === visit ? 'Миссия Метрополь' : link.ariaLabel || link.textContent.trim()
         frame.allow = 'autoplay; fullscreen'
         frame.referrerPolicy = 'no-referrer'
         frame.src = link.href
@@ -51,12 +51,9 @@
     if (supports('7.10')) app.setBottomBarColor(green)
 
     const vip = document.getElementById('vip-view')
-    const ticket = document.getElementById('ticket')
-    const launch = document.getElementById('launch')
-    const belowMenu = () => !ticket.hidden && launch.hidden
     const openDialog = () => site.open ? site : document.querySelector('dialog[open]')
     function syncBack() {
-      if (openDialog() || belowMenu()) app.BackButton.show()
+      if (openDialog() || !vip.hidden) app.BackButton.show()
       else app.BackButton.hide()
     }
     // Let visitors scroll the long invitation without minimizing Telegram.
@@ -71,10 +68,10 @@
     app.BackButton.onClick(() => {
       const dialog = openDialog()
       if (dialog) dialog.close()
-      else if (belowMenu()) location.hash = vip.hidden ? '#menu' : '#tickets'
+      else if (!vip.hidden) location.hash = '#tickets'
     })
     const observer = new MutationObserver(syncBack)
-    for (const layer of document.querySelectorAll('dialog, #vip-view, #launch')) {
+    for (const layer of document.querySelectorAll('dialog, #vip-view')) {
       observer.observe(layer, { attributeFilter: ['open', 'hidden'] })
     }
     syncBack()

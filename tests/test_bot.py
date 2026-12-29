@@ -8,12 +8,12 @@ from threading import Thread
 import unittest
 
 from bot.telegram_bot import Webhook, reply
-from tools.connect_bot import COMMANDS, WEBHOOK, register, set_menu
+from tools.connect_bot import WEBHOOK, register, set_menu
 
 DESTINATIONS = [
     ("site", "САЙТ", "https://sujet.live/"),
     ("program", "ПРОГРАММА", "https://sujet.live/tickets/program/"),
-    ("tickets", "БИЛЕТЫ", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=checkout"),
+    ("tickets", "БИЛЕТЫ", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets"),
 ]
 
 
@@ -23,8 +23,7 @@ def update(text, chat_type="private", date=100):
 
 class TelegramBotTest(unittest.TestCase):
     def test_menu_is_private_and_does_not_change_the_webhook(self):
-        menus = {"": [], "ru": [{"command": "start", "description": "Старое меню"}]}
-        button = {"type": "web_app"}
+        button = {"type": "commands"}
 
         def api(method, **params):
             nonlocal button
@@ -32,15 +31,7 @@ class TelegramBotTest(unittest.TestCase):
                 return {"username": "SujetLiveBot"}
             if method == "getWebhookInfo":
                 return {"url": WEBHOOK}
-            if method in ("getMyCommands", "setMyCommands"):
-                self.assertEqual(params["scope"], {"type": "all_private_chats"})
-                language = params["language_code"]
-                if method == "getMyCommands":
-                    return menus[language]
-                menus[language] = params["commands"]
-                return True
             if method == "setChatMenuButton":
-                self.assertEqual(menus, {"": COMMANDS, "ru": COMMANDS})
                 button = params["menu_button"]
                 return True
             if method == "getChatMenuButton":
@@ -48,13 +39,25 @@ class TelegramBotTest(unittest.TestCase):
             self.fail(f"Unexpected API request: {method}")
 
         set_menu(api)
-        self.assertEqual(button, {"type": "commands"})
-        self.assertEqual(COMMANDS, [
-            {"command": name, "description": label} for name, label, _ in DESTINATIONS
-        ])
-        for item in COMMANDS:
-            self.assertTrue(reply(update("/" + item["command"])))
-            self.assertRegex(item["description"], "[А-Я]")
+        self.assertEqual(button, {
+            "type": "web_app", "text": "Меню",
+            "web_app": {"url": "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets"}
+        })
+
+    def test_menu_requires_telegram_to_confirm_the_destination(self):
+        def api(method, **params):
+            if method == "getMe":
+                return {"username": "SujetLiveBot"}
+            if method == "getWebhookInfo":
+                return {"url": WEBHOOK}
+            if method == "setChatMenuButton":
+                return True
+            if method == "getChatMenuButton":
+                return {"type": "web_app", "text": "Меню", "web_app": {"url": "https://example.org/"}}
+            self.fail(f"Unexpected API request: {method}")
+
+        with self.assertRaises(SystemExit):
+            set_menu(api)
 
     def test_menu_stops_before_writing_if_webhook_is_missing(self):
         def api(method, **params):
@@ -93,6 +96,7 @@ class TelegramBotTest(unittest.TestCase):
             self.assertEqual(welcome["reply_markup"]["keyboard"], [
                 [{"text": label, "web_app": {"url": url}}] for _, label, url in DESTINATIONS
             ])
+            self.assertTrue(welcome["reply_markup"]["is_persistent"])
             self.assertIn("+7 985 999-80-09", welcome["text"])
 
     def test_booking_returns_the_same_number_as_the_program(self):
@@ -111,8 +115,11 @@ class TelegramBotTest(unittest.TestCase):
             self.assertEqual(response["reply_markup"]["inline_keyboard"],
                              [[{"text": label, "web_app": {"url": url}}]])
         help_text = reply(update("/help"))["text"]
-        for command in ["/start", "/site", "/tickets", "/table", "/program"]:
+        for command in ["/start", "/table"]:
             self.assertIn(command, help_text)
+        for name, label, _ in DESTINATIONS:
+            self.assertIn(label, help_text)
+            self.assertNotIn("/" + name, help_text)
         for command in ["/start", "/site", "/tickets", "/table", "/program", "/help"]:
             self.assertIsNone(reply(update(command, "group")))
             self.assertIsNone(reply(update(command + "@OtherBot")))

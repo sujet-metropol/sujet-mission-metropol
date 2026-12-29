@@ -11,12 +11,12 @@
   <link rel="preload" as="image" href="stock.webp">
   <link rel="icon" href="../assets/premiere/icon.webp" type="image/webp">
   <link rel="stylesheet" href="../assets/premiere/premiere.css?v=18">
-  <link rel="stylesheet" href="tickets.css?v=10">
-  <script defer src="telegram.js?v=5"></script>
+  <link rel="stylesheet" href="tickets.css?v=11">
+  <script defer src="telegram.js?v=6"></script>
   <script defer src="event.js?v=3"></script>
   <script defer src="booking.js?v=7"></script>
-  <script defer src="invitations.js?v=4"></script>
-  <script defer src="opening.js?v=2"></script>
+  <script defer src="invitations.js?v=5"></script>
+  <script defer src="opening.js?v=3"></script>
 </head>
 <body id="box-office">
   <main>
@@ -24,45 +24,24 @@
     <p id="closed">Выбор билетов сейчас недоступен. <a href="../#guests">Вернуться к приглашению</a></p>
     <div id="ticket" hidden>
       <p class="notice rehearsal" hidden>При оплате спишутся реальные деньги. Тестовые билеты не действуют на входе.</p>
+      <nav class="destinations" aria-label="Меню SUJET">
+        <a id="visit" href="../#premiere">САЙТ</a>
+        <a class="program-link" href="program/" aria-label="Программа вечера">ПРОГРАММА</a>
+        <a href="#selection" aria-current="page">БИЛЕТЫ</a>
+      </nav>
       <section id="listing" class="scene" aria-label="Миссия Метрополь">
         <header class="poster">
           <div class="date">
             <time datetime="2027-01-16T19:00:00+03:00">16 января 2027 · 19:00<span class="sr"> МСК</span></time>
             <p>Шаляпин Бар · Отель «Метрополь»</p>
           </div>
-          <a class="program-link" href="program/">
-            <svg viewBox="0 0 28 24" aria-hidden="true">
-              <g id="booklet">
-                <path d="M14 6Q9 2 2 4v15q7-2 12 2 5-4 12-2V4q-7-2-12 2Zm0 0v15"/>
-                <path d="M18 9q2-1 5-1m-5 5q2-1 5-1"/>
-                <path d="m8 7 1 3 2 1-2 1-1 3-1-3-2-1 2-1Z" stroke="none" fill="currentColor"/>
-              </g>
+          <a class="reservation" href="tel:+79859998009">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path id="handset" d="M5.2 2.8c.8-.5 1.8-.2 2.2.6l2 4.3c.3.6.1 1.3-.4 1.8l-1.6 1.3a15 15 0 0 0 5.8 5.8l1.3-1.6c.5-.5 1.2-.7 1.8-.4l4.3 2c.8.4 1.1 1.4.6 2.2l-1.1 1.7c-.6.9-1.7 1.4-2.8 1.2a19.2 19.2 0 0 1-15-15c-.2-1.1.3-2.2 1.2-2.8z"/>
             </svg>
-            Программа вечера
+            Бронь столов <strong>+7 985 999-80-09</strong>
           </a>
         </header>
-        <nav id="launch" aria-label="Главное меню" hidden>
-          <a class="gold-action" href="#tickets">
-            <svg viewBox="0 0 32 26" aria-hidden="true">
-              <g transform="rotate(-16 16 13)">
-                <path d="M3 5H29V10A3 3 0 0 0 29 16V21H3V16A3 3 0 0 0 3 10Z"/>
-                <path d="M21 5V21" stroke-dasharray="2 2"/>
-                <path d="m13 8 3.5 5-3.5 5-3.5-5Z" fill="currentColor" stroke="none"/>
-              </g>
-            </svg>
-            Выбрать билеты
-          </a>
-          <a id="visit" href="../#premiere">
-            <svg viewBox="0 0 32 26" aria-hidden="true">
-              <path d="M1 14Q16-3 31 14Q16 30 1 14Z"/>
-              <circle cx="16" cy="14" r="6"/>
-              <circle cx="16" cy="14" r="2.6" fill="currentColor" stroke="none"/>
-              <path d="M16 5V1M9 6.5 7 3M23 6.5 25 3"/>
-            </svg>
-            Открыть сайт
-          </a>
-          <p>Москва <span aria-hidden="true">♦</span> 18+</p>
-        </nav>
         <div class="selection" id="selection">
           <h2 id="heading">Выберите билет</h2>
           <div class="rates">
@@ -109,6 +88,12 @@
           </ul>
           <a class="gold-action" id="vip-choose" data-checkout="VIP билет">Выбрать VIP</a>
           <p class="delivery">Оплата через СБП · Билет на почту</p>
+          <a class="reservation" href="tel:+79859998009">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#handset"/>
+            </svg>
+            Бронь столов <strong>+7 985 999-80-09</strong>
+          </a>
           <p class="occasion">Миссия Метрополь · 16 января 2027, 19:00</p>
         </div>
       </section>
@@ -156,7 +141,11 @@
       <div>
         <h2 id="checkout-title">Выбор билетов</h2>
         <a class="program-link" href="program/">
-          <svg viewBox="0 0 28 24" aria-hidden="true"><use href="#booklet"/></svg>
+          <svg viewBox="0 0 28 24" aria-hidden="true">
+            <path d="M14 6Q9 2 2 4v15q7-2 12 2 5-4 12-2V4q-7-2-12 2Zm0 0v15"/>
+            <path d="M18 9q2-1 5-1m-5 5q2-1 5-1"/>
+            <path d="m8 7 1 3 2 1-2 1-1 3-1-3-2-1 2-1Z" stroke="none" fill="currentColor"/>
+          </svg>
           Программа вечера
         </a>
         <p id="test-warning" hidden>Реальное списание. Билет не даёт права на вход.</p>
