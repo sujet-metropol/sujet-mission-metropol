@@ -11,11 +11,11 @@
   <link rel="preload" as="image" href="stock.webp">
   <link rel="icon" href="../assets/premiere/icon.webp" type="image/webp">
   <link rel="stylesheet" href="../assets/premiere/premiere.css?v=18">
-  <link rel="stylesheet" href="tickets.css?v=7">
-  <script defer src="telegram.js?v=2"></script>
+  <link rel="stylesheet" href="tickets.css?v=8">
+  <script defer src="telegram.js?v=3"></script>
   <script defer src="event.js?v=3"></script>
   <script defer src="booking.js?v=6"></script>
-  <script defer src="invitations.js?v=2"></script>
+  <script defer src="invitations.js?v=3"></script>
   <script defer src="opening.js?v=1"></script>
 </head>
 <body id="box-office">
@@ -24,14 +24,36 @@
     <p id="closed">Выбор билетов сейчас недоступен. <a href="../#guests">Вернуться к приглашению</a></p>
     <div id="ticket" hidden>
       <p class="notice rehearsal" hidden>При оплате спишутся реальные деньги. Тестовые билеты не действуют на входе.</p>
-      <section id="listing" class="scene" aria-labelledby="heading">
+      <section id="listing" class="scene" aria-label="Миссия Метрополь">
         <header class="poster">
           <div class="date">
             <time datetime="2027-01-16T19:00:00+03:00">16 января 2027 · 19:00<span class="sr"> МСК</span></time>
             <p>Шаляпин Бар · Отель «Метрополь»</p>
           </div>
         </header>
-        <div class="selection">
+        <nav id="launch" aria-label="Главное меню" hidden>
+          <a class="gold-action" href="#tickets">
+            <svg viewBox="0 0 32 26" aria-hidden="true">
+              <g transform="rotate(-16 16 13)">
+                <path d="M3 5H29V10A3 3 0 0 0 29 16V21H3V16A3 3 0 0 0 3 10Z"/>
+                <path d="M21 5V21" stroke-dasharray="2 2"/>
+                <path d="m13 8 3.5 5-3.5 5-3.5-5Z" fill="currentColor" stroke="none"/>
+              </g>
+            </svg>
+            Выбрать билеты
+          </a>
+          <a id="visit" href="../#premiere" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 32 26" aria-hidden="true">
+              <path d="M1 14Q16-3 31 14Q16 30 1 14Z"/>
+              <circle cx="16" cy="14" r="6"/>
+              <circle cx="16" cy="14" r="2.6" fill="currentColor" stroke="none"/>
+              <path d="M16 5V1M9 6.5 7 3M23 6.5 25 3"/>
+            </svg>
+            Открыть сайт
+          </a>
+          <p>Москва <span aria-hidden="true">♦</span> 18+</p>
+        </nav>
+        <div class="selection" id="selection">
           <h2 id="heading">Выберите билет</h2>
           <div class="rates">
             <section id="single" data-price="7000" data-early="5000">

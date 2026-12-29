@@ -23,19 +23,20 @@
 
     const vip = document.getElementById('vip-view')
     const ticket = document.getElementById('ticket')
-    const inVip = () => !ticket.hidden && !vip.hidden
+    const launch = document.getElementById('launch')
+    const belowMenu = () => !ticket.hidden && launch.hidden
     const openDialog = () => document.querySelector('dialog[open]')
     function syncBack() {
-      if (openDialog() || inVip()) app.BackButton.show()
+      if (openDialog() || belowMenu()) app.BackButton.show()
       else app.BackButton.hide()
     }
     app.BackButton.onClick(() => {
       const dialog = openDialog()
       if (dialog) dialog.close()
-      else if (inVip()) location.hash = '#tickets'
+      else if (belowMenu()) location.hash = vip.hidden ? '#menu' : '#tickets'
     })
     const observer = new MutationObserver(syncBack)
-    for (const layer of document.querySelectorAll('dialog, #vip-view')) {
+    for (const layer of document.querySelectorAll('dialog, #vip-view, #launch')) {
       observer.observe(layer, { attributeFilter: ['open', 'hidden'] })
     }
     syncBack()
@@ -44,7 +45,7 @@
     // open its payment link from Telegram's webview.
     const fallback = document.getElementById('standalone')
     fallback.querySelector('span').textContent = 'Открыть TicketCode в браузере'
-    for (const link of [fallback, ...document.querySelectorAll('footer a')]) {
+    for (const link of [fallback, document.getElementById('visit'), ...document.querySelectorAll('footer a')]) {
       link.addEventListener('click', event => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
         app.openLink(link.href)

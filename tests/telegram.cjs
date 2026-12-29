@@ -28,15 +28,19 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
     openLink: url => links.push(url),
     BackButton: back
   }
-  const vip = { hidden: true, querySelector: () => ({ focus() {} }) }
-  const listing = { querySelectorAll: () => [], querySelector: () => ({ focus() {} }) }
+  const layer = (hidden = false) => ({ hidden, querySelector: () => ({ focus() {} }) })
+  const vip = layer(true)
+  const menu = layer(true)
+  const selection = layer()
+  const listing = { ...layer(), querySelectorAll: () => [] }
   const dialog = { open: false, close() { this.open = false } }
   const standalone = {
     href: 'https://ticketcode.ru/embed/cmy7fdb9t0388mi0q6ia8x2s3',
     querySelector: () => ({}),
     addEventListener(name, fn) { this[name] = fn }
   }
-  const elements = { listing, 'vip-view': vip, ticket: { hidden: false }, standalone }
+  const visit = { ...standalone, href: 'https://sujet.live/#premiere' }
+  const elements = { listing, 'vip-view': vip, ticket: { hidden: false }, standalone, visit, launch: menu, selection }
   let script, refresh
   const document = {
     head: { append(node) { script = node } },
@@ -56,7 +60,7 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
   runInNewContext(load('telegram.js'), context)
   runInNewContext(load('invitations.js'), context)
   return {
-    events, links, location, script, vip, listing, dialog, back, standalone,
+    events, links, location, script, vip, listing, dialog, back, standalone, visit, menu, selection,
     connect() { window.Telegram = { WebApp: app }; script.onload() },
     refresh() { listeners.hashchange(); refresh() }
   }
@@ -67,6 +71,35 @@ test('ordinary web visits, including VIP, do not request the Telegram SDK', () =
     const page = launch({ hash, search: '' })
     assert.equal(page.script, undefined)
     assert.equal(page.vip.hidden, hash !== '#vip')
+    assert.ok(page.menu.hidden && !page.selection.hidden)
+  }
+})
+
+test('Telegram starts at the entrance and opens the full site only on a user click', () => {
+  for (const search of ['?telegram=1', '']) {
+    const page = launch({ search })
+    assert.ok(!page.menu.hidden && page.selection.hidden && page.vip.hidden)
+    page.connect()
+    assert.ok(!page.back.visible)
+    assert.deepEqual(page.links, [])
+    page.visit.click({ button: 0, preventDefault() {} })
+    assert.deepEqual(page.links, ['https://sujet.live/#premiere'])
+    assert.ok(!page.menu.hidden)
+  }
+  assert.match(load('index.html'), /id="visit" href="\.\.\/#premiere"/)
+})
+
+test('menu choice and direct ticket links both show the list with Back to the menu', () => {
+  const entrance = launch()
+  entrance.location.hash = '#tickets'
+  for (const page of [entrance, launch({ search: '?telegram=1&tgWebAppStartParam=tickets' })]) {
+    page.connect()
+    page.refresh()
+    assert.ok(page.menu.hidden && !page.selection.hidden && !page.listing.hidden)
+    assert.ok(page.back.visible)
+    page.back.press()
+    page.refresh()
+    assert.ok(!page.menu.hidden && page.selection.hidden && !page.back.visible)
   }
 })
 
@@ -91,7 +124,10 @@ test('native Back closes checkout, then returns from VIP to all tickets', () => 
   assert.ok(!page.dialog.open && !page.vip.hidden)
   page.back.press()
   page.refresh()
-  assert.ok(!page.listing.hidden && !page.back.visible)
+  assert.ok(!page.listing.hidden && !page.selection.hidden && page.back.visible)
+  page.back.press()
+  page.refresh()
+  assert.ok(!page.menu.hidden && !page.back.visible)
 })
 
 test('the fallback opens only the original event, after a click', () => {

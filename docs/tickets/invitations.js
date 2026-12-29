@@ -1,26 +1,39 @@
 (() => {
   if (document.getElementById('ticket').hidden) return
   const listing = document.getElementById('listing')
+  const launch = document.getElementById('launch')
+  const selection = document.getElementById('selection')
   const vip = document.getElementById('vip-view')
   const vipLink = listing.querySelector('a[href="#vip"]')
   const back = vip.querySelector('.all-tickets')
   // Telegram supplies the launch destination in the query and its own data
   // in the fragment. Explicit navigation always overrides the launch view.
-  const startVip = new URLSearchParams(location.search).get('tgWebAppStartParam') === 'vip'
+  const miniApp = document.documentElement.dataset.miniApp === 'true'
+  const start = new URLSearchParams(location.search).get('tgWebAppStartParam')
 
   function showInvitation(event) {
-    const isVip = location.hash === '#vip' || (startVip && location.hash !== '#tickets')
+    const hash = location.hash.slice(1)
+    const view = ['menu', 'tickets', 'vip'].includes(hash) ? hash : start
+    const isVip = view === 'vip'
+    const isMenu = miniApp && !isVip && view !== 'tickets'
+    const fromVip = !vip.hidden
     vip.hidden = !isVip
     listing.hidden = isVip
-    if (event) (isVip ? back : vipLink).focus({ preventScroll: true })
+    launch.hidden = !isMenu
+    selection.hidden = isMenu
+    if (event) {
+      const target = isVip ? back : isMenu ? launch.querySelector('a') :
+        fromVip ? vipLink : selection.querySelector('button')
+      target.focus({ preventScroll: true })
+    }
     window.scrollTo(0, 0)
   }
   showInvitation()
   window.addEventListener('hashchange', showInvitation)
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !vip.hidden && !document.querySelector('dialog[open]')) {
-      location.hash = '#tickets'
-    }
+    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return
+    if (!vip.hidden) location.hash = '#tickets'
+    else if (miniApp && launch.hidden) location.hash = '#menu'
   })
 
   for (const button of listing.querySelectorAll('button[aria-controls]')) {
