@@ -11,14 +11,14 @@ MENU = {
     "/site": ("САЙТ", "https://sujet.live/", "Откройте сайт вечера SUJET «Миссия Метрополь»."),
     "/program": ("ПРОГРАММА", "https://sujet.live/tickets/program/",
                  "16 января · Шаляпин Бар, отель «Метрополь»\nСбор гостей в 19:00, начало программы в 20:00."),
-    "/tickets": ("БИЛЕТЫ", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets",
+    "/tickets": ("БИЛЕТЫ", "https://sujet.live/tickets/",
                  "Выберите билеты на вечер «Миссия Метрополь»."),
 }
 
 
 def button(command):
     label, url, _ = MENU[command]
-    return {"text": label, "web_app": {"url": url}}
+    return {"text": label, "url": url}
 
 
 def reply(update):
@@ -34,13 +34,11 @@ def reply(update):
         response["text"] = (
             "Добро пожаловать на вечер SUJET «Миссия Метрополь»!\n"
             "16 января · 19:00 · Шаляпин Бар\n\n"
-            f"Бронирование столов · {PHONE}"
+            f"Бронирование столов · {PHONE}\n\n"
+            "Сайт, программа вечера и билеты — в меню рядом с полем сообщения."
         )
-        response["reply_markup"] = {
-            "keyboard": [[button(item)] for item in MENU],
-            "resize_keyboard": True,
-            "is_persistent": True,
-        }
+        # Retire the persistent Mini App keyboard in returning guests' chats.
+        response["reply_markup"] = {"remove_keyboard": True}
     elif text == BOOKING or command == "/table":
         response["text"] = f"Для бронирования депозитного стола позвоните по номеру\n{PHONE}"
     elif command in MENU:
@@ -48,10 +46,11 @@ def reply(update):
         response["reply_markup"] = {"inline_keyboard": [[button(command)]]}
     elif command == "/help":
         response["text"] = (
-            "Нажмите «САЙТ», «ПРОГРАММА» или «БИЛЕТЫ» под полем сообщения.\n\n"
+            "В меню рядом с полем сообщения выберите «САЙТ», «ПРОГРАММА» или «БИЛЕТЫ».\n\n"
             "/table — узнать телефон для бронирования стола\n"
-            "/start — вернуть кнопки"
+            "/start — вернуться к приветствию"
         )
+        response["reply_markup"] = {"remove_keyboard": True}
     else:
         return None
     return response

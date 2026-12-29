@@ -1,0 +1,42 @@
+name: Publish SUJET Telegram bot
+
+on:
+  push:
+    branches: [main]
+    paths: ['bot/telegram_bot.py']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sujet-bot
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: sujet-live
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test bot replies and menu settings
+        run: python3 -m unittest discover -s tests -p test_bot.py
+      - name: Publish the current main bot and check all replies on FirstVDS
+        env:
+          DEPLOY_KEY: ${{ secrets.SUJET_BOT_PUBLISH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/sujet-bot-key.XXXXXXXX")
+          trap 'unlink "$key"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          unset DEPLOY_KEY
+          echo 'sujet.live ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakKql8VN8NjiulS9n3gPGV7VtOVbH2+E2cjtlihuHr' > "$RUNNER_TEMP/sujet-bot-host"
+          ssh -4 -nT -F /dev/null -i "$key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/sujet-bot-host" \
+            -o ConnectTimeout=20 -o ConnectionAttempts=3 -o ServerAliveInterval=30 \
+            sujet-bot-publish@sujet.live publish

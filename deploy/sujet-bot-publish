@@ -1,0 +1,113 @@
+#!/usr/bin/python3 -I
+"""FirstVDS forced command. Install only the public bot file from main."""
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from http.client import HTTPSConnection
+
+USER = "sujet-bot-publish"
+REPO = "sujet-metropol/sujet-mission-metropol"
+BOT = Path("/opt/sujet-bot/telegram_bot.py")
+CREDENTIAL = Path("/etc/sujet-bot/webhook")
+COMMANDS = ("/start", "/site", "/program", "/tickets", "/table", "Забронировать стол", "/help")
+
+
+def fetch():
+    # No path, URL, source or ref is accepted from the SSH client. Keep network
+    # tools and the syntax check unprivileged. Never import bot code as root.
+    def run(*args, data=b""):
+        return subprocess.run(
+            ["/usr/sbin/runuser", "-u", USER, "--", *args], input=data, timeout=45,
+            check=True, stdout=subprocess.PIPE, cwd="/", env={"PATH": "/usr/bin:/bin"}
+        ).stdout
+
+    commit = run("/usr/bin/git", "ls-remote", "--exit-code",
+                 f"https://github.com/{REPO}.git", "refs/heads/main").decode().split()[0]
+    if not re.fullmatch(r"[a-f0-9]{40}", commit):
+        raise ValueError("Unexpected main revision")
+    source = run("/usr/bin/curl", "-qfsS", "--retry", "2", "--max-time", "12",
+                 "--max-filesize", "131072", f"https://raw.githubusercontent.com/{REPO}/{commit}/bot/telegram_bot.py")
+    if not 0 < len(source) <= 131072:
+        raise ValueError("Unexpected bot file length")
+    run("/usr/bin/python3", "-I", "-c", "import sys; compile(sys.stdin.buffer.read(), 'telegram_bot.py', 'exec')",
+        data=source)
+    return commit, source
+
+
+def check():
+    secret = CREDENTIAL.read_text().split()[1]
+    result = {}
+    for command in COMMANDS:
+        # A simulated HTTPS update exercises nginx and the live service without
+        # asking Telegram to deliver the reply. Never accept a caller's chat ID.
+        update = {"message": {"date": int(time.time()), "chat": {"type": "private", "id": 1}, "text": command}}
+        connection = HTTPSConnection("sujet.live", timeout=5)
+        try:
+            connection.request("POST", "/telegram/updates", json.dumps(update).encode(),
+                               {"Content-Type": "application/json", "X-Telegram-Bot-Api-Secret-Token": secret})
+            response = connection.getresponse()
+            if response.status != 200:
+                raise ValueError(f"Webhook HTTP {response.status}")
+            reply = json.loads(response.read(65536))
+        finally:
+            connection.close()
+        if reply.get("method") != "sendMessage" or reply.get("chat_id") != 1 or not reply.get("text"):
+            raise ValueError("Unexpected webhook response")
+        result[command] = reply
+    return result
+
+
+def install(source):
+    with tempfile.NamedTemporaryFile(dir=BOT.parent, delete=False) as file:
+        path = Path(file.name)
+        file.write(source)
+    try:
+        path.chmod(0o644)
+        path.replace(BOT)
+    finally:
+        path.unlink(missing_ok=True)
+    subprocess.run(["/usr/bin/systemctl", "restart", "sujet-bot.service"], check=True, timeout=30)
+    for attempt in range(10):
+        try:
+            return check()
+        except (OSError, ValueError):
+            if attempt == 9:
+                raise
+            time.sleep(.3)
+
+
+def publish():
+    commit, source = fetch()
+    previous = BOT.read_bytes()
+    if source == previous:
+        check()
+    else:
+        try:
+            install(source)
+        except Exception:
+            install(previous)
+            raise
+    print(f"Verified @SujetLiveBot for main {commit}")
+
+
+if __name__ == "__main__":
+    if os.geteuid() != 0:
+        command = os.environ.get("SSH_ORIGINAL_COMMAND")
+        if command not in ("check", "publish"):
+            raise SystemExit("Only check and publish are supported")
+        os.execv("/usr/bin/sudo", ["sudo", "-n", "/usr/local/sbin/sujet-bot-publish", command])
+    if len(sys.argv) != 2 or sys.argv[1] not in ("check", "publish"):
+        raise SystemExit("Specify check or publish")
+    os.umask(0o077)
+    with (BOT.parent / ".publish.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if sys.argv[1] == "publish":
+            publish()
+        else:
+            print(json.dumps(check(), ensure_ascii=False))

@@ -44,7 +44,6 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
   const siteLink = (href, textContent, className) => ({
     ...standalone, href, textContent, setAttribute() {}, classList: { contains: name => name === className }
   })
-  const visit = siteLink('https://sujet.live/#premiere', 'Открыть сайт')
   const invite = siteLink('https://sujet.live/#guests', 'К приглашению')
   const tour = siteLink('https://sujet.live/tour/', 'Виртуальный тур')
   const program = siteLink('https://sujet.live/tickets/program/', 'Программа вечера', 'program-link')
@@ -59,7 +58,7 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
     querySelector(selector) { return selector === 'button' ? exit : this.frame }
   }
   const elements = { listing, 'vip-view': vip, ticket: { hidden: false }, standalone,
-    visit, selection, 'site-view': site,
+    selection, 'site-view': site,
     checkout: dialog, choose: { click: () => dialog.showModal() } }
   let script
   const observers = new Set()
@@ -69,7 +68,7 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
     documentElement: { dataset: {} },
     getElementById: id => elements[id],
     querySelector: selector => selector === 'dialog[open]' ? [dialog, site].find(d => d.open) : null,
-    querySelectorAll: selector => selector === 'footer a, .program-link' ? [invite, tour, program] : [dialog, site, vip],
+    querySelectorAll: selector => selector === 'footer a, .program-link' ? [invite, tour, program] : selector === '.program-link' ? [program] : [dialog, site, vip],
     addEventListener: on
   }
   class MutationObserver {
@@ -81,7 +80,7 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
   runInNewContext(load('telegram.js'), context)
   runInNewContext(load('invitations.js'), context)
   return {
-    events, links, location, script, vip, listing, dialog, back, standalone, visit, selection,
+    events, links, location, script, vip, listing, dialog, back, standalone, selection,
     site, exit, app, tour, invite, program,
     connect() { window.Telegram = { WebApp: app }; script.onload() },
     refresh() { listeners.hashchange(); for (const refresh of observers) refresh() }
@@ -92,8 +91,7 @@ test('ordinary web visits, including VIP, do not request the Telegram SDK', () =
   for (const hash of ['', '#vip', '#tickets']) {
     const page = launch({ hash, search: '' })
     assert.equal(page.script, undefined)
-    assert.equal(page.visit.click, undefined)
-    assert.equal(page.program.click, undefined)
+    assert.equal(typeof page.program.click, 'function')
     assert.equal(page.tour.click, undefined)
     assert.equal(page.vip.hidden, hash !== '#vip')
     assert.ok(!page.selection.hidden)
@@ -108,10 +106,10 @@ test('Telegram opens SUJET inside the app and native Back returns directly to ti
     assert.ok(!page.back.visible)
     assert.equal(page.site.frame, null)
     let prevented = false
-    page.visit.click({ button: 0, preventDefault() { prevented = true } })
+    page.invite.click({ button: 0, preventDefault() { prevented = true } })
     page.refresh()
     assert.ok(prevented && page.site.open && page.back.visible)
-    assert.equal(page.site.frame.src, 'https://sujet.live/#premiere')
+    assert.equal(page.site.frame.src, 'https://sujet.live/#guests')
     assert.equal(page.app.isVerticalSwipesEnabled, false)
     page.back.press()
     page.refresh()
@@ -121,14 +119,13 @@ test('Telegram opens SUJET inside the app and native Back returns directly to ti
     assert.ok(page.app.isVerticalSwipesEnabled)
     assert.deepEqual(page.links, [])
   }
-  assert.match(load('index.html'), /id="visit" href="\.\.\/#premiere">/)
 })
 
-test('website, invitation and tour share an in-app return button with or without the SDK', () => {
+test('invitation and tour share an in-app return button with or without the SDK', () => {
   for (const connected of [false, true]) {
     const page = launch()
     if (connected) page.connect()
-    for (const link of [page.visit, page.invite, page.tour]) {
+    for (const link of [page.invite, page.tour]) {
       link.click({ button: 0, preventDefault() {} })
       assert.equal(page.site.frame.src, link.href)
       page.exit.click()
@@ -143,16 +140,27 @@ test('website, invitation and tour share an in-app return button with or without
 test('the Mini App links to the January evening program before and during checkout', () => {
   const html = load('index.html')
   const link = /class="program-link" href="program\/".*?Программа вечера/s
-  const nav = html.match(/<nav class="destinations".*?<\/nav>/s)[0]
-  assert.deepEqual([...nav.matchAll(/href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([, url, text]) => [url, text]), [
-    ['../#premiere', 'САЙТ'], ['program/', 'ПРОГРАММА'], ['#selection', 'БИЛЕТЫ']
-  ])
+  assert.doesNotMatch(html, /class="destinations"|id="visit"/)
+  const poster = html.match(/<header class="poster">.*?<\/header>/s)[0]
+  assert.match(poster, link)
+  assert.match(poster, /Программа вечера\s*<\/a>\s*<a class="reservation" href="tel:\+79859998009">/)
   assert.match(html.match(/<dialog id="checkout".*?<\/dialog>/s)[0], link)
   const program = load('program/index.html')
   assert.match(program, /<h1>Программа вечера<\/h1>/)
   assert.deepEqual([...program.matchAll(/<li><time datetime="([^"]+)">/g)].map(match => match[1]), [
     '2027-01-16T19:00:00+03:00', '2027-01-16T20:00:00+03:00', '2027-01-17T03:00:00+03:00'
   ])
+})
+
+test('the normal website keeps an open checkout behind the evening program', () => {
+  const page = launch({ search: '', hash: '' })
+  page.dialog.open = true
+  page.program.click({ button: 0, preventDefault() {} })
+  assert.ok(page.site.open)
+  assert.equal(page.site.frame.src, page.program.href)
+  page.exit.click()
+  assert.ok(page.dialog.open && !page.site.open)
+  assert.equal(page.location.hash, '')
 })
 
 test('the program returns to the same ticket list or open checkout, including VIP', () => {

@@ -1,23 +1,22 @@
 // The ticket page works independently of Telegram and its SDK. Only load
 // the bridge for a Mini App launch, including a reload after in-app navigation.
 (() => {
-  const miniApp = new URLSearchParams(location.search).get('telegram') === '1'
-  if (!miniApp && !new URLSearchParams(location.hash.slice(1)).has('tgWebAppVersion')) return
-  document.documentElement.dataset.miniApp = 'true'
+  const miniApp = new URLSearchParams(location.search).get('telegram') === '1' ||
+    new URLSearchParams(location.hash.slice(1)).has('tgWebAppVersion')
 
-  // Keep the Telegram session and checkout in this document. The invitation,
-  // tour and program share a full-screen view with an always visible way back.
+  // Open the program above the current ticket or order in every browser.
+  // Older Telegram links also keep the invitation and venue tour inside the app.
   const site = document.getElementById('site-view')
   if (site.showModal) {
-    const visit = document.getElementById('visit')
-    for (const link of [visit, ...document.querySelectorAll('footer a, .program-link')]) {
+    const links = miniApp ? 'footer a, .program-link' : '.program-link'
+    for (const link of document.querySelectorAll(links)) {
       link.setAttribute('aria-haspopup', 'dialog')
       link.addEventListener('click', event => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
         event.preventDefault()
         const frame = document.createElement('iframe')
         frame.id = 'sujet-site'
-        frame.title = link === visit ? 'Миссия Метрополь' : link.ariaLabel || link.textContent.trim()
+        frame.title = link.textContent.trim()
         frame.allow = 'autoplay; fullscreen'
         frame.referrerPolicy = 'no-referrer'
         frame.src = link.href
@@ -34,6 +33,8 @@
     site.querySelector('button').addEventListener('click', () => site.close())
   }
 
+  if (!miniApp) return
+  document.documentElement.dataset.miniApp = 'true'
   const sdk = document.createElement('script')
   sdk.src = 'https://telegram.org/js/telegram-web-app.js?65'
   sdk.onload = () => {
