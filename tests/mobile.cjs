@@ -302,12 +302,16 @@ async function check(browser) {
   await showPoster('#guests')
   await checkCopy('.attire')
   await checkIdle(['.bows img'], '.goodnight')
-  const links = await page.$$eval('.company a', els => els.map(el => {
+  const links = await page.$$eval('.company a:not([hidden])', els => els.map(el => {
     const r = el.getBoundingClientRect()
-    return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight &&
+    const reachable = r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight &&
       el.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2))
+    return reachable ? el.getAttribute('href') : null
   }))
-  assert.deepEqual(links, [true, true, true, true], 'Replay, virtual tour, map and calendar must all be reachable')
+  assert.deepEqual(links, [
+    '#intro', 'tour/index.html', 'tickets/', 'https://yandex.ru/maps/-/CHeteWL4', 'assets/sujet.ics?v=2',
+    'https://www.instagram.com/sujet_official?jplx=b2k3OHJnbTYyYm52', 'https://t.me/SUJET_official',
+  ], 'All invitation links must be reachable')
   // The final lid must obscure the entire logo before the glint can appear.
   await page.waitForFunction(() => {
     const lid = document.querySelector('.opening.ink-move')
@@ -345,6 +349,7 @@ async function check(browser) {
   await page.waitForFunction(() => innerWidth > innerHeight)
   await showPoster('#guests')
   await checkCopy('.goodnight')
+  await checkCopy('.socials')
   assert.deepEqual(errors, [])
 }
 
