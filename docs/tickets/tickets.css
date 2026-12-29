@@ -86,7 +86,7 @@ main {width:min(100%,500px);min-width:0}
   height:14.5cqw;min-height:44px;background-size:106.27% 750.9%;background-position:50% 96.23%;
   font:bold 6.5cqw/1 var(--type);letter-spacing:-.025em;color:#031f16;
 }
-.gold-action::after,.all-tickets::before {
+.gold-action::after,.all-tickets::before,#visit::after {
   content:"";width:1.15em;height:.65em;background:currentColor;
   clip-path:polygon(0 44%,87% 44%,67% 7%,73% 0,100% 50%,73% 100%,67% 93%,87% 56%,0 56%);
 }
@@ -228,10 +228,6 @@ main:has(#launch:not([hidden])) footer {display:none}
   background:linear-gradient(155deg,#185443ab,#00170fdd 75%);
   box-shadow:inset 0 0 0 3px #041e18,inset 0 0 0 4px #dca35c94,0 1.1cqw 1.5cqw #0006;
 }
-#visit::after {
-  content:"";width:.69em;aspect-ratio:1;background:currentColor;
-  clip-path:polygon(10% 0,100% 0,100% 90%,90% 90%,90% 17%,7% 100%,0 93%,83% 10%,10% 10%);
-}
 #launch p {
   display:flex;align-items:center;justify-content:center;gap:.8em;
   margin-top:5.5cqw;color:#f1d7a4;font-size:max(14px,4cqw);
@@ -252,6 +248,27 @@ main:has(#launch:not([hidden])) footer {display:none}
     min-height:calc(var(--tg-viewport-stable-height,100svh) - var(--inset-top,env(safe-area-inset-top)) - max(22px,var(--inset-bottom,env(safe-area-inset-bottom))));
   }
 }
+
+/* Let the site own its scroll area. The return action never covers the film or tour. */
+#site-view {
+  margin:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;
+  padding:var(--inset-top,env(safe-area-inset-top)) var(--inset-right,env(safe-area-inset-right))
+    var(--inset-bottom,env(safe-area-inset-bottom)) var(--inset-left,env(safe-area-inset-left));
+  background:#0b3027;border:0;color:#ffe2a0;
+}
+#site-view[open] {display:grid;grid-template-rows:minmax(0,1fr) auto}
+#site-view::backdrop {background:#0b3027}
+#sujet-site {
+  width:100%;height:100%;border:0;display:block;
+  background:#031b16 url(../assets/premiere/icon.webp) center / 72px no-repeat;
+}
+#site-view button {
+  display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;
+  color:inherit;background:transparent;border:0;border-top:1px solid #deb66970;
+  font:700 16px/1.3 Body,sans-serif;cursor:pointer;outline-offset:-4px;
+}
+#site-view button:active {background:#164335}
+#site-view svg {width:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 
 /* Standard ticket details and the shared TicketCode dialog. */
 .details {
@@ -342,7 +359,7 @@ html[data-telegram] {
   min-height:var(--tg-viewport-stable-height,100svh);
   padding:var(--inset-top) var(--inset-right) max(22px,var(--inset-bottom)) var(--inset-left);
 }
-[data-telegram] #checkout {
+[data-telegram] :is(#checkout,#site-view) {
   height:var(--tg-viewport-height,100dvh);max-height:100dvh;
   padding:var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset-left);
 }

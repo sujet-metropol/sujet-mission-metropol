@@ -5,6 +5,34 @@
   if (!miniApp && !new URLSearchParams(location.hash.slice(1)).has('tgWebAppVersion')) return
   document.documentElement.dataset.miniApp = 'true'
 
+  // Keep the Telegram session and checkout in this document. The invitation
+  // and tour share a single, full-screen view with an always visible way back.
+  const site = document.getElementById('site-view')
+  if (site.showModal) {
+    const visit = document.getElementById('visit')
+    for (const link of [visit, ...document.querySelectorAll('footer a')]) {
+      link.setAttribute('aria-haspopup', 'dialog')
+      link.addEventListener('click', event => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        const frame = document.createElement('iframe')
+        frame.id = 'sujet-site'
+        frame.title = link === visit ? 'Миссия Метрополь' : link.textContent.trim()
+        frame.allow = 'autoplay; fullscreen'
+        frame.referrerPolicy = 'no-referrer'
+        frame.src = link.href
+        site.prepend(frame)
+        site.showModal()
+      })
+    }
+    site.querySelector('button').addEventListener('click', () => site.close())
+    site.addEventListener('close', () => {
+      // Stop the film and release the site's animation resources on every exit.
+      site.querySelector('iframe')?.remove()
+      location.hash = '#tickets'
+    })
+  }
+
   const sdk = document.createElement('script')
   sdk.src = 'https://telegram.org/js/telegram-web-app.js?65'
   sdk.onload = () => {
@@ -30,6 +58,15 @@
       if (openDialog() || belowMenu()) app.BackButton.show()
       else app.BackButton.hide()
     }
+    // Let visitors scroll the long invitation without minimizing Telegram.
+    if (supports('7.7') && app.isVerticalSwipesEnabled) {
+      const syncSwipes = () => {
+        if (site.open) app.disableVerticalSwipes()
+        else app.enableVerticalSwipes()
+      }
+      new MutationObserver(syncSwipes).observe(site, { attributeFilter: ['open'] })
+      if (site.open) syncSwipes()
+    }
     app.BackButton.onClick(() => {
       const dialog = openDialog()
       if (dialog) dialog.close()
@@ -45,13 +82,11 @@
     // open its payment link from Telegram's webview.
     const fallback = document.getElementById('standalone')
     fallback.querySelector('span').textContent = 'Открыть TicketCode в браузере'
-    for (const link of [fallback, document.getElementById('visit'), ...document.querySelectorAll('footer a')]) {
-      link.addEventListener('click', event => {
-        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
-        app.openLink(link.href)
-        event.preventDefault()
-      })
-    }
+    fallback.addEventListener('click', event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      app.openLink(fallback.href)
+      event.preventDefault()
+    })
   }
   document.head.append(sdk)
 })()

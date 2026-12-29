@@ -19,6 +19,9 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
   }
   const app = {
     platform: 'android',
+    isVerticalSwipesEnabled: true,
+    disableVerticalSwipes() { this.isVerticalSwipesEnabled = false },
+    enableVerticalSwipes() { this.isVerticalSwipesEnabled = true },
     isVersionAtLeast: min => String(version).localeCompare(min, 'en', { numeric: true }) >= 0,
     ready: () => events.push('ready'),
     expand: () => events.push('expand'),
@@ -39,21 +42,35 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
     querySelector: () => ({}),
     addEventListener(name, fn) { this[name] = fn }
   }
-  const visit = { ...standalone, href: 'https://sujet.live/#premiere' }
-  const elements = { listing, 'vip-view': vip, ticket: { hidden: false }, standalone, visit, launch: menu, selection }
-  let script, refresh
+  const siteLink = (href, textContent) => ({ ...standalone, href, textContent, setAttribute() {} })
+  const visit = siteLink('https://sujet.live/#premiere', 'Открыть сайт')
+  const invite = siteLink('https://sujet.live/#guests', 'К приглашению')
+  const tour = siteLink('https://sujet.live/tour/', 'Виртуальный тур')
+  const exit = { addEventListener(name, fn) { this[name] = fn } }
+  const site = {
+    open: false, frame: null,
+    prepend(node) { this.frame = node },
+    showModal() { this.open = true },
+    close() { this.open = false; this.closed() },
+    addEventListener(name, fn) { if (name === 'close') this.closed = fn },
+    querySelector(selector) { return selector === 'button' ? exit : this.frame }
+  }
+  const elements = { listing, 'vip-view': vip, ticket: { hidden: false }, standalone,
+    visit, launch: menu, selection, 'site-view': site }
+  let script
+  const observers = new Set()
   const document = {
     head: { append(node) { script = node } },
-    createElement: () => ({}),
+    createElement: tag => tag === 'iframe' ? { remove() { site.frame = null } } : {},
     documentElement: { dataset: {} },
     getElementById: id => elements[id],
-    querySelector: selector => selector === 'dialog[open]' && dialog.open ? dialog : null,
-    querySelectorAll: selector => selector.includes('dialog') ? [dialog, vip] : [],
+    querySelector: selector => selector === 'dialog[open]' ? [dialog, site].find(d => d.open) : null,
+    querySelectorAll: selector => selector === 'footer a' ? [invite, tour] : [dialog, site, vip, menu],
     addEventListener: on
   }
   class MutationObserver {
-    constructor(callback) { refresh = callback }
-    observe() {}
+    constructor(callback) { this.callback = callback }
+    observe() { observers.add(this.callback) }
   }
   const window = { addEventListener: on, scrollTo() {} }
   const context = { window, location, document, URLSearchParams, MutationObserver }
@@ -61,8 +78,9 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
   runInNewContext(load('invitations.js'), context)
   return {
     events, links, location, script, vip, listing, dialog, back, standalone, visit, menu, selection,
+    site, exit, app, tour, invite,
     connect() { window.Telegram = { WebApp: app }; script.onload() },
-    refresh() { listeners.hashchange(); refresh() }
+    refresh() { listeners.hashchange(); for (const refresh of observers) refresh() }
   }
 }
 
@@ -70,23 +88,51 @@ test('ordinary web visits, including VIP, do not request the Telegram SDK', () =
   for (const hash of ['', '#vip', '#tickets']) {
     const page = launch({ hash, search: '' })
     assert.equal(page.script, undefined)
+    assert.equal(page.visit.click, undefined)
+    assert.equal(page.tour.click, undefined)
     assert.equal(page.vip.hidden, hash !== '#vip')
     assert.ok(page.menu.hidden && !page.selection.hidden)
   }
 })
 
-test('Telegram starts at the entrance and opens the full site only on a user click', () => {
+test('Telegram opens SUJET inside the app and native Back returns directly to tickets', () => {
   for (const search of ['?telegram=1', '']) {
     const page = launch({ search })
     assert.ok(!page.menu.hidden && page.selection.hidden && page.vip.hidden)
     page.connect()
     assert.ok(!page.back.visible)
+    assert.equal(page.site.frame, null)
+    let prevented = false
+    page.visit.click({ button: 0, preventDefault() { prevented = true } })
+    page.refresh()
+    assert.ok(prevented && page.site.open && page.back.visible)
+    assert.equal(page.site.frame.src, 'https://sujet.live/#premiere')
+    assert.equal(page.app.isVerticalSwipesEnabled, false)
+    page.back.press()
+    page.refresh()
+    assert.equal(page.location.hash, '#tickets')
+    assert.ok(!page.site.open && page.menu.hidden && !page.selection.hidden && !page.listing.hidden)
+    assert.equal(page.site.frame, null)
+    assert.ok(page.app.isVerticalSwipesEnabled)
     assert.deepEqual(page.links, [])
-    page.visit.click({ button: 0, preventDefault() {} })
-    assert.deepEqual(page.links, ['https://sujet.live/#premiere'])
-    assert.ok(!page.menu.hidden)
   }
-  assert.match(load('index.html'), /id="visit" href="\.\.\/#premiere"/)
+  assert.match(load('index.html'), /id="visit" href="\.\.\/#premiere">/)
+})
+
+test('website, invitation and tour share an in-app return button with or without the SDK', () => {
+  for (const connected of [false, true]) {
+    const page = launch()
+    if (connected) page.connect()
+    for (const link of [page.visit, page.invite, page.tour]) {
+      link.click({ button: 0, preventDefault() {} })
+      assert.equal(page.site.frame.src, link.href)
+      page.exit.click()
+      page.refresh()
+      assert.ok(!page.site.open && !page.site.frame)
+      assert.equal(page.location.hash, '#tickets')
+      assert.deepEqual(page.links, [])
+    }
+  }
 })
 
 test('menu choice and direct ticket links both show the list with Back to the menu', () => {

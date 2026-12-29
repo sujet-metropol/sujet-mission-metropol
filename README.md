@@ -24,7 +24,7 @@ Push changes in `docs/` to `main` to update both sujet.live and GitHub Pages. Th
 
 Telegram shows the native SUJET monogram on emerald while the page loads. The Mini App then reuses the site's animated fan and eye for a short silent opening. A tap anywhere skips it. Reduced motion and data saver bypass it. Keep the renderer URLs in `docs/tickets/opening.js` in sync with `docs/index.html`.
 
-After the opening, «Выбрать билеты» shows the ticket list within the Mini App. «Открыть сайт» opens the main invitation at `#premiere` to skip a second intro. Telegram’s Back button dismisses a dialog first, then leads from VIP to tickets and from tickets to the entrance. Ordinary web visits to `/tickets/` continue straight to the list.
+After the opening, «Выбрать билеты» shows the ticket list within the Mini App. «Открыть сайт» loads the main invitation at `#premiere` in a full-screen frame inside Telegram, skipping a second intro. The website and virtual tour share a persistent «К билетам» button. Both this control and Telegram’s native Back button unload the frame and return directly to the ticket list. Back from the list leads to the entrance. Ordinary web visits to `/tickets/` continue straight to the list.
 
 The Mini App uses the same event, ticket page and checkout as the website. If the bank link cannot open inside Telegram, the link at the bottom of checkout opens the event in a browser. Guests may need to select their tickets again there. No bot token or webhook is needed for these launch links. The page uses the start parameter only to choose a view and does not populate buyer details from Telegram.
 

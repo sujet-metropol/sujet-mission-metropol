@@ -11,10 +11,10 @@
   <link rel="preload" as="image" href="stock.webp">
   <link rel="icon" href="../assets/premiere/icon.webp" type="image/webp">
   <link rel="stylesheet" href="../assets/premiere/premiere.css?v=18">
-  <link rel="stylesheet" href="tickets.css?v=8">
-  <script defer src="telegram.js?v=3"></script>
+  <link rel="stylesheet" href="tickets.css?v=9">
+  <script defer src="telegram.js?v=4"></script>
   <script defer src="event.js?v=3"></script>
-  <script defer src="booking.js?v=6"></script>
+  <script defer src="booking.js?v=7"></script>
   <script defer src="invitations.js?v=3"></script>
   <script defer src="opening.js?v=1"></script>
 </head>
@@ -42,7 +42,7 @@
             </svg>
             Выбрать билеты
           </a>
-          <a id="visit" href="../#premiere" target="_blank" rel="noopener noreferrer">
+          <a id="visit" href="../#premiere">
             <svg viewBox="0 0 32 26" aria-hidden="true">
               <path d="M1 14Q16-3 31 14Q16 30 1 14Z"/>
               <circle cx="16" cy="14" r="6"/>
@@ -131,6 +131,13 @@
     <button type="button" aria-label="Пропустить заставку" autofocus>
       <canvas aria-hidden="true"></canvas>
       <span>Пропустить</span>
+    </button>
+  </dialog>
+
+  <dialog id="site-view" aria-label="Сайт SUJET">
+    <button type="button" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3 12l7 7M3 12h18"/></svg>
+      К билетам
     </button>
   </dialog>
 

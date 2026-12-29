@@ -7,6 +7,8 @@
   const provider = 'https://ticketcode.ru'
   const destination = provider + '/embed/' + event
 
+  // The Mini App has a persistent ticket button outside the invitation.
+  if (window.frameElement?.id === 'sujet-site') return
   for (const link of document.querySelectorAll('.ticket-link')) {
     link.hidden = false
   }
