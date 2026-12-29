@@ -12,6 +12,8 @@ The ticket names **Early Birds**, **Early Birds — 2 персоны** and **VIP
 
 TicketCode determines the amount charged. Keep its Early Bird dates and base prices aligned with `docs/tickets/index.html` and `booking.js`. Run `node --test tests/tickets.cjs` to verify the cutoff and both checkout links without placing an order. To disable the website checkout, use `window.sujetEvent = {}` and bump the script version in both HTML pages. Manage direct ticket sales separately in TicketCode.
 
+On phones, the ticket list needs extra height to clear TicketCode’s fixed button. When the embedded frame sends `TC_GOAL` with `begin_checkout`, `booking.js` switches to a single scrolling area for buyer details. To check a widget update, open all three descriptions, select a ticket and tap «Оформить». The name, phone and email fields should appear together. Stop before submitting payment.
+
 For a separate loopback test, put a draft event ID on one line in the ignored file `.ticketcode-preview` at the repository root and restart `npm run dev`. This replaces the event configuration only on [127.0.0.1](http://127.0.0.1:4173/tickets/). Remove the file and restart to follow the public configuration.
 
 Push changes in `docs/` to `main` to update both sujet.live and GitHub Pages. The `site` symlink points to the same folder. Keep source media, drafts and archives outside `docs/` because every file there is public.

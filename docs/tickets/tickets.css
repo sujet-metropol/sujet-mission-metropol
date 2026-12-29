@@ -253,6 +253,7 @@ html:has(dialog[open]) {overflow:hidden}
 @container (width < 372px) {
   #order-form {min-height:1250px}
 }
+#order-form[data-step="buyer"] {min-height:0}
 #standalone {min-height:46px;gap:8px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 #standalone svg {width:15px}
 @media(max-width:680px), (max-height:560px) {

@@ -4,7 +4,8 @@
   const preview = Boolean(draft)
   const event = draft || live
   if (!/^[a-z0-9]{20,40}$/.test(event || '')) return
-  const destination = 'https://ticketcode.ru/embed/' + event
+  const provider = 'https://ticketcode.ru'
+  const destination = provider + '/embed/' + event
 
   for (const link of document.querySelectorAll('.ticket-link')) {
     link.hidden = false
@@ -44,6 +45,14 @@
   fallback.href = destination
   document.getElementById('closed').hidden = true
   ticket.hidden = false
+  // The ticket list needs extra height on phones. Once TicketCode opens the
+  // buyer fields, let the widget alone scroll so it can bring them into view.
+  window.addEventListener('message', e => {
+    if (e.origin !== provider || !entry.contentWindow || e.source !== entry.contentWindow) return
+    if (e.data?.type !== 'TC_GOAL' || e.data.goal !== 'begin_checkout') return
+    entry.dataset.step = 'buyer'
+    if (!preview) title.textContent = 'Укажите ФИО, телефон и email'
+  })
   for (const link of ticket.querySelectorAll('[data-checkout]')) {
     link.href = destination
     if (typeof checkout.showModal !== 'function') continue
@@ -54,7 +63,9 @@
       link.closest('dialog')?.close()
       // TicketCode handles the final category and quantity inside the same event.
       const label = link.dataset.checkout
-      if (!preview) title.textContent = label ? 'Выберите «' + label + '»' : 'Выбор билетов'
+      if (!preview && entry.dataset.step !== 'buyer') {
+        title.textContent = label ? 'Выберите «' + label + '»' : 'Выбор билетов'
+      }
       if (!entry.hasAttribute('src')) entry.src = destination
       checkout.showModal()
     })

@@ -58,7 +58,8 @@ function render(config, now = change - 1, hostname = '127.0.0.1') {
   const document = {
     querySelectorAll: () => links, getElementById: element, addEventListener() {}
   }
-  const window = { sujetEvent: config, addEventListener() {} }
+  const handlers = {}
+  const window = { sujetEvent: config, addEventListener(name, fn) { handlers[name] = fn } }
   let timeout, refresh
   runInNewContext(script, {
     document, window, location: { hostname },
@@ -68,6 +69,7 @@ function render(config, now = change - 1, hostname = '127.0.0.1') {
   return {
     get prices() { return prices.map(p => p.textContent?.replace(/\D/g, '')) },
     advanceToCutoff() { now = change; refresh() },
+    message(event) { handlers.message(event) },
     links, element, timeout, names
   }
 }
@@ -115,6 +117,35 @@ test('each invitation reflects the list price and opens the same live checkout o
   assert.deepEqual(details(), page.prices)
   page.advanceToCutoff()
   assert.deepEqual(details(), ['7000','14000','10000'])
+})
+
+test('only the active TicketCode frame switches to buyer layout, which survives reopening', () => {
+  const origin = 'https://ticketcode.ru'
+  const data = { type: 'TC_GOAL', goal: 'begin_checkout' }
+  const source = {}
+  const page = render({ live: sampleId })
+  const frame = page.element('order-form')
+  const title = page.element('checkout-title')
+  const click = { button: 0, preventDefault() {} }
+  page.element('single-choose').click(click)
+  frame.contentWindow = source
+  for (const other of [
+    { origin: 'https://example.com' }, { source: {} }, { data: null },
+    { data: { type: 'TC_GOAL', goal: 'view_item' } },
+    { data: { type: 'other', goal: 'begin_checkout' } }
+  ]) {
+    page.message({ origin, source, data, ...other })
+    assert.equal(frame.dataset.step, undefined)
+    assert.equal(title.textContent, 'Выберите «Early Birds — 1 персона»')
+  }
+  page.message({ origin, source, data })
+  assert.equal(frame.dataset.step, 'buyer')
+  assert.equal(title.textContent, 'Укажите ФИО, телефон и email')
+  page.element('button').click()
+  page.element('choose').click(click)
+  assert.equal(frame.dataset.step, 'buyer')
+  assert.equal(title.textContent, 'Укажите ФИО, телефон и email')
+  assert.equal(frame.src, origin + '/embed/' + sampleId)
 })
 
 test('incomplete, conflicting and local-only settings keep public checkout closed', () => {
