@@ -8,7 +8,7 @@ Run `npm run dev` with Python 3 installed and open [localhost:4173](http://127.0
 
 The [SUJET ticket page](https://sujet.live/tickets/) and the [GitHub Pages mirror](https://sujet-metropol.github.io/sujet-mission-metropol/tickets/) open the [original January 16 event](https://ticketcode.ru/event/sujet). TicketCode handles orders, СБП payments through YooKassa and ticket delivery by email. Only the public event ID belongs in `docs/tickets/event.js`. Keep keys, customer data and preview links outside the repository.
 
-Standard admission costs 5,000 ₽ for one guest or 9,500 ₽ for two through January 4. At 00:00 Moscow time on January 5, 2027, these prices rise to 7,000 ₽ and 14,000 ₽. VIP stays at 10,000 ₽ per person. A pair receives one ticket and enters together. Count two guests per pair when setting inventory.
+The ticket names **Early Birds**, **Early Birds — 2 персоны** and **VIP билет — 1 персона** stay the same throughout sales. Early Birds costs 5,000 ₽ for one guest or 9,500 ₽ for two through January 4. At 00:00 Moscow time on January 5, 2027, these prices rise to 7,000 ₽ and 14,000 ₽. VIP stays at 10,000 ₽ per person. A pair receives one ticket and enters together. Count two guests per pair when setting inventory.
 
 TicketCode determines the amount charged. Keep its Early Bird dates and base prices aligned with `docs/tickets/index.html` and `booking.js`. Run `node --test tests/tickets.cjs` to verify the cutoff and both checkout links without placing an order. To disable the website checkout, use `window.sujetEvent = {}` and bump the script version in both HTML pages. Manage direct ticket sales separately in TicketCode.
 

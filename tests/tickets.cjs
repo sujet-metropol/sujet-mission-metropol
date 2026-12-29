@@ -10,6 +10,7 @@ const script = load('booking.js')
 const ticketPage = load('index.html')
 const sampleId = 'c1234567890abcdefghijklmn'
 const change = Date.parse('2027-01-04T21:00:00Z')
+const expectedNames = ['Early Birds', 'Early Birds — 2 персоны', 'VIP билет — 1 персона']
 
 function render(config, now = change - 1, hostname = '127.0.0.1') {
   const links = [{ hidden: true }, { hidden: true }]
@@ -21,25 +22,35 @@ function render(config, now = change - 1, hostname = '127.0.0.1') {
   const prices = [...ticketPage.matchAll(/data-price="(\d+)"(?: data-early="(\d+)")?/g)]
     .map(([, price, early]) => ({
       dataset: { price, early },
-      querySelector() { return this }
+      querySelector(selector) {
+        assert.equal(selector, 'strong')
+        return this
+      }
     }))
   const ticket = element('ticket')
   ticket.querySelector = element
-  const badges = [...ticketPage.matchAll(/class="early"/g)].map(() => ({ hidden: false }))
-  ticket.querySelectorAll = selector => selector === '.early' ? badges : prices
+  const names = [...ticketPage.matchAll(/<h3\b([^>]*)>(.*?)<\/h3>/g)].map(([, attrs, html]) => {
+    assert.doesNotMatch(attrs + html, /\bhidden\b/)
+    return html.replace(/<[^>]+>/g, '').trim()
+  })
+  ticket.querySelectorAll = selector => {
+    assert.equal(selector, '[data-price]')
+    return prices
+  }
   const document = {
     querySelectorAll: () => links, getElementById: element, addEventListener() {}
   }
   const window = { sujetEvent: config, addEventListener() {} }
-  let timeout
+  let timeout, refresh
   runInNewContext(script, {
     document, window, location: { hostname },
     Date: { parse: Date.parse, now: () => now },
-    setTimeout(fn, delay) { timeout = delay }
+    setTimeout(fn, delay) { timeout = delay; refresh = fn }
   })
   return {
-    prices: prices.map(p => p.textContent?.replace(/\D/g, '')),
-    links, element, timeout, badges
+    get prices() { return prices.map(p => p.textContent?.replace(/\D/g, '')) },
+    advanceToCutoff() { now = change; refresh() },
+    links, element, timeout, names
   }
 }
 
@@ -57,8 +68,7 @@ test('both deployed sites use the original event, with no public test checkout',
       assert.equal(r.element('choose').href, 'https://ticketcode.ru/embed/' + config.live)
       assert.equal(r.element('standalone').href, r.element('choose').href)
       assert.ok(r.element('.rehearsal').hidden && r.element('test-warning').hidden)
-      assert.equal(r.badges.length, 2)
-      assert.ok(r.badges.every(b => b.hidden === (now >= change)))
+      assert.deepEqual(r.names, expectedNames)
     }
   }
 })
@@ -83,13 +93,14 @@ test('rehearsal stays at 10 ₽ per item before and after the January change', (
   }
 })
 
-test('early prices expire at midnight on 5 January in Moscow', () => {
-  const before = render({ live: sampleId }, change - 1, 'sujet.live')
-  assert.deepEqual(before.prices, ['5000','9500','10000'])
-  assert.equal(before.timeout, 1)
-  assert.ok(!before.element('.early-notice').hidden)
-  const after = render({ live: sampleId }, change, 'sujet.live')
-  assert.deepEqual(after.prices, ['7000','14000','10000'])
-  assert.ok(after.badges.every(b => b.hidden))
-  assert.ok(after.element('.early-notice').hidden && after.element('.rehearsal').hidden)
+test('Early Birds names persist when an open page changes prices at midnight in Moscow', () => {
+  const page = render({ live: sampleId }, change - 1, 'sujet.live')
+  assert.deepEqual(page.prices, ['5000','9500','10000'])
+  assert.equal(page.timeout, 1)
+  assert.ok(!page.element('.early-notice').hidden)
+  assert.deepEqual(page.names, expectedNames)
+  page.advanceToCutoff()
+  assert.deepEqual(page.prices, ['7000','14000','10000'])
+  assert.deepEqual(page.names, expectedNames)
+  assert.ok(page.element('.early-notice').hidden && page.element('.rehearsal').hidden)
 })

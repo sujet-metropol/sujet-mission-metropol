@@ -33,9 +33,6 @@
     }
     ticket.querySelector('.early-notice').hidden = preview || !early
     ticket.querySelector('.rehearsal').hidden = !preview
-    for (const badge of ticket.querySelectorAll('.early')) {
-      badge.hidden = !preview && !early
-    }
   }
   updatePrices()
   window.addEventListener('pageshow', updatePrices)
