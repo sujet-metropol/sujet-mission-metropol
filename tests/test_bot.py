@@ -13,7 +13,7 @@ from tools.connect_bot import COMMANDS, WEBHOOK, register, set_menu
 DESTINATIONS = [
     ("site", "САЙТ", "https://sujet.live/"),
     ("program", "ПРОГРАММА", "https://sujet.live/tickets/program/"),
-    ("tickets", "БИЛЕТЫ", "https://sujet.live/tickets/"),
+    ("tickets", "БИЛЕТЫ", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets"),
 ]
 
 
@@ -119,12 +119,17 @@ class TelegramBotTest(unittest.TestCase):
         self.assertEqual(re.sub(r"[^+0-9]", "", message["text"]), number)
         self.assertNotIn("reply_markup", message)
 
+    def test_each_native_command_returns_only_its_mini_app_button(self):
+        for command, label, url in DESTINATIONS:
+            for suffix in ("", "@SujetLiveBot"):
+                with self.subTest(command=command, suffix=suffix):
+                    response = reply(update(f"/{command}{suffix}"))
+                    self.assertEqual(response["reply_markup"], {
+                        "inline_keyboard": [[{"text": label, "web_app": {"url": url}}]]
+                    })
+
     def test_commands_work_even_when_the_reply_keyboard_is_hidden(self):
         self.assertEqual(reply(update("/table")), reply(update("Забронировать стол")))
-        for command, label, url in DESTINATIONS:
-            response = reply(update(f"/{command}@SujetLiveBot"))
-            self.assertEqual(response["reply_markup"]["inline_keyboard"],
-                             [[{"text": label, "url": url}]])
         help_text = reply(update("/help"))["text"]
         for command in ["/start", "/table"]:
             self.assertIn(command, help_text)

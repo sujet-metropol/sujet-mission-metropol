@@ -16,7 +16,7 @@ BOT = "sujetlivebot"
 DESTINATIONS = [
     ("site", "САЙТ", "https://sujet.live/"),
     ("program", "ПРОГРАММА", "https://sujet.live/tickets/program/"),
-    ("tickets", "БИЛЕТЫ", "https://sujet.live/tickets/"),
+    ("tickets", "БИЛЕТЫ", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets"),
 ]
 COMMANDS = [{"command": name, "description": label} for name, label, _ in DESTINATIONS]
 
@@ -56,14 +56,14 @@ def check_route(replies):
     if welcome["reply_markup"] != {"remove_keyboard": True}:
         raise SystemExit("Old keyboard still enabled.")
     for name, label, url in DESTINATIONS:
-        button = {"text": label, "url": url}
+        button = {"text": label, "web_app": {"url": url}}
         if replies["/" + name]["reply_markup"] != {"inline_keyboard": [[button]]}:
             raise SystemExit(f"Unexpected reply to /{name}.")
     booking = replies["/table"]["text"]
     if ("+7 985 999-80-09" not in welcome["text"] or "+7 985 999-80-09" not in booking
             or replies["Забронировать стол"]["text"] != booking or "/start" not in replies["/help"]["text"]):
         raise SystemExit("Unexpected booking or help reply.")
-    print("Verified three regular links, keyboard removal, booking and help. No messages sent.")
+    print("Verified three Mini App buttons, keyboard removal, booking and help. No messages sent.")
 
 
 def check_bot(api):

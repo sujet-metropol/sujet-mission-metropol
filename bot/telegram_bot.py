@@ -11,14 +11,14 @@ MENU = {
     "/site": ("САЙТ", "https://sujet.live/", "Откройте сайт вечера SUJET «Миссия Метрополь»."),
     "/program": ("ПРОГРАММА", "https://sujet.live/tickets/program/",
                  "16 января · Шаляпин Бар, отель «Метрополь»\nСбор гостей в 19:00, начало программы в 20:00."),
-    "/tickets": ("БИЛЕТЫ", "https://sujet.live/tickets/",
+    "/tickets": ("БИЛЕТЫ", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets",
                  "Выберите билеты на вечер «Миссия Метрополь»."),
 }
 
 
 def button(command):
     label, url, _ = MENU[command]
-    return {"text": label, "url": url}
+    return {"text": label, "web_app": {"url": url}}
 
 
 def reply(update):

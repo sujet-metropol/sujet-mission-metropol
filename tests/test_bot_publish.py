@@ -15,7 +15,14 @@ class BotPublishTest(unittest.TestCase):
         replies = {command: reply({"message": {"chat": {"type": "private", "id": 1}, "text": command}})
                    for command in publisher["COMMANDS"]}
         check_route(replies)
-        replies["/tickets"]["reply_markup"]["inline_keyboard"][0][0]["url"] = "https://example.org"
+        button = replies["/tickets"]["reply_markup"]["inline_keyboard"][0][0]
+        # A normal link to the same page would leave the Mini App.
+        original = button.pop("web_app")["url"]
+        button["url"] = original
+        with self.assertRaises(SystemExit):
+            check_route(replies)
+        del button["url"]
+        button["web_app"] = {"url": "https://example.org"}
         with self.assertRaises(SystemExit):
             check_route(replies)
 
