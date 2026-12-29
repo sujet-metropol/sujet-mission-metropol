@@ -7,65 +7,97 @@
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <title>Билеты · Миссия Метрополь · SUJET</title>
+  <link rel="preload" as="image" href="invitation.webp">
+  <link rel="preload" as="image" href="stock.webp">
   <link rel="icon" href="../assets/premiere/icon.webp" type="image/webp">
   <link rel="stylesheet" href="../assets/premiere/premiere.css?v=18">
-  <link rel="stylesheet" href="tickets.css?v=3">
+  <link rel="stylesheet" href="tickets.css?v=4">
   <script defer src="event.js?v=3"></script>
-  <script defer src="booking.js?v=4"></script>
+  <script defer src="booking.js?v=5"></script>
+  <script defer src="invitations.js?v=1"></script>
 </head>
 <body id="box-office">
   <main>
-    <a class="return" href="../#guests">
-      <svg viewBox="0 0 28 16" aria-hidden="true"><path d="M27 8H2m7-7L2 8l7 7"/></svg>
-      К приглашению
-    </a>
-    <article aria-labelledby="evening">
-      <header class="poster">
-        <img src="../assets/premiere/absinthe-crest.webp" height="96" width="96" alt="SUJET">
-        <h1 id="evening"><em>Миссия</em> <b>Метрополь</b></h1>
-        <div class="date">
-          <time datetime="2027-01-16T19:00:00+03:00">16 января 2027 <i aria-hidden="true"></i> 19:00 МСК</time>
-          <p>Шаляпин Бар, отель «Метрополь»</p>
-        </div>
-      </header>
-      <section class="paper" aria-labelledby="heading">
-        <div class="topline">
-          <h2 id="heading">Билеты</h2>
-          <span aria-label="Для гостей от 18 лет">18+</span>
-        </div>
-        <div id="ticket" hidden>
+    <h1 class="sr">SUJET · Миссия Метрополь</h1>
+    <p id="closed">Выбор билетов сейчас недоступен. <a href="../#guests">Вернуться к приглашению</a></p>
+    <div id="ticket" hidden>
+      <p class="notice rehearsal" hidden>При оплате спишутся реальные деньги. Тестовые билеты не действуют на входе.</p>
+      <section id="listing" class="scene" aria-labelledby="heading">
+        <header class="poster">
+          <div class="date">
+            <time datetime="2027-01-16T19:00:00+03:00">16 января 2027 · 19:00<span class="sr"> МСК</span></time>
+            <p>Шаляпин Бар · Отель «Метрополь»</p>
+          </div>
+        </header>
+        <div class="selection">
+          <h2 id="heading">Выберите билет</h2>
           <div class="rates">
-            <section data-price="7000" data-early="5000">
-              <svg class="suit" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22C9 19 1 13 1 7a5.8 5.8 0 0 1 11-2 5.8 5.8 0 0 1 11 2c0 6-8 12-11 15"/></svg>
-              <h3 lang="en">Early Birds</h3>
+            <section id="single" data-price="7000" data-early="5000">
+              <h3><button type="button" aria-controls="single-details" aria-haspopup="dialog" aria-describedby="single-count"><span lang="en">Early Birds</span></button></h3>
+              <p id="single-count">1 персона</p>
               <strong></strong>
-              <p>Стандарт на одного гостя. Красная дорожка, программа вечера и фотозоны.</p>
             </section>
-            <section class="pair" data-price="14000" data-early="9500">
-              <svg class="suit" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1 21 12 12 23 3 12Z"/></svg>
-              <h3>Early Birds <span>— 2 персоны</span></h3>
+            <section id="pair" data-price="14000" data-early="9500">
+              <h3><button type="button" aria-controls="pair-details" aria-haspopup="dialog"><span lang="en">Early Birds</span> <span class="sr">— 2 персоны</span></button></h3>
+              <p aria-hidden="true">2 персоны</p>
               <strong></strong>
-              <p>Групповой билет для двух гостей. Вход вместе, красная дорожка, программа вечера и фотозоны.</p>
             </section>
-            <section data-price="10000">
-              <svg class="suit" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1C9 5 1 10 1 15a5.6 5.6 0 0 0 10 3c0 2-1 4-3 5h8c-2-1-3-3-3-5a5.6 5.6 0 0 0 10-3C23 10 15 5 12 1"/></svg>
-              <h3>VIP билет <span>— 1 персона</span></h3>
+            <section id="vip-pass" data-price="10000">
+              <h3><a href="#vip">VIP билет <span class="sr">— 1 персона</span></a></h3>
+              <p aria-hidden="true">1 персона</p>
               <strong></strong>
-              <p>Один гость. Welcome-зона, программа вечера, фотозоны и возможность сыграть в рулетку или покер.</p>
+              <img src="../assets/premiere/hotel-key.webp" class="key" alt="">
             </section>
           </div>
-          <p class="notice rehearsal" hidden>При оплате спишутся реальные деньги. Тестовые билеты не действуют на входе.</p>
+          <a class="gold-action" id="choose" data-checkout="">Выбрать билеты</a>
+          <p class="delivery">Оплата через СБП · Билеты на почту</p>
           <p class="notice early-notice" hidden>С 5 января билет Early Birds на одного стоит 7 000 ₽, на двоих — 14 000 ₽.</p>
-          <a id="choose">Выбрать билеты
-            <svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h25m-7-7 7 7-7 7"/></svg>
-          </a>
-          <p class="delivery">Оплата через СБП <i aria-hidden="true"></i> Билеты на почту</p>
         </div>
-        <p id="closed">Выбор билетов сейчас недоступен. <a href="../#guests">Вернуться к приглашению</a></p>
       </section>
-    </article>
+
+      <section id="vip-view" class="scene" aria-labelledby="vip-title" hidden>
+        <div class="vip-art">
+          <a class="all-tickets" href="#tickets">Все билеты</a>
+          <div class="wheel" aria-hidden="true"></div>
+          <img src="../assets/premiere/hotel-key.webp" class="key" alt="">
+          <div class="imprint">
+            <p>1 персона</p>
+            <strong id="vip-pass-price"></strong>
+          </div>
+        </div>
+        <div class="benefits">
+          <h2 id="vip-title">VIP билет</h2>
+          <ul>
+            <li>Welcome-зона</li>
+            <li>Программа вечера и фотозоны</li>
+            <li>Возможность сыграть в рулетку или покер</li>
+          </ul>
+          <a class="gold-action" id="vip-choose" data-checkout="VIP билет">Выбрать VIP</a>
+          <p class="delivery">Оплата через СБП · Билет на почту</p>
+          <p class="occasion">Миссия Метрополь · 16 января 2027, 19:00</p>
+        </div>
+      </section>
+
+      <dialog class="details" id="single-details" aria-labelledby="single-title">
+        <button type="button" aria-label="Закрыть" autofocus>×</button>
+        <h2 id="single-title">Early Birds</h2>
+        <p>Стандарт на одного гостя. Красная дорожка, программа вечера и фотозоны.</p>
+        <strong id="single-price"></strong>
+        <a class="gold-action" id="single-choose" data-checkout="Early Birds — 1 персона">Выбрать билет</a>
+      </dialog>
+      <dialog class="details" id="pair-details" aria-labelledby="pair-title">
+        <button type="button" aria-label="Закрыть" autofocus>×</button>
+        <h2 id="pair-title">Early Birds — 2 персоны</h2>
+        <p>Групповой билет для двух гостей. Вход вместе, красная дорожка, программа вечера и фотозоны.</p>
+        <strong id="pair-price"></strong>
+        <a class="gold-action" id="pair-choose" data-checkout="Early Birds — 2 персоны">Выбрать билет</a>
+      </dialog>
+    </div>
     <footer>
-      <a href="../tour/"><span>Москва, Театральный проезд, 2</span> <u>Виртуальный тур</u></a>
+      <a href="../#guests">К приглашению</a>
+      <a href="../tour/">Виртуальный тур</a>
+      <span>18+</span>
+      <p>Москва, Театральный проезд, 2 · Шаляпин Бар</p>
       <p>Дресс-код <em lang="en">Black Tie &amp; Elegant</em></p>
     </footer>
   </main>

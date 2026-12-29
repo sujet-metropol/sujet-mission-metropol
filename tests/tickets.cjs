@@ -16,11 +16,22 @@ function render(config, now = change - 1, hostname = '127.0.0.1') {
   const links = [{ hidden: true }, { hidden: true }]
   const elements = new Map()
   function element(id) {
-    if (!elements.has(id)) elements.set(id, { hidden: true })
+    if (!elements.has(id)) elements.set(id, {
+      hidden: true,
+      dataset: {},
+      setAttribute(name, value) { this[name] = value },
+      hasAttribute(name) { return name in this },
+      addEventListener(name, fn) { this[name] = fn },
+      closest() { return null },
+      showModal() { this.open = true },
+      close() { this.open = false },
+      querySelector: element
+    })
     return elements.get(id)
   }
-  const prices = [...ticketPage.matchAll(/data-price="(\d+)"(?: data-early="(\d+)")?/g)]
-    .map(([, price, early]) => ({
+  const prices = [...ticketPage.matchAll(/id="([\w-]+)" data-price="(\d+)"(?: data-early="(\d+)")?/g)]
+    .map(([, id, price, early]) => ({
+      id,
       dataset: { price, early },
       querySelector(selector) {
         assert.equal(selector, 'strong')
@@ -34,6 +45,13 @@ function render(config, now = change - 1, hostname = '127.0.0.1') {
     return html.replace(/<[^>]+>/g, '').trim()
   })
   ticket.querySelectorAll = selector => {
+    if (selector === '[data-checkout]') {
+      return [...ticketPage.matchAll(/id="([\w-]+)" data-checkout="([^"]*)"/g)].map(([, id, label]) => {
+        const link = element(id)
+        link.dataset.checkout = label
+        return link
+      })
+    }
     assert.equal(selector, '[data-price]')
     return prices
   }
@@ -73,12 +91,40 @@ test('both deployed sites use the original event, with no public test checkout',
   }
 })
 
+test('each invitation reflects the list price and opens the same live checkout on demand', () => {
+  const page = render({ live: sampleId })
+  const get = page.element
+  const frame = get('order-form')
+  assert.equal(frame.src, undefined)
+  for (const [id, label] of [
+    ['single-choose', 'Выберите «Early Birds — 1 персона»'],
+    ['pair-choose', 'Выберите «Early Birds — 2 персоны»'],
+    ['vip-choose', 'Выберите «VIP билет»'],
+    ['choose', 'Выбор билетов']
+  ]) {
+    const action = get(id)
+    assert.equal(action.href, 'https://ticketcode.ru/embed/' + sampleId)
+    action.click({ button: 0, preventDefault() {} })
+    assert.equal(frame.src, action.href)
+    assert.ok(get('checkout').open)
+    assert.equal(get('checkout-title').textContent, label)
+    get('button').click()
+    assert.ok(!get('checkout').open)
+  }
+  const details = () => ['single','pair','vip-pass'].map(id => get(id + '-price').textContent.replace(/\D/g,''))
+  assert.deepEqual(details(), page.prices)
+  page.advanceToCutoff()
+  assert.deepEqual(details(), ['7000','14000','10000'])
+})
+
 test('incomplete, conflicting and local-only settings keep public checkout closed', () => {
   for (const bad of [undefined, {}, { live: 'invalid' }, { draft: sampleId }, { draft: sampleId, live: sampleId }, { rehearsal: sampleId }, { rehearsal: sampleId, live: sampleId }]) {
     const r = render(bad, change, 'sujet.live')
     assert.ok(r.links.every(link => link.hidden))
     assert.ok(r.element('ticket').hidden)
-    assert.equal(r.element('choose').href, undefined)
+    for (const action of ['choose', 'vip-choose', 'single-choose', 'pair-choose', 'standalone']) {
+      assert.equal(r.element(action).href, undefined)
+    }
   }
 })
 
@@ -86,6 +132,7 @@ test('rehearsal stays at 10 ₽ per item before and after the January change', (
   for (const now of [change - 1, change, change + 86400000]) {
     const r = render({ draft: sampleId }, now)
     assert.deepEqual(r.prices, ['10','10','10'])
+    assert.equal(r.element('vip-pass-price').textContent, '10 ₽')
     assert.ok(!r.element('.rehearsal').hidden)
     assert.ok(r.links.every(link => !link.hidden))
     assert.equal(r.element('choose').href, 'https://ticketcode.ru/embed/' + sampleId)
