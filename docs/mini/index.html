@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3027">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>SUJET · Миссия Метрополь</title>
+  <link rel="icon" href="../assets/premiere/icon.webp" type="image/webp">
+  <style>
+    html { background: #0b3027; }
+    body { margin: 0; display: grid; place-items: center; height: 100vh; height: 100dvh; }
+    svg { width: min(124px, 30vmin); height: auto; }
+  </style>
+</head>
+<body>
+  <!-- The original BotFather splash outline, in the invitation's gold foil. -->
+  <svg viewBox="0 0 512 512" fill="url(#gold)" role="img" aria-label="SUJET">
+    <defs>
+      <linearGradient id="gold" x1="20%" y1="0%" x2="70%" y2="100%">
+        <stop stop-color="#ffe2a0"/>
+        <stop offset=".25" stop-color="#daa960"/>
+        <stop offset=".48" stop-color="#fff5ce"/>
+        <stop offset=".7" stop-color="#e8b264"/>
+        <stop offset="1" stop-color="#ffe2a0"/>
+      </linearGradient>
+    </defs>
+    <path d="M256 12L268 87L339 98L268 109L256 270L244 109L173 98L244 87ZM226 130C139 143 71 208 63 285L105 281C110 208 161 159 226 130ZM286 130C337 139 371 159 399 188L373 211C354 170 320 144 286 130ZM361 180L350 260C341 216 320 201 275 201C203 201 167 250 167 310C167 371 211 410 269 410C314 410 342 386 361 356L344 417C317 428 289 432 259 432C178 432 118 382 118 310C118 237 187 179 269 179C317 179 332 207 361 180ZM16 310L136 297L144 322ZM277 310L400 298L496 310L400 322ZM63 335L105 340C115 409 175 461 231 475C142 465 76 414 63 335ZM405 337L448 333C432 413 365 470 281 475C349 453 394 402 405 337ZM256 329L264 408L256 503L248 408ZM267 367L321 316L329 318L267 378Z"/>
+  </svg>
+  <noscript><a style="color:#ffe2a0" href="/">Открыть SUJET</a></noscript>
+  <script>
+    // Keep launch data in the fragment, on the same origin. Never accept a URL.
+    const view = new URLSearchParams(location.search).get('view')
+    const destination = view === 'tickets' ? '/tickets/?telegram=1&tgWebAppStartParam=tickets'
+      : view === 'program' ? '/tickets/program/' : '/'
+    const fragment = location.hash
+    setTimeout(() => location.replace(destination + fragment), 650)
+
+    // Start loading the selected page while the crest is visible.
+    const next = document.createElement('link')
+    next.rel = 'prefetch'
+    next.href = destination
+    document.head.append(next)
+
+    // The local crest and navigation work even if Telegram's SDK is unavailable.
+    if (new URLSearchParams(fragment.slice(1)).has('tgWebAppVersion')) {
+      window.addEventListener('load', () => {
+        const sdk = document.createElement('script')
+        sdk.src = 'https://telegram.org/js/telegram-web-app.js?65'
+        sdk.onload = () => {
+          const app = window.Telegram?.WebApp
+          if (!app || app.platform === 'unknown') return
+          const green = '#0b3027'
+          if (app.isVersionAtLeast('6.1')) app.setBackgroundColor(green)
+          if (app.isVersionAtLeast('6.9')) app.setHeaderColor(green)
+          if (app.isVersionAtLeast('7.10')) app.setBottomBarColor(green)
+          app.ready()
+        }
+        document.head.append(sdk)
+      }, { once: true })
+    }
+  </script>
+</body>
+</html>
