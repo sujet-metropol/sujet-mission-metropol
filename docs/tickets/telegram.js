@@ -3,6 +3,7 @@
 (() => {
   const miniApp = new URLSearchParams(location.search).get('telegram') === '1'
   if (!miniApp && !new URLSearchParams(location.hash.slice(1)).has('tgWebAppVersion')) return
+  document.documentElement.dataset.miniApp = 'true'
 
   const sdk = document.createElement('script')
   sdk.src = 'https://telegram.org/js/telegram-web-app.js?65'

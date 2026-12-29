@@ -120,3 +120,26 @@ test('a ticket details dialog enables Back only while open', () => {
   page.refresh()
   assert.ok(!page.dialog.open && !page.back.visible)
 })
+
+test('ordinary visits, reduced motion, data saver and closed sales bypass the opening', () => {
+  for (const skip of ['web', 'reduced', 'saver', 'closed']) {
+    const document = {
+      documentElement: { dataset: { miniApp: skip === 'web' ? undefined : 'true' } },
+      getElementById(id) {
+        assert.equal(id, 'ticket')
+        return { hidden: skip === 'closed' }
+      }
+    }
+    runInNewContext(load('opening.js'), {
+      document, matchMedia: () => ({ matches: skip === 'reduced' }),
+      navigator: { connection: { saveData: skip === 'saver' } }
+    })
+  }
+})
+
+test('Mini App uses the same opening scripts as the main website', () => {
+  for (const script of ['paint', 'fan']) {
+    const version = load('../index.html').match(new RegExp(script + '[.]js[?]v=[0-9]+'))[0]
+    assert.ok(load('opening.js').includes(version))
+  }
+})

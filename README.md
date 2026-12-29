@@ -18,7 +18,9 @@ Push changes in `docs/` to `main` to update both sujet.live and GitHub Pages. Th
 
 ## Telegram Mini App
 
-Use [the Telegram ticket URL](https://sujet.live/tickets/?telegram=1) for both the Main Mini App and the **Билеты** chat menu button in [BotFather](https://t.me/BotFather). Add `?startapp` to the bot's public t.me link to open all tickets or `?startapp=vip` to open VIP. See [Telegram’s launch formats](https://core.telegram.org/bots/webapps#launching-the-main-mini-app).
+[@SujetLiveBot](https://t.me/SujetLiveBot) opens [the Telegram ticket URL](https://sujet.live/tickets/?telegram=1) from both the Main Mini App and the **Билеты** chat menu button configured in [BotFather](https://t.me/BotFather). Share [all tickets](https://t.me/SujetLiveBot?startapp) or [VIP](https://t.me/SujetLiveBot?startapp=vip). See [Telegram’s launch formats](https://core.telegram.org/bots/webapps#launching-the-main-mini-app).
+
+Telegram shows the native SUJET monogram on emerald while the page loads. The Mini App then reuses the site's animated fan and eye for a short silent opening. A tap anywhere skips it. Reduced motion and data saver bypass it. Keep the renderer URLs in `docs/tickets/opening.js` in sync with `docs/index.html`.
 
 The Mini App uses the same event, ticket page and checkout as the website. Telegram’s Back button dismisses the active dialog before leaving VIP. If the bank link cannot open inside Telegram, the link at the bottom of checkout opens the event in a browser. Guests may need to select their tickets again there. No bot token or webhook is needed for these launch links. The page uses the start parameter only to choose a view and does not populate buyer details from Telegram.
 
