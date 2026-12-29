@@ -20,11 +20,11 @@ jobs:
     timeout-minutes: 5
     environment: sujet-live
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Test bot replies and menu settings
-        run: python3 -m unittest discover -s tests -p test_bot.py
+        run: python3 -m unittest discover -s tests -p 'test_bot*.py'
       - name: Publish the current main bot and check all replies on FirstVDS
         env:
           DEPLOY_KEY: ${{ secrets.SUJET_BOT_PUBLISH_KEY }}

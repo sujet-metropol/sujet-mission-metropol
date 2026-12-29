@@ -18,35 +18,38 @@ For a separate loopback test, put a draft event ID on one line in the ignored fi
 
 Push changes in `docs/` to `main` to update both sujet.live and GitHub Pages. The `site` symlink points to the same folder. Keep source media, drafts and archives outside `docs/` because every file there is public.
 
-## Telegram Mini App
-
-[@SujetLiveBot](https://t.me/SujetLiveBot) opens [the Telegram ticket URL](https://sujet.live/tickets/?telegram=1) from the Main Mini App configured in [BotFather](https://t.me/BotFather). Share the [entrance](https://t.me/SujetLiveBot?startapp) or go straight to [all tickets](https://t.me/SujetLiveBot?startapp=tickets) or [VIP](https://t.me/SujetLiveBot?startapp=vip). See [Telegram’s launch formats](https://core.telegram.org/bots/webapps#launching-the-main-mini-app).
-
-Telegram shows the native SUJET monogram on emerald while the page loads. The Mini App then reuses the site's animated fan and eye for a short silent opening. A tap anywhere skips it. Reduced motion and data saver bypass it. Keep the renderer URLs in `docs/tickets/opening.js` in sync with `docs/index.html`.
-
-Open leads to the SUJET ticket list. The «САЙТ», «ПРОГРАММА» and «БИЛЕТЫ» links sit above the invitation. «САЙТ» opens the website at `#premiere` inside the Mini App. The website and virtual tour share a «К билетам» button. Both this control and Telegram’s native Back button unload the frame and return to the ticket list. Back from VIP also returns to the list. The list is the root screen.
-
-Both `startapp=tickets` and the older `startapp=checkout` skip the animation and open SUJET’s ticket list. TicketCode loads only when the guest selects a purchase action such as «Выбрать билеты». The reservation phone link is available on both the regular and VIP invitations.
-
-«Программа вечера» opens the [evening program](docs/tickets/program/index.html) below «Билеты» on the website and from the Mini App ticket list or checkout header. Its photo loads only when guests open the program. In Telegram, «К билетам» and native Back close the program and leave the underlying ticket list or TicketCode order in place. To check this locally, [open the Mini App ticket list](http://127.0.0.1:4173/tickets/?telegram=1#tickets), open checkout, expand a ticket description, visit the program and return. The description should still be expanded.
-
-The Mini App uses the same event, ticket page and checkout as the website. If the bank link cannot open inside Telegram, the link at the bottom of checkout opens the event in a browser. Guests may need to select their tickets again there. No bot token or webhook is needed for these launch links. The page uses the start parameter only to choose a view and does not populate buyer details from Telegram.
-
-Run `node --test tests/telegram.cjs tests/tickets.cjs` to check simulated Telegram navigation, pricing and checkout links. Also test the published bot on a phone, including the browser fallback, before sharing the link.
-
 ## Telegram chat
 
-In a private chat with [@SujetLiveBot](https://t.me/SujetLiveBot), `/start` displays the reservation number and requests a [persistent keyboard](https://core.telegram.org/bots/api#replykeyboardmarkup) with three direct Mini App buttons. «САЙТ» opens the website, «ПРОГРАММА» opens the evening program and «БИЛЕТЫ» opens the SUJET ticket list. Send `/start` once to refresh an older keyboard.
+[@SujetLiveBot](https://t.me/SujetLiveBot) uses Telegram’s [native command menu](https://core.telegram.org/bots/features#menu-button). The Main Mini App is disabled in BotFather. Keep it disabled so that the chat list and profile do not advertise Open App. Use the bot’s regular chat link when sharing it.
 
-The [menu beside the message field](https://core.telegram.org/bots/features#menu-button) opens the SUJET ticket page with all three destinations in the header. Neither these links nor the keyboard buttons send chat messages. Manually entered `/site`, `/program` and `/tickets` still receive a button as a fallback. Guests can use `/table` or a previously displayed «Забронировать стол» button for the reservation number and `/help` for instructions.
+| Menu | Command | Link in the bot’s reply |
+| --- | --- | --- |
+| САЙТ | `/site` | [Website](https://sujet.live/) |
+| ПРОГРАММА | `/program` | [Evening program](https://sujet.live/tickets/program/) |
+| БИЛЕТЫ | `/tickets` | [SUJET ticket selection](https://sujet.live/tickets/) |
 
-[The bot](bot/telegram_bot.py) answers through the [incoming webhook response](https://core.telegram.org/bots/api#making-requests-when-getting-updates). Telegram sends HTTPS requests to `/telegram/updates` on sujet.live. The handler needs no outbound Telegram connection, bot token or chat database. Run `python3 -m unittest discover -s tests -p test_bot.py` for offline tests.
+Selecting a native menu command sends it to the bot. Each reply has one ordinary URL button. Existing guests can send `/start` once to clear the old persistent keyboard. The unlisted `/table` command still provides the reservation number. The welcome message and the program also include it.
 
-The VPS installation is separate from site publication. The [nginx location](deploy/sujet-bot.conf) forwards only this endpoint to the [systemd service](deploy/sujet-bot.service) on loopback. Install the Python source at `/opt/sujet-bot/telegram_bot.py` and restart the service when changing the menu. The root-only credential file `/etc/sujet-bot/webhook` contains the installation time in Unix seconds and a random URL-safe secret separated by a space. Keep this file when updating the service. It authenticates Telegram and excludes messages queued before activation.
+Both the regular ticket page and old Telegram ticket links show the SUJET invitation before TicketCode. The program and the table reservation number sit below the venue in that order. The program also opens over an active order. «К билетам» closes it without resetting TicketCode. Test by opening checkout, expanding a ticket description, visiting the program and checking that the description is still expanded on return. Do not submit a payment.
 
-On the configured workstation, `python3 tools/connect_bot.py --check` uses the private FirstVDS admin session helper to test the three destinations, booking and help over HTTPS without messaging anyone. For initial webhook registration, omit `--check` and enter the BotFather token at the hidden prompt. Registration checks the bot username and refuses to replace an unrelated webhook. Neither the token nor the webhook secret belongs in Git or the public web root.
+## Bot deployment
 
-After installing the handlers, run `python3 tools/connect_bot.py --menu` to install the direct «Меню» button. This checks the active webhook and verifies the saved button type, label and URL. It leaves the slash commands, webhook and Main Mini App in place. Check the menu in a private chat with the reply keyboard dismissed.
+[Publish SUJET Telegram bot](https://github.com/sujet-metropol/sujet-mission-metropol/actions/workflows/sujet-bot.yml) tests and publishes changes to `bot/telegram_bot.py` on pushes to `main`. The [installed publisher](deploy/sujet-bot-publish) fetches only that file at the latest main revision, checks syntax, restarts the isolated service when the contents change and checks seven simulated replies over HTTPS. It restores the previous handler on an unsuccessful activation. The [nginx route](deploy/sujet-bot.conf) and [systemd service](deploy/sujet-bot.service) deliver [webhook responses](https://core.telegram.org/bots/api#making-requests-when-getting-updates) without a Telegram token or chat database on the VPS.
+
+On the configured workstation, run these checks and updates directly without requesting a new administrator session or token from the owner.
+
+| Command | Purpose |
+| --- | --- |
+| `python3 tools/connect_bot.py --check` | Check the live webhook replies, link destinations and reservation number without messaging guests. |
+| `python3 tools/connect_bot.py --status` | Read Telegram’s saved command list, menu button type and Main Mini App flag. |
+| `python3 tools/connect_bot.py --publish` | After pushing bot menu changes, publish the current main handler, check it, sync Russian and default private commands, and verify Telegram’s saved menu. |
+| `python3 tools/connect_bot.py --menu` | Sync the native menu alone after checking the live handler. |
+
+The dedicated SSH key at `~/.ssh/sujet_bot_publish` is also stored as `SUJET_BOT_PUBLISH_KEY` in the main-only `sujet-live` GitHub environment. Its account has a root-owned authorized keys file with a restricted forced command. Only `check` and `publish` are accepted. To revoke access, remove that public key from `/var/lib/sujet-bot-publish/.ssh/authorized_keys` and delete the environment secret. Changes to `/usr/local/sbin/sujet-bot-publish`, its sudo rule or the service itself require separate administrator access.
+
+The Telegram token stays in the local desktop keyring. Use `--menu --remember` in a private terminal only for first setup or rotation. To forget the local copy, use `secret-tool clear application sujet-live bot sujetlivebot`. The webhook secret stays in the server’s root-only `/etc/sujet-bot/webhook`. Running the tool without a mode is reserved for initial webhook registration and needs the temporary admin session.
+
+Run `python3 -m unittest discover -s tests -p 'test_bot*.py'` and `node --test tests/telegram.cjs tests/tickets.cjs` for offline tests.
 
 ## Publishing
 
