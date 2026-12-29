@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3027">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Программа вечера · Миссия Метрополь · SUJET</title>
+  <link rel="icon" href="../../assets/premiere/icon.webp" type="image/webp">
+  <link rel="preload" href="../../assets/fonts/signature.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/premiere/premiere.css?v=18">
+  <link rel="stylesheet" href="program.css?v=1">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="evening.webp" width="1536" height="1024" fetchpriority="high"
+           alt="Вечер SUJET в зале с роялем, рулеткой и танцующими гостями в свете софитов. Вид из-за диджейского пульта.">
+      <h1>Программа вечера</h1>
+      <time class="date" datetime="2027-01-16T19:00:00+03:00">16 января 2027 · 19:00<span class="sr"> МСК</span></time>
+      <p class="invitation">Новый проект SUJET приглашает Вас на&nbsp;иммерсивный вечер «Миссия&nbsp;Метрополь» в&nbsp;Шаляпин&nbsp;Баре отеля «Метрополь».</p>
+      <p class="attire">Дресс-код — <em lang="en">Black Tie &amp; Elegant</em></p>
+
+      <ol aria-label="Расписание">
+        <li><time datetime="2027-01-16T19:00:00+03:00">19:00</time>Сбор гостей</li>
+        <li><time datetime="2027-01-16T20:00:00+03:00">20:00</time>Начало программы</li>
+        <li><time datetime="2027-01-17T03:00:00+03:00">03:00</time>Финал вечеринки</li>
+      </ol>
+    </header>
+
+    <div class="program">
+      <section>
+        <h2 lang="en">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <g id="flute">
+              <path d="m13 5 7 3-6 12a3.15 3.15 0 0 1-5.8-2.5L13 5ZM10 21 5.5 31M2 30l7 3M11 11l6 2"/>
+            </g>
+            <use href="#flute" transform="translate(40 0) scale(-1 1)"/>
+            <path d="M20 2v2m-5-3 1 1m9-1-1 1"/>
+          </svg>
+          Welcome zone
+        </h2>
+        <p>Встречаемся на&nbsp;красной дорожке под&nbsp;вспышки софитов в&nbsp;духе Джеймса&nbsp;Бонда.</p>
+      </section>
+      <section>
+        <h2>
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M2 28h36l-4 4H6l-4-4Zm3-3a15 15 0 0 1 30 0M10 22a11 11 0 0 1 6-7"/>
+            <circle cx="20" cy="7.5" r="2.5"/>
+          </svg>
+          Гала-ужин и шоу
+        </h2>
+        <p>В программе — гала-ужин, шоу с&nbsp;дегустацией от&nbsp;бренд-шефа <strong>Андрея Шмакова</strong> <span lang="fr">(Michelin)</span> и&nbsp;презентация проекта SUJET.</p>
+        <p>Во время ужина Вас ждёт интерактивная игра с&nbsp;актёрами в&nbsp;духе шпионского кино. Вы встретите иллюзиониста <strong>Максима Максимова</strong> и&nbsp;почувствуете настоящую иллюзию обмана.</p>
+        <p>«Казино Рояль» — покер и&nbsp;рулетка на&nbsp;спортивный интерес для&nbsp;гостей с&nbsp;VIP-билетами.</p>
+      </section>
+      <section>
+        <h2>
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="12" y="3" width="16" height="23" rx="8"/>
+            <path d="M7 17a13 13 0 0 0 26 0M20 30v6m-7 0h14M12 11h5m-5 5h5m6-5h5m-5 5h5"/>
+          </svg>
+          Музыка и танцы
+        </h2>
+        <p>Вас ждёт live-концерт группы <strong lang="en">Risk Agents</strong>. За&nbsp;пультом&nbsp;— певица и&nbsp;продюсер <strong lang="en">Eka Moon</strong> с&nbsp;танцевальным шоу и&nbsp;живым вокалом.</p>
+        <p>Диджеи вечера&nbsp;— <span lang="en"><strong>Ziad</strong> (Techno Rooms)</span> и&nbsp;<span lang="en"><strong>Muniqa</strong> (Festival Trip)</span>.</p>
+        <p class="surprise">И вишенка на&nbsp;праздничном торте&nbsp;007 — <em lang="en">Secret Guest!</em></p>
+      </section>
+
+      <footer>
+        <p>Категории билетов — <em lang="en">Standard &amp; VIP</em></p>
+        <p>Бронь депозитных столов</p>
+        <a href="tel:+79859998009">+7 985 999-80-09</a>
+        <p class="partners">При поддержке отеля «Метрополь», Шаляпин Бара и&nbsp;ресторана «Savva».</p>
+        <a class="return" href="../#tickets">К билетам</a>
+      </footer>
+    </div>
+  </main>
+  <script>
+    // Inside the Mini App the surrounding view already has a persistent return button.
+    if (window.frameElement?.id === 'sujet-site') document.querySelector('.return').hidden = true
+  </script>
+</body>
+</html>

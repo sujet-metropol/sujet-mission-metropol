@@ -1,0 +1,97 @@
+/* The invitation and order of events share the ticket poster's emerald velvet. */
+:root {background:#031c16;color:#ffebc9}
+body {
+  --type:Georgia,"Times New Roman",serif;
+  --gilt:linear-gradient(#fff0ba 10%,#ffcf70 46%,#f9b559 56%,#fff5ce 75%,#ce8d42 97%);
+  min-height:100svh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:radial-gradient(ellipse at 42% 42%,#04191265 24%,#00100ec9 85%),
+    linear-gradient(116deg,#186441,#043325 62%,#061d19),url(../../assets/premiere/velour.webp) center/cover;
+  background-blend-mode:normal,color,normal;
+}
+main {max-width:580px;margin:auto;background:#001d16ad}
+header {text-align:center;container-type:inline-size}
+header img {
+  display:block;width:100%;height:auto;
+  mask-image:linear-gradient(black 74%,transparent);
+}
+h1 {
+  position:relative;margin:-7cqw 0 0;
+  font:400 12.5cqw/1.16 Sign,serif;word-spacing:.06em;
+  filter:drop-shadow(0 2px 6px #000b);
+}
+h1,li time,.surprise em {
+  color:var(--gold);background-image:var(--gilt);background-clip:text;-webkit-text-fill-color:transparent;
+}
+.date {
+  display:flex;align-items:center;justify-content:center;gap:3.6cqw;
+  margin:1.6cqw 6% 0;font:600 clamp(17px,5.1cqw,26px)/1.3 var(--type);white-space:nowrap;
+}
+.date::before,.date::after {
+  content:"";height:1px;flex:auto;background:linear-gradient(90deg,transparent,#f3cb83);
+}
+.date::after {transform:scaleX(-1)}
+.invitation {
+  margin:3cqw 6.5% 0;font:400 clamp(17px,4.7cqw,23px)/1.38 var(--type);text-wrap:balance;
+}
+.attire {margin-top:3.5cqw;font-size:clamp(14px,3.8cqw,18px)}
+em {font:italic 400 1.15em/1.3 Pen,serif;color:var(--gold)}
+ol {
+  --clock:clamp(24px,7cqw,35px);
+  display:grid;grid-template-columns:repeat(3,1fr);position:relative;
+  margin:6cqw 3.5% 0;padding:0;list-style:none;
+  font-size:clamp(13px,3.6cqw,17px);line-height:1.4;text-wrap:balance;
+}
+li {display:flex;flex-direction:column;align-items:center;padding:0 2%}
+li time {font:400 var(--clock)/1.1 var(--type);width:100%}
+li time::after {
+  content:"";display:block;width:.55em;aspect-ratio:1;margin:.3em auto;
+  background:#ffdb91;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+}
+ol::before {
+  content:"";position:absolute;inset:1.675em 0 auto;height:1px;
+  font-size:var(--clock);background:linear-gradient(90deg,transparent,#f3cb839e 18% 82%,transparent);
+}
+.program {
+  padding:clamp(32px,8vw,48px) 7% 36px;
+  font-size:clamp(16px,3.8vw,18px);line-height:1.58;
+}
+section + section {margin-top:1.65em}
+h2 {
+  display:flex;gap:.45em;align-items:center;
+  font:italic 400 1.65em/1.2 Pen,serif;color:var(--gold);
+}
+h2 svg {width:1.14em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+section p {margin-top:.62em;text-wrap:pretty}
+strong {color:#ffe0a6;font-weight:700}
+strong,span[lang="en"],em {white-space:nowrap}
+.surprise {text-align:center;margin-top:1.3em;font:400 1.12em/1.4 var(--type);text-wrap:balance}
+.surprise em {display:block;font:400 2.45em/1.45 Sign,serif}
+footer {
+  text-align:center;border-top:1px solid #deb66970;
+  margin-top:1em;padding-top:1.35em;font-size:.95em;
+}
+footer p+p {margin-top:1em}
+footer a {
+  display:inline-flex;align-items:center;min-height:44px;
+  color:var(--gold);text-decoration:underline;text-underline-offset:.18em;text-decoration-color:#deb66999;
+}
+footer a:hover {color:#fff3dc}
+footer a[href^="tel"] {font:400 1.65em/1.2 var(--type)}
+.partners {margin-top:1em;text-wrap:balance;font-size:.88em;color:#e6d3b1}
+.return:not([hidden]) {margin-top:1em}
+[hidden] {display:none}
+
+/* Keep the invitation in view alongside the running order on wider screens. */
+@media(min-width:581px) {
+  body {padding-block:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-bottom))}
+  main {border-radius:10px;overflow:clip;box-shadow:0 12px 50px #0005}
+}
+@media(min-width:900px) {
+  main {display:grid;grid-template-columns:1fr 1fr;width:96%;max-width:clamp(920px,139svh,1200px);align-items:start}
+  header {position:sticky;top:0;padding-bottom:32px}
+  .invitation {font-size:clamp(18px,3.8cqw,22px)}
+  .attire {margin-top:2.5cqw}
+  ol {margin-top:4cqw;font-size:clamp(14px,3cqw,17px)}
+  .program {padding:36px 8%;font-size:clamp(16px,1.35vw,18px)}
+}

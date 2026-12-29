@@ -1,0 +1,94 @@
+"""Check private chat replies without contacting Telegram or creating orders."""
+from http.client import HTTPConnection
+from http.server import HTTPServer
+import json
+from pathlib import Path
+import re
+from threading import Thread
+import unittest
+
+from bot.telegram_bot import Webhook, reply
+from tools.connect_bot import WEBHOOK, register
+
+
+def update(text, chat_type="private", date=100):
+    return {"message": {"chat": {"type": chat_type, "id": 123}, "text": text, "date": date}}
+
+
+class TelegramBotTest(unittest.TestCase):
+    def test_registration_protects_other_bots_and_existing_webhooks(self):
+        for username, url in [("AnotherBot", ""), ("SujetLiveBot", "https://example.com/other")]:
+            def api(method, **params):
+                self.assertIn(method, ("getMe", "getWebhookInfo"))
+                return {"username": username, "url": url}
+
+            with self.assertRaises(SystemExit):
+                register(api, "example")
+
+    def test_registration_only_subscribes_to_messages(self):
+        calls = []
+
+        def api(method, **params):
+            calls.append((method, params))
+            return {"username": "SujetLiveBot", "url": WEBHOOK if len(calls) > 2 else ""}
+
+        register(api, "example")
+        self.assertEqual(calls[2], ("setWebhook", {
+            "url": WEBHOOK, "secret_token": "example", "allowed_updates": ["message"]
+        }))
+
+    def test_start_opens_the_two_choices(self):
+        for command in ["/start", "/start source", "/start@SujetLiveBot"]:
+            welcome = reply(update(command))
+            self.assertEqual(welcome["method"], "sendMessage")
+            self.assertEqual(welcome["chat_id"], 123)
+            tables, tickets = welcome["reply_markup"]["keyboard"]
+            self.assertEqual(tables, [{"text": "Забронировать стол"}])
+            self.assertEqual(tickets, [{
+                "text": "Купить билет",
+                "web_app": {"url": "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets"}
+            }])
+
+    def test_booking_returns_the_same_number_as_the_program(self):
+        choice = reply(update("/start"))["reply_markup"]["keyboard"][0][0]
+        message = reply(update(choice["text"]))
+        self.assertEqual(message["method"], "sendMessage")
+        self.assertEqual(message["chat_id"], 123)
+        program = Path(__file__).parents[1] / "docs/tickets/program/index.html"
+        number = re.search(r'href="tel:([+0-9]+)"', program.read_text())[1]
+        self.assertEqual(re.sub(r"[^+0-9]", "", message["text"]), number)
+        self.assertNotIn("reply_markup", message)
+
+    def test_no_broadcasts(self):
+        for event in [update("/start", "group"), update("/start@OtherBot"), update("/starter"),
+                      update("Hello"), update("Забронировать стол", "channel"), {}]:
+            self.assertIsNone(reply(event))
+
+    def test_webhook_checks_authentication_and_ignores_pre_activation_messages(self):
+        with HTTPServer(("127.0.0.1", 0), Webhook) as server:
+            server.secret = b"example"
+            server.activated = 100
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                def post(payload, secret="example"):
+                    client = HTTPConnection(*server.server_address, timeout=3)
+                    client.request("POST", "/telegram/updates", payload, {
+                        "X-Telegram-Bot-Api-Secret-Token": secret})
+                    response = client.getresponse()
+                    return response.status, response.read()
+
+                self.assertEqual(post(b"{}", "fake")[0], 403)
+                self.assertEqual(post(b"invalid")[0], 400)
+                self.assertEqual(post(json.dumps(update("/start", date=99))), (200, b""))
+                self.assertEqual(post(json.dumps(update("Hello"))), (200, b""))
+                status, body = post(json.dumps(update("/start")))
+                self.assertEqual(status, 200)
+                self.assertEqual(json.loads(body), reply(update("/start")))
+            finally:
+                server.shutdown()
+                thread.join()
+
+
+if __name__ == "__main__":
+    unittest.main()

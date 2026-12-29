@@ -42,13 +42,17 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
     querySelector: () => ({}),
     addEventListener(name, fn) { this[name] = fn }
   }
-  const siteLink = (href, textContent) => ({ ...standalone, href, textContent, setAttribute() {} })
+  const siteLink = (href, textContent, className) => ({
+    ...standalone, href, textContent, setAttribute() {}, classList: { contains: name => name === className }
+  })
   const visit = siteLink('https://sujet.live/#premiere', 'Открыть сайт')
   const invite = siteLink('https://sujet.live/#guests', 'К приглашению')
   const tour = siteLink('https://sujet.live/tour/', 'Виртуальный тур')
+  const program = siteLink('https://sujet.live/tickets/program/', 'Программа вечера', 'program-link')
   const exit = { addEventListener(name, fn) { this[name] = fn } }
   const site = {
     open: false, frame: null,
+    setAttribute(name, value) { this[name] = value },
     prepend(node) { this.frame = node },
     showModal() { this.open = true },
     close() { this.open = false; this.closed() },
@@ -65,7 +69,7 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
     documentElement: { dataset: {} },
     getElementById: id => elements[id],
     querySelector: selector => selector === 'dialog[open]' ? [dialog, site].find(d => d.open) : null,
-    querySelectorAll: selector => selector === 'footer a' ? [invite, tour] : [dialog, site, vip, menu],
+    querySelectorAll: selector => selector === 'footer a, .program-link' ? [invite, tour, program] : [dialog, site, vip, menu],
     addEventListener: on
   }
   class MutationObserver {
@@ -78,7 +82,7 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
   runInNewContext(load('invitations.js'), context)
   return {
     events, links, location, script, vip, listing, dialog, back, standalone, visit, menu, selection,
-    site, exit, app, tour, invite,
+    site, exit, app, tour, invite, program,
     connect() { window.Telegram = { WebApp: app }; script.onload() },
     refresh() { listeners.hashchange(); for (const refresh of observers) refresh() }
   }
@@ -89,6 +93,7 @@ test('ordinary web visits, including VIP, do not request the Telegram SDK', () =
     const page = launch({ hash, search: '' })
     assert.equal(page.script, undefined)
     assert.equal(page.visit.click, undefined)
+    assert.equal(page.program.click, undefined)
     assert.equal(page.tour.click, undefined)
     assert.equal(page.vip.hidden, hash !== '#vip')
     assert.ok(page.menu.hidden && !page.selection.hidden)
@@ -130,6 +135,41 @@ test('website, invitation and tour share an in-app return button with or without
       page.refresh()
       assert.ok(!page.site.open && !page.site.frame)
       assert.equal(page.location.hash, '#tickets')
+      assert.deepEqual(page.links, [])
+    }
+  }
+})
+
+test('the Mini App links to the January evening program before and during checkout', () => {
+  const html = load('index.html')
+  const link = /class="program-link" href="program\/".*?Программа вечера/s
+  assert.match(html.match(/<header class="poster">.*?<\/header>/s)[0], link)
+  assert.match(html.match(/<dialog id="checkout".*?<\/dialog>/s)[0], link)
+  const program = load('program/index.html')
+  assert.match(program, /<h1>Программа вечера<\/h1>/)
+  assert.deepEqual([...program.matchAll(/<li><time datetime="([^"]+)">/g)].map(match => match[1]), [
+    '2027-01-16T19:00:00+03:00', '2027-01-16T20:00:00+03:00', '2027-01-17T03:00:00+03:00'
+  ])
+})
+
+test('the program returns to the same ticket list or open checkout, including VIP', () => {
+  for (const hash of ['#tickets', '#vip']) {
+    for (const connected of [false, true]) {
+      const page = launch({ hash })
+      if (connected) page.connect()
+      page.dialog.open = hash === '#vip'
+      page.program.click({ button: 0, preventDefault() {} })
+      page.refresh()
+      assert.equal(page.site.frame.src, page.program.href)
+      assert.equal(page.site['aria-label'], 'Программа вечера')
+      if (connected) {
+        assert.ok(!page.app.isVerticalSwipesEnabled)
+        page.back.press()
+      } else page.exit.click()
+      page.refresh()
+      assert.ok(!page.site.open && !page.site.frame && page.app.isVerticalSwipesEnabled)
+      assert.equal(page.location.hash, hash)
+      assert.equal(page.dialog.open, hash === '#vip')
       assert.deepEqual(page.links, [])
     }
   }

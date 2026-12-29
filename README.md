@@ -26,9 +26,21 @@ Telegram shows the native SUJET monogram on emerald while the page loads. The Mi
 
 After the opening, «Выбрать билеты» shows the ticket list within the Mini App. «Открыть сайт» loads the main invitation at `#premiere` in a full-screen frame inside Telegram, skipping a second intro. The website and virtual tour share a persistent «К билетам» button. Both this control and Telegram’s native Back button unload the frame and return directly to the ticket list. Back from the list leads to the entrance. Ordinary web visits to `/tickets/` continue straight to the list.
 
+«Программа вечера» opens the [evening program](docs/tickets/program/index.html) below «Билеты» on the website and from the Mini App ticket list or checkout header. Its photo loads only when guests open the program. In Telegram, «К билетам» and native Back close the program and leave the underlying ticket list or TicketCode order in place. To check this locally, [open the Mini App ticket list](http://127.0.0.1:4173/tickets/?telegram=1#tickets), open checkout, expand a ticket description, visit the program and return. The description should still be expanded.
+
 The Mini App uses the same event, ticket page and checkout as the website. If the bank link cannot open inside Telegram, the link at the bottom of checkout opens the event in a browser. Guests may need to select their tickets again there. No bot token or webhook is needed for these launch links. The page uses the start parameter only to choose a view and does not populate buyer details from Telegram.
 
 Run `node --test tests/telegram.cjs tests/tickets.cjs` to check simulated Telegram navigation, pricing and checkout links. Also test the published bot on a phone, including the browser fallback, before sharing the link.
+
+## Telegram chat
+
+In a private chat with [@SujetLiveBot](https://t.me/SujetLiveBot), `/start` displays a Telegram reply keyboard. «Забронировать стол» requests the reservation number. «Купить билет» opens the Mini App at the ticket list. Launching the Mini App directly skips the chat.
+
+[The bot](bot/telegram_bot.py) answers through the [incoming webhook response](https://core.telegram.org/bots/api#making-requests-when-getting-updates). Telegram sends HTTPS requests to `/telegram/updates` on sujet.live. The handler needs no outbound Telegram connection, bot token or chat database. Run `python3 -m unittest discover -s tests -p test_bot.py` for offline tests.
+
+The VPS installation is separate from site publication. The [nginx location](deploy/sujet-bot.conf) forwards only this endpoint to the [systemd service](deploy/sujet-bot.service) on loopback. Install the Python source at `/opt/sujet-bot/telegram_bot.py` and restart the service when changing the menu. The root-only credential file `/etc/sujet-bot/webhook` contains the installation time in Unix seconds and a random URL-safe secret separated by a space. Keep this file when updating the service. It authenticates Telegram and excludes messages queued before activation.
+
+On the configured workstation, `python3 tools/connect_bot.py --check` uses the private FirstVDS admin session helper to test both replies over HTTPS without messaging anyone. For initial registration, omit `--check` and enter the BotFather token at the hidden prompt. Registration checks the bot username and refuses to replace an unrelated webhook. Confirm delivery in the private chat. Neither the token nor the webhook secret belongs in Git or the public web root.
 
 ## Publishing
 

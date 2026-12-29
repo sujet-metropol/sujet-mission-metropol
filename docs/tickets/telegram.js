@@ -5,12 +5,12 @@
   if (!miniApp && !new URLSearchParams(location.hash.slice(1)).has('tgWebAppVersion')) return
   document.documentElement.dataset.miniApp = 'true'
 
-  // Keep the Telegram session and checkout in this document. The invitation
-  // and tour share a single, full-screen view with an always visible way back.
+  // Keep the Telegram session and checkout in this document. The invitation,
+  // tour and program share a full-screen view with an always visible way back.
   const site = document.getElementById('site-view')
   if (site.showModal) {
     const visit = document.getElementById('visit')
-    for (const link of [visit, ...document.querySelectorAll('footer a')]) {
+    for (const link of [visit, ...document.querySelectorAll('footer a, .program-link')]) {
       link.setAttribute('aria-haspopup', 'dialog')
       link.addEventListener('click', event => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
@@ -22,15 +22,16 @@
         frame.referrerPolicy = 'no-referrer'
         frame.src = link.href
         site.prepend(frame)
+        site.setAttribute('aria-label', frame.title)
+        site.addEventListener('close', () => {
+          frame.remove()
+          // The program can also sit over a live order, including one from VIP.
+          if (!link.classList.contains('program-link')) location.hash = '#tickets'
+        }, { once: true })
         site.showModal()
       })
     }
     site.querySelector('button').addEventListener('click', () => site.close())
-    site.addEventListener('close', () => {
-      // Stop the film and release the site's animation resources on every exit.
-      site.querySelector('iframe')?.remove()
-      location.hash = '#tickets'
-    })
   }
 
   const sdk = document.createElement('script')
@@ -53,7 +54,7 @@
     const ticket = document.getElementById('ticket')
     const launch = document.getElementById('launch')
     const belowMenu = () => !ticket.hidden && launch.hidden
-    const openDialog = () => document.querySelector('dialog[open]')
+    const openDialog = () => site.open ? site : document.querySelector('dialog[open]')
     function syncBack() {
       if (openDialog() || belowMenu()) app.BackButton.show()
       else app.BackButton.hide()

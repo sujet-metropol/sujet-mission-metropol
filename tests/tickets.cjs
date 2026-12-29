@@ -12,6 +12,16 @@ const sampleId = 'c1234567890abcdefghijklmn'
 const change = Date.parse('2027-01-04T21:00:00Z')
 const expectedNames = ['Early Birds', 'Early Birds — 2 персоны', 'VIP билет — 1 персона']
 
+test('the website offers tickets first, then the same program as the Mini App', () => {
+  const homepage = load('../index.html')
+  const actions = homepage.match(/<nav class="admission-links".*?<\/nav>/s)[0]
+  const links = [...actions.matchAll(/<a class="ticket-link[^"]*" href="([^"]+)" hidden>(.*?)<\/a>/gs)]
+  assert.deepEqual(links.map(([, href, html]) => [href, html.replace(/<[^>]+>/g, '').trim()]), [
+    ['tickets/', 'Билеты'], ['tickets/program/', 'Программа вечера']
+  ])
+  assert.ok(ticketPage.includes('class="program-link" href="program/"'))
+})
+
 function render(config, now = change - 1, hostname = '127.0.0.1') {
   const links = [{ hidden: true }, { hidden: true }]
   const elements = new Map()
