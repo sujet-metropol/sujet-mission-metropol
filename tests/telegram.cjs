@@ -36,7 +36,7 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
   const menu = layer(true)
   const selection = layer()
   const listing = { ...layer(), querySelectorAll: () => [] }
-  const dialog = { open: false, close() { this.open = false } }
+  const dialog = { open: false, showModal() { this.open = true }, close() { this.open = false } }
   const standalone = {
     href: 'https://ticketcode.ru/embed/cmy7fdb9t0388mi0q6ia8x2s3',
     querySelector: () => ({}),
@@ -60,7 +60,8 @@ function launch({ search = '?telegram=1', hash = '#tgWebAppVersion=8.0', version
     querySelector(selector) { return selector === 'button' ? exit : this.frame }
   }
   const elements = { listing, 'vip-view': vip, ticket: { hidden: false }, standalone,
-    visit, launch: menu, selection, 'site-view': site }
+    visit, launch: menu, selection, 'site-view': site,
+    checkout: dialog, choose: { click: () => dialog.showModal() } }
   let script
   const observers = new Set()
   const document = {
@@ -189,6 +190,23 @@ test('menu choice and direct ticket links both show the list with Back to the me
   }
 })
 
+test('БИЛЕТЫ opens checkout once over the ticket list and respects explicit navigation', () => {
+  const search = '?telegram=1&tgWebAppStartParam=checkout'
+  const page = launch({ search })
+  assert.ok(page.dialog.open && !page.selection.hidden && !page.listing.hidden)
+  page.connect()
+  page.back.press()
+  page.refresh()
+  assert.ok(!page.dialog.open && !page.selection.hidden && page.menu.hidden)
+  page.back.press()
+  page.refresh()
+  assert.ok(!page.menu.hidden && !page.dialog.open)
+  for (const hash of ['#tickets', '#menu', '#vip']) {
+    assert.ok(!launch({ search, hash }).dialog.open)
+  }
+  assert.ok(!launch({ search: '?tgWebAppStartParam=checkout', hash: '' }).dialog.open)
+})
+
 test('only the VIP start parameter opens VIP, even if the SDK is unavailable', () => {
   for (const param of ['vip', 'tickets', 'https://example.org/', '']) {
     const page = launch({ search: '?tgWebAppStartParam=' + encodeURIComponent(param) })
@@ -243,11 +261,13 @@ test('a ticket details dialog enables Back only while open', () => {
   assert.ok(!page.dialog.open && !page.back.visible)
 })
 
-test('ordinary visits, reduced motion, data saver and closed sales bypass the opening', () => {
-  for (const skip of ['web', 'reduced', 'saver', 'closed']) {
+test('ordinary visits, reduced motion, data saver, closed sales and direct checkout bypass the opening', () => {
+  for (const skip of ['web', 'reduced', 'saver', 'closed', 'checkout']) {
     const document = {
       documentElement: { dataset: { miniApp: skip === 'web' ? undefined : 'true' } },
       getElementById(id) {
+        if (skip === 'checkout' && id === 'opening') return { showModal() {} }
+        if (skip === 'checkout' && id === 'checkout') return { open: true }
         assert.equal(id, 'ticket')
         return { hidden: skip === 'closed' }
       }

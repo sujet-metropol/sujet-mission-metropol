@@ -10,6 +10,12 @@ import unittest
 from bot.telegram_bot import Webhook, reply
 from tools.connect_bot import COMMANDS, WEBHOOK, register, set_menu
 
+DESTINATIONS = [
+    ("site", "САЙТ", "https://sujet.live/"),
+    ("program", "ПРОГРАММА", "https://sujet.live/tickets/program/"),
+    ("tickets", "БИЛЕТЫ", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=checkout"),
+]
+
 
 def update(text, chat_type="private", date=100):
     return {"message": {"chat": {"type": chat_type, "id": 123}, "text": text, "date": date}}
@@ -43,6 +49,9 @@ class TelegramBotTest(unittest.TestCase):
 
         set_menu(api)
         self.assertEqual(button, {"type": "commands"})
+        self.assertEqual(COMMANDS, [
+            {"command": name, "description": label} for name, label, _ in DESTINATIONS
+        ])
         for item in COMMANDS:
             self.assertTrue(reply(update("/" + item["command"])))
             self.assertRegex(item["description"], "[А-Я]")
@@ -76,21 +85,18 @@ class TelegramBotTest(unittest.TestCase):
             "url": WEBHOOK, "secret_token": "example", "allowed_updates": ["message"]
         }))
 
-    def test_start_opens_the_two_choices(self):
+    def test_start_opens_three_direct_destinations_in_menu_order(self):
         for command in ["/start", "/start source", "/start@SujetLiveBot"]:
             welcome = reply(update(command))
             self.assertEqual(welcome["method"], "sendMessage")
             self.assertEqual(welcome["chat_id"], 123)
-            tables, tickets = welcome["reply_markup"]["keyboard"]
-            self.assertEqual(tables, [{"text": "Забронировать стол"}])
-            self.assertEqual(tickets, [{
-                "text": "Купить билет",
-                "web_app": {"url": "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets"}
-            }])
+            self.assertEqual(welcome["reply_markup"]["keyboard"], [
+                [{"text": label, "web_app": {"url": url}}] for _, label, url in DESTINATIONS
+            ])
+            self.assertIn("+7 985 999-80-09", welcome["text"])
 
     def test_booking_returns_the_same_number_as_the_program(self):
-        choice = reply(update("/start"))["reply_markup"]["keyboard"][0][0]
-        message = reply(update(choice["text"]))
+        message = reply(update("Забронировать стол"))
         self.assertEqual(message["method"], "sendMessage")
         self.assertEqual(message["chat_id"], 123)
         program = Path(__file__).parents[1] / "docs/tickets/program/index.html"
@@ -100,17 +106,14 @@ class TelegramBotTest(unittest.TestCase):
 
     def test_commands_work_even_when_the_reply_keyboard_is_hidden(self):
         self.assertEqual(reply(update("/table")), reply(update("Забронировать стол")))
-        for command, label, url in [
-            ("tickets", "Купить билет", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets"),
-            ("program", "Программа вечера", "https://sujet.live/tickets/program/"),
-        ]:
+        for command, label, url in DESTINATIONS:
             response = reply(update(f"/{command}@SujetLiveBot"))
             self.assertEqual(response["reply_markup"]["inline_keyboard"],
                              [[{"text": label, "web_app": {"url": url}}]])
         help_text = reply(update("/help"))["text"]
-        for command in ["/start", "/tickets", "/table", "/program"]:
+        for command in ["/start", "/site", "/tickets", "/table", "/program"]:
             self.assertIn(command, help_text)
-        for command in ["/start", "/tickets", "/table", "/program", "/help"]:
+        for command in ["/start", "/site", "/tickets", "/table", "/program", "/help"]:
             self.assertIsNone(reply(update(command, "group")))
             self.assertIsNone(reply(update(command + "@OtherBot")))
 

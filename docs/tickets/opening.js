@@ -6,7 +6,7 @@
       matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return
 
   const opening = document.getElementById('opening')
-  if (!opening.showModal) return
+  if (!opening.showModal || document.getElementById('checkout').open) return
   const canvas = opening.querySelector('canvas')
   const vip = !document.getElementById('vip-view').hidden
   const poster = document.querySelector(vip ? '.vip-art' : '.poster')

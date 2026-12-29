@@ -15,7 +15,7 @@
     const hash = location.hash.slice(1)
     const view = ['menu', 'tickets', 'vip'].includes(hash) ? hash : start
     const isVip = view === 'vip'
-    const isMenu = miniApp && !isVip && view !== 'tickets'
+    const isMenu = miniApp && !isVip && view !== 'tickets' && view !== 'checkout'
     const fromVip = !vip.hidden
     vip.hidden = !isVip
     listing.hidden = isVip
@@ -27,8 +27,13 @@
       target.focus({ preventScroll: true })
     }
     window.scrollTo(0, 0)
+    return view
   }
-  showInvitation()
+  // Only the initial bot launch opens the order form. Back returns to the list.
+  const initialView = showInvitation()
+  if (miniApp && initialView === 'checkout' && document.getElementById('checkout').showModal) {
+    document.getElementById('choose').click()
+  }
   window.addEventListener('hashchange', showInvitation)
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return

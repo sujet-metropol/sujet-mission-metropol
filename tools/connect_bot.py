@@ -12,13 +12,12 @@ from urllib.request import Request, urlopen
 
 WEBHOOK = "https://sujet.live/telegram/updates"
 BOT = "sujetlivebot"
-COMMANDS = [
-    {"command": "tickets", "description": "Выбрать и купить билеты"},
-    {"command": "table", "description": "Телефон для бронирования стола"},
-    {"command": "program", "description": "Посмотреть программу вечера"},
-    {"command": "start", "description": "Вернуться в главное меню"},
-    {"command": "help", "description": "Как пользоваться ботом"},
+DESTINATIONS = [
+    ("site", "САЙТ", "https://sujet.live/"),
+    ("program", "ПРОГРАММА", "https://sujet.live/tickets/program/"),
+    ("tickets", "БИЛЕТЫ", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=checkout"),
 ]
+COMMANDS = [{"command": name, "description": label} for name, label, _ in DESTINATIONS]
 
 
 def post(url, data, headers=None):
@@ -35,19 +34,19 @@ def check_route(secret):
             "date": int(time.time()), "chat": {"type": "private", "id": 1}, "text": text
         }}, headers)
 
-    replies = {item["command"]: simulate("/" + item["command"]) for item in COMMANDS}
-    table, tickets = replies["start"]["reply_markup"]["keyboard"]
-    booking = simulate(table[0]["text"])["text"]
-    if (tickets[0]["web_app"]["url"] != "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets"
-            or "+7 985 999-80-09" not in booking):
+    welcome = simulate("/start")
+    keyboard = [[{"text": label, "web_app": {"url": url}}] for _, label, url in DESTINATIONS]
+    if welcome["reply_markup"]["keyboard"] != keyboard:
         raise SystemExit("Unexpected menu. Check the webhook before registering.")
-    program = replies["program"]["reply_markup"]["inline_keyboard"][0][0]
-    if (replies["table"]["text"] != booking
-            or replies["tickets"]["reply_markup"]["inline_keyboard"][0][0] != tickets[0]
-            or program["web_app"]["url"] != "https://sujet.live/tickets/program/"
-            or "/start" not in replies["help"]["text"]):
-        raise SystemExit("Unexpected command reply. Check the webhook before registering.")
-    print("All five commands and both keyboard choices verified. No messages sent.")
+    for item, row in zip(COMMANDS, keyboard):
+        command = "/" + item["command"]
+        if simulate(command)["reply_markup"]["inline_keyboard"] != [row]:
+            raise SystemExit(f"Unexpected reply to {command}. Check the webhook before registering.")
+    booking = simulate("/table")["text"]
+    if ("+7 985 999-80-09" not in welcome["text"] or "+7 985 999-80-09" not in booking
+            or simulate("Забронировать стол")["text"] != booking or "/start" not in simulate("/help")["text"]):
+        raise SystemExit("Unexpected booking or help reply. Check the webhook before registering.")
+    print("Verified all three destinations, booking and help. No messages sent.")
 
 
 def check_bot(api):
@@ -116,7 +115,7 @@ def main():
 
     started = time.time()
     register(api, secret)
-    print("Connected @SujetLiveBot. Send /start in its private chat, then tap Забронировать стол.")
+    print("Connected @SujetLiveBot. Send /start in its private chat and check the three buttons.")
     input("After testing /start, press Enter to check delivery: ")
     info = api("getWebhookInfo")
     print("Pending updates:", info["pending_update_count"])
