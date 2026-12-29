@@ -4,9 +4,12 @@
   const vip = document.getElementById('vip-view')
   const vipLink = listing.querySelector('a[href="#vip"]')
   const back = vip.querySelector('.all-tickets')
+  // Telegram supplies the launch destination in the query and its own data
+  // in the fragment. Explicit navigation always overrides the launch view.
+  const startVip = new URLSearchParams(location.search).get('tgWebAppStartParam') === 'vip'
 
   function showInvitation(event) {
-    const isVip = location.hash === '#vip'
+    const isVip = location.hash === '#vip' || (startVip && location.hash !== '#tickets')
     vip.hidden = !isVip
     listing.hidden = isVip
     if (event) (isVip ? back : vipLink).focus({ preventScroll: true })
@@ -16,7 +19,7 @@
   window.addEventListener('hashchange', showInvitation)
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !vip.hidden && !document.querySelector('dialog[open]')) {
-      location.hash = 'tickets'
+      location.hash = '#tickets'
     }
   })
 

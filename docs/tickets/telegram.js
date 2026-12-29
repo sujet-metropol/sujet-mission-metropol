@@ -1,0 +1,55 @@
+// The ticket page works independently of Telegram and its SDK. Only load
+// the bridge for a Mini App launch, including a reload after in-app navigation.
+(() => {
+  const miniApp = new URLSearchParams(location.search).get('telegram') === '1'
+  if (!miniApp && !new URLSearchParams(location.hash.slice(1)).has('tgWebAppVersion')) return
+
+  const sdk = document.createElement('script')
+  sdk.src = 'https://telegram.org/js/telegram-web-app.js?65'
+  sdk.onload = () => {
+    const app = window.Telegram?.WebApp
+    if (!app || app.platform === 'unknown') return
+
+    document.documentElement.dataset.telegram = 'true'
+    app.ready()
+    app.expand()
+    const supports = version => app.isVersionAtLeast(version)
+    if (!supports('6.1')) return
+    const green = '#0b3027'
+    app.setBackgroundColor(green)
+    if (supports('6.9')) app.setHeaderColor(green)
+    if (supports('7.10')) app.setBottomBarColor(green)
+
+    const vip = document.getElementById('vip-view')
+    const ticket = document.getElementById('ticket')
+    const inVip = () => !ticket.hidden && !vip.hidden
+    const openDialog = () => document.querySelector('dialog[open]')
+    function syncBack() {
+      if (openDialog() || inVip()) app.BackButton.show()
+      else app.BackButton.hide()
+    }
+    app.BackButton.onClick(() => {
+      const dialog = openDialog()
+      if (dialog) dialog.close()
+      else if (inVip()) location.hash = '#tickets'
+    })
+    const observer = new MutationObserver(syncBack)
+    for (const layer of document.querySelectorAll('dialog, #vip-view')) {
+      observer.observe(layer, { attributeFilter: ['open', 'hidden'] })
+    }
+    syncBack()
+
+    // Keep checkout embedded. Offer a separate way out if a bank cannot
+    // open its payment link from Telegram's webview.
+    const fallback = document.getElementById('standalone')
+    fallback.querySelector('span').textContent = 'Открыть TicketCode в браузере'
+    for (const link of [fallback, ...document.querySelectorAll('footer a')]) {
+      link.addEventListener('click', event => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+        app.openLink(link.href)
+        event.preventDefault()
+      })
+    }
+  }
+  document.head.append(sdk)
+})()

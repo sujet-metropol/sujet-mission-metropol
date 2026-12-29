@@ -16,6 +16,14 @@ For a separate loopback test, put a draft event ID on one line in the ignored fi
 
 Push changes in `docs/` to `main` to update both sujet.live and GitHub Pages. The `site` symlink points to the same folder. Keep source media, drafts and archives outside `docs/` because every file there is public.
 
+## Telegram Mini App
+
+Use [the Telegram ticket URL](https://sujet.live/tickets/?telegram=1) for both the Main Mini App and the **Билеты** chat menu button in [BotFather](https://t.me/BotFather). Add `?startapp` to the bot's public t.me link to open all tickets or `?startapp=vip` to open VIP. See [Telegram’s launch formats](https://core.telegram.org/bots/webapps#launching-the-main-mini-app).
+
+The Mini App uses the same event, ticket page and checkout as the website. Telegram’s Back button dismisses the active dialog before leaving VIP. If the bank link cannot open inside Telegram, the link at the bottom of checkout opens the event in a browser. Guests may need to select their tickets again there. No bot token or webhook is needed for these launch links. The page uses the start parameter only to choose a view and does not populate buyer details from Telegram.
+
+Run `node --test tests/telegram.cjs tests/tickets.cjs` to check simulated Telegram navigation, pricing and checkout links. Also test the published bot on a phone, including the browser fallback, before sharing the link.
+
 ## Publishing
 
 [Publish sujet.live](https://github.com/sujet-metropol/sujet-mission-metropol/actions/workflows/sujet-live.yml) runs on pushes that change `docs/`. To retry, choose **Run workflow** on `main`. The VPS always fetches the latest public `main`, even when rerunning an older job. To roll back, revert the affected changes in Git and push the revert to `main`.
