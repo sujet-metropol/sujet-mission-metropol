@@ -11,9 +11,9 @@ from bot.telegram_bot import Webhook, reply
 from tools.connect_bot import COMMANDS, WEBHOOK, register, set_menu
 
 DESTINATIONS = [
-    ("site", "САЙТ", "https://sujet.live/"),
-    ("program", "ПРОГРАММА", "https://sujet.live/tickets/program/"),
-    ("tickets", "БИЛЕТЫ", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets"),
+    ("site", "САЙТ", "https://sujet.live/mini/?view=site"),
+    ("program", "ПРОГРАММА", "https://sujet.live/mini/?view=program"),
+    ("tickets", "БИЛЕТЫ", "https://sujet.live/mini/?view=tickets"),
 ]
 
 

@@ -14,9 +14,9 @@ from urllib.request import Request, urlopen
 WEBHOOK = "https://sujet.live/telegram/updates"
 BOT = "sujetlivebot"
 DESTINATIONS = [
-    ("site", "САЙТ", "https://sujet.live/"),
-    ("program", "ПРОГРАММА", "https://sujet.live/tickets/program/"),
-    ("tickets", "БИЛЕТЫ", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets"),
+    ("site", "САЙТ", "https://sujet.live/mini/?view=site"),
+    ("program", "ПРОГРАММА", "https://sujet.live/mini/?view=program"),
+    ("tickets", "БИЛЕТЫ", "https://sujet.live/mini/?view=tickets"),
 ]
 COMMANDS = [{"command": name, "description": label} for name, label, _ in DESTINATIONS]
 

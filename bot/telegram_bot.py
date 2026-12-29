@@ -8,10 +8,10 @@ import secrets
 BOOKING = "Забронировать стол"
 PHONE = "+7 985 999-80-09"
 MENU = {
-    "/site": ("САЙТ", "https://sujet.live/", "Откройте сайт вечера SUJET «Миссия Метрополь»."),
-    "/program": ("ПРОГРАММА", "https://sujet.live/tickets/program/",
+    "/site": ("САЙТ", "https://sujet.live/mini/?view=site", "Откройте сайт вечера SUJET «Миссия Метрополь»."),
+    "/program": ("ПРОГРАММА", "https://sujet.live/mini/?view=program",
                  "16 января · Шаляпин Бар, отель «Метрополь»\nСбор гостей в 19:00, начало программы в 20:00."),
-    "/tickets": ("БИЛЕТЫ", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets",
+    "/tickets": ("БИЛЕТЫ", "https://sujet.live/mini/?view=tickets",
                  "Выберите билеты на вечер «Миссия Метрополь»."),
 }
 

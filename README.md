@@ -28,6 +28,8 @@ Push changes in `docs/` to `main` to update both sujet.live and GitHub Pages. Th
 | ПРОГРАММА | `/program` | [Evening program](https://sujet.live/tickets/program/) |
 | БИЛЕТЫ | `/tickets` | [SUJET ticket selection](https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets) |
 
+BotFather’s Launch Screen uses the SUJET crest and `#0b3027` for the background and header in both light and dark modes. Some Telegram clients show a plain panel when starting from a chat button. Each new reply opens [the dedicated launch screen](docs/mini/index.html) with `?view=site`, `?view=program` or `?view=tickets`. It shows the same crest in gold for 650 ms, then replaces itself with the selected page. The Telegram fragment stays on the same origin. Ordinary website visits bypass this screen entirely.
+
 Selecting a native menu command sends it to the bot. Tapping the resulting button opens the page inside Telegram. Older replies retain their original buttons. Existing guests can send `/start` once to clear the old persistent keyboard. The unlisted `/table` command still provides the reservation number. The welcome message and the program also include it.
 
 Both the regular ticket page and old Telegram ticket links show the SUJET invitation before TicketCode. The program and the table reservation number sit below the venue in that order. The program also opens over an active order. «К билетам» closes it without resetting TicketCode. Test by opening checkout, expanding a ticket description, visiting the program and checking that the description is still expanded on return. Do not submit a payment.
