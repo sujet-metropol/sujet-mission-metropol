@@ -9,7 +9,7 @@
   <title>Билеты · Миссия Метрополь · SUJET</title>
   <link rel="icon" href="../assets/premiere/icon.webp" type="image/webp">
   <link rel="stylesheet" href="../assets/premiere/premiere.css?v=18">
-  <link rel="stylesheet" href="tickets.css?v=2">
+  <link rel="stylesheet" href="tickets.css?v=3">
   <script defer src="event.js?v=3"></script>
   <script defer src="booking.js?v=4"></script>
 </head>
@@ -80,8 +80,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 20 20M4 20 20 4"/></svg>
       </button>
     </div>
-    <iframe id="order-form" title="Билеты SUJET и оплата через СБП в TicketCode"
-            allow="payment" referrerpolicy="no-referrer"></iframe>
+    <div class="checkout-scroll">
+      <iframe id="order-form" title="Билеты SUJET и оплата через СБП в TicketCode"
+              allow="payment" referrerpolicy="no-referrer"></iframe>
+    </div>
     <a id="standalone" target="_blank" rel="noopener noreferrer">Открыть в TicketCode в новой вкладке
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17 17 3H5m12 0v12"/></svg>
     </a>
