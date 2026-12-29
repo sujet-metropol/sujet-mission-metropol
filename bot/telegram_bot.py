@@ -8,6 +8,7 @@ import secrets
 BOOKING = "Забронировать стол"
 TICKETS = "Купить билет"
 TICKET_URL = "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets"
+PROGRAM_URL = "https://sujet.live/tickets/program/"
 PHONE = "+7 985 999-80-09"
 
 
@@ -19,7 +20,8 @@ def reply(update):
         return None
 
     response = {"method": "sendMessage", "chat_id": chat["id"]}
-    if text.split()[0].lower() in ("/start", "/start@sujetlivebot"):
+    command = text.split()[0].lower().removesuffix("@sujetlivebot")
+    if command == "/start":
         response["text"] = (
             "Добро пожаловать на вечер SUJET «Миссия Метрополь»!\n"
             "16 января · 19:00 · Шаляпин Бар\n\n"
@@ -32,8 +34,24 @@ def reply(update):
             ],
             "resize_keyboard": True,
         }
-    elif text == BOOKING:
+    elif text == BOOKING or command == "/table":
         response["text"] = f"Для бронирования депозитного стола позвоните по номеру\n{PHONE}"
+    elif command in ("/tickets", "/program"):
+        if command == "/tickets":
+            response["text"] = "Нажмите «Купить билет», чтобы выбрать билеты на вечер «Миссия Метрополь»."
+            label, url = TICKETS, TICKET_URL
+        else:
+            response["text"] = "16 января · Шаляпин Бар, отель «Метрополь»\nСбор гостей в 19:00, начало программы в 20:00."
+            label, url = "Программа вечера", PROGRAM_URL
+        response["reply_markup"] = {"inline_keyboard": [[{"text": label, "web_app": {"url": url}}]]}
+    elif command == "/help":
+        response["text"] = (
+            "Нажмите на нужную команду или выберите её в меню рядом с полем сообщения.\n\n"
+            "/tickets — выбрать и купить билеты\n"
+            "/table — узнать телефон для бронирования стола\n"
+            "/program — посмотреть программу вечера\n"
+            "/start — вернуть кнопки покупки и бронирования"
+        )
     else:
         return None
     return response

@@ -8,7 +8,7 @@ from threading import Thread
 import unittest
 
 from bot.telegram_bot import Webhook, reply
-from tools.connect_bot import WEBHOOK, register
+from tools.connect_bot import COMMANDS, WEBHOOK, register, set_menu
 
 
 def update(text, chat_type="private", date=100):
@@ -16,6 +16,45 @@ def update(text, chat_type="private", date=100):
 
 
 class TelegramBotTest(unittest.TestCase):
+    def test_menu_is_private_and_does_not_change_the_webhook(self):
+        menus = {"": [], "ru": [{"command": "start", "description": "Старое меню"}]}
+        button = {"type": "web_app"}
+
+        def api(method, **params):
+            nonlocal button
+            if method == "getMe":
+                return {"username": "SujetLiveBot"}
+            if method == "getWebhookInfo":
+                return {"url": WEBHOOK}
+            if method in ("getMyCommands", "setMyCommands"):
+                self.assertEqual(params["scope"], {"type": "all_private_chats"})
+                language = params["language_code"]
+                if method == "getMyCommands":
+                    return menus[language]
+                menus[language] = params["commands"]
+                return True
+            if method == "setChatMenuButton":
+                self.assertEqual(menus, {"": COMMANDS, "ru": COMMANDS})
+                button = params["menu_button"]
+                return True
+            if method == "getChatMenuButton":
+                return button
+            self.fail(f"Unexpected API request: {method}")
+
+        set_menu(api)
+        self.assertEqual(button, {"type": "commands"})
+        for item in COMMANDS:
+            self.assertTrue(reply(update("/" + item["command"])))
+            self.assertRegex(item["description"], "[А-Я]")
+
+    def test_menu_stops_before_writing_if_webhook_is_missing(self):
+        def api(method, **params):
+            self.assertIn(method, ("getMe", "getWebhookInfo"))
+            return {"username": "SujetLiveBot", "url": ""}
+
+        with self.assertRaises(SystemExit):
+            set_menu(api)
+
     def test_registration_protects_other_bots_and_existing_webhooks(self):
         for username, url in [("AnotherBot", ""), ("SujetLiveBot", "https://example.com/other")]:
             def api(method, **params):
@@ -58,6 +97,22 @@ class TelegramBotTest(unittest.TestCase):
         number = re.search(r'href="tel:([+0-9]+)"', program.read_text())[1]
         self.assertEqual(re.sub(r"[^+0-9]", "", message["text"]), number)
         self.assertNotIn("reply_markup", message)
+
+    def test_commands_work_even_when_the_reply_keyboard_is_hidden(self):
+        self.assertEqual(reply(update("/table")), reply(update("Забронировать стол")))
+        for command, label, url in [
+            ("tickets", "Купить билет", "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets"),
+            ("program", "Программа вечера", "https://sujet.live/tickets/program/"),
+        ]:
+            response = reply(update(f"/{command}@SujetLiveBot"))
+            self.assertEqual(response["reply_markup"]["inline_keyboard"],
+                             [[{"text": label, "web_app": {"url": url}}]])
+        help_text = reply(update("/help"))["text"]
+        for command in ["/start", "/tickets", "/table", "/program"]:
+            self.assertIn(command, help_text)
+        for command in ["/start", "/tickets", "/table", "/program", "/help"]:
+            self.assertIsNone(reply(update(command, "group")))
+            self.assertIsNone(reply(update(command + "@OtherBot")))
 
     def test_no_broadcasts(self):
         for event in [update("/start", "group"), update("/start@OtherBot"), update("/starter"),

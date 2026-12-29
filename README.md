@@ -20,7 +20,7 @@ Push changes in `docs/` to `main` to update both sujet.live and GitHub Pages. Th
 
 ## Telegram Mini App
 
-[@SujetLiveBot](https://t.me/SujetLiveBot) opens [the Telegram ticket URL](https://sujet.live/tickets/?telegram=1) from both the Main Mini App and the **Билеты** chat menu button configured in [BotFather](https://t.me/BotFather). Share the [entrance](https://t.me/SujetLiveBot?startapp) or go straight to [all tickets](https://t.me/SujetLiveBot?startapp=tickets) or [VIP](https://t.me/SujetLiveBot?startapp=vip). See [Telegram’s launch formats](https://core.telegram.org/bots/webapps#launching-the-main-mini-app).
+[@SujetLiveBot](https://t.me/SujetLiveBot) opens [the Telegram ticket URL](https://sujet.live/tickets/?telegram=1) from the Main Mini App configured in [BotFather](https://t.me/BotFather). Share the [entrance](https://t.me/SujetLiveBot?startapp) or go straight to [all tickets](https://t.me/SujetLiveBot?startapp=tickets) or [VIP](https://t.me/SujetLiveBot?startapp=vip). See [Telegram’s launch formats](https://core.telegram.org/bots/webapps#launching-the-main-mini-app).
 
 Telegram shows the native SUJET monogram on emerald while the page loads. The Mini App then reuses the site's animated fan and eye for a short silent opening. A tap anywhere skips it. Reduced motion and data saver bypass it. Keep the renderer URLs in `docs/tickets/opening.js` in sync with `docs/index.html`.
 
@@ -36,11 +36,15 @@ Run `node --test tests/telegram.cjs tests/tickets.cjs` to check simulated Telegr
 
 In a private chat with [@SujetLiveBot](https://t.me/SujetLiveBot), `/start` displays a Telegram reply keyboard. «Забронировать стол» requests the reservation number. «Купить билет» opens the Mini App at the ticket list. Launching the Mini App directly skips the chat.
 
+The [menu beside the message field](https://core.telegram.org/bots/features#menu-button) lists five commands with Russian descriptions. Guests can tap `/tickets` or `/program` for a button to open the corresponding page, `/table` for the reservation number, `/start` to restore the keyboard or `/help` for instructions. Telegram uses the same menu position for commands and the former «Билеты» shortcut. Keep the menu set to commands so guests can find it with the keyboard hidden.
+
 [The bot](bot/telegram_bot.py) answers through the [incoming webhook response](https://core.telegram.org/bots/api#making-requests-when-getting-updates). Telegram sends HTTPS requests to `/telegram/updates` on sujet.live. The handler needs no outbound Telegram connection, bot token or chat database. Run `python3 -m unittest discover -s tests -p test_bot.py` for offline tests.
 
 The VPS installation is separate from site publication. The [nginx location](deploy/sujet-bot.conf) forwards only this endpoint to the [systemd service](deploy/sujet-bot.service) on loopback. Install the Python source at `/opt/sujet-bot/telegram_bot.py` and restart the service when changing the menu. The root-only credential file `/etc/sujet-bot/webhook` contains the installation time in Unix seconds and a random URL-safe secret separated by a space. Keep this file when updating the service. It authenticates Telegram and excludes messages queued before activation.
 
-On the configured workstation, `python3 tools/connect_bot.py --check` uses the private FirstVDS admin session helper to test both replies over HTTPS without messaging anyone. For initial registration, omit `--check` and enter the BotFather token at the hidden prompt. Registration checks the bot username and refuses to replace an unrelated webhook. Confirm delivery in the private chat. Neither the token nor the webhook secret belongs in Git or the public web root.
+On the configured workstation, `python3 tools/connect_bot.py --check` uses the private FirstVDS admin session helper to test all five commands and both keyboard choices over HTTPS without messaging anyone. For initial webhook registration, omit `--check` and enter the BotFather token at the hidden prompt. Registration checks the bot username and refuses to replace an unrelated webhook. Neither the token nor the webhook secret belongs in Git or the public web root.
+
+After installing the handlers, run `python3 tools/connect_bot.py --menu` to publish the private command list and enable the menu button. This checks the active webhook, updates the commands and verifies Telegram’s saved settings. It leaves the webhook and Main Mini App in place. Check the menu in a private chat with the reply keyboard dismissed.
 
 ## Publishing
 

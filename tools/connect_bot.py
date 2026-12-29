@@ -1,4 +1,5 @@
-"""Register @SujetLiveBot once from a private terminal with Telegram access."""
+"""Register @SujetLiveBot or update its command menu from a private terminal."""
+import argparse
 import getpass
 import json
 from pathlib import Path
@@ -11,6 +12,13 @@ from urllib.request import Request, urlopen
 
 WEBHOOK = "https://sujet.live/telegram/updates"
 BOT = "sujetlivebot"
+COMMANDS = [
+    {"command": "tickets", "description": "Выбрать и купить билеты"},
+    {"command": "table", "description": "Телефон для бронирования стола"},
+    {"command": "program", "description": "Посмотреть программу вечера"},
+    {"command": "start", "description": "Вернуться в главное меню"},
+    {"command": "help", "description": "Как пользоваться ботом"},
+]
 
 
 def post(url, data, headers=None):
@@ -21,35 +29,71 @@ def post(url, data, headers=None):
 
 def check_route(secret):
     headers = {"X-Telegram-Bot-Api-Secret-Token": secret}
+
     def simulate(text):
         return post(WEBHOOK, {"message": {
             "date": int(time.time()), "chat": {"type": "private", "id": 1}, "text": text
         }}, headers)
-    start = simulate("/start")
-    table, tickets = start["reply_markup"]["keyboard"]
+
+    replies = {item["command"]: simulate("/" + item["command"]) for item in COMMANDS}
+    table, tickets = replies["start"]["reply_markup"]["keyboard"]
+    booking = simulate(table[0]["text"])["text"]
     if (tickets[0]["web_app"]["url"] != "https://sujet.live/tickets/?telegram=1&tgWebAppStartParam=tickets"
-            or "+7 985 999-80-09" not in simulate(table[0]["text"])["text"]):
+            or "+7 985 999-80-09" not in booking):
         raise SystemExit("Unexpected menu. Check the webhook before registering.")
-    print("Both menu options verified on sujet.live. No messages sent.")
+    program = replies["program"]["reply_markup"]["inline_keyboard"][0][0]
+    if (replies["table"]["text"] != booking
+            or replies["tickets"]["reply_markup"]["inline_keyboard"][0][0] != tickets[0]
+            or program["web_app"]["url"] != "https://sujet.live/tickets/program/"
+            or "/start" not in replies["help"]["text"]):
+        raise SystemExit("Unexpected command reply. Check the webhook before registering.")
+    print("All five commands and both keyboard choices verified. No messages sent.")
+
+
+def check_bot(api):
+    if api("getMe")["username"].lower() != BOT:
+        raise SystemExit("This token belongs to another bot. Nothing changed.")
+    return api("getWebhookInfo")["url"]
 
 
 def register(api, secret):
-    if api("getMe")["username"].lower() != BOT:
-        raise SystemExit("This token belongs to another bot. Nothing changed.")
-    info = api("getWebhookInfo")
-    if info["url"] and info["url"] != WEBHOOK:
+    current = check_bot(api)
+    if current and current != WEBHOOK:
         raise SystemExit("Another webhook is active. Nothing changed.")
     api("setWebhook", url=WEBHOOK, secret_token=secret, allowed_updates=["message"])
     if api("getWebhookInfo")["url"] != WEBHOOK:
         raise SystemExit("Telegram did not confirm the webhook.")
 
 
+def set_menu(api):
+    if check_bot(api) != WEBHOOK:
+        raise SystemExit("The SUJET webhook is not active. Nothing changed.")
+    scope = {"type": "all_private_chats"}
+    # A language-specific list takes precedence over the shared private menu.
+    for language in ("", "ru"):
+        options = {"scope": scope, "language_code": language}
+        current = api("getMyCommands", **options)
+        if current == COMMANDS or (language and not current):
+            continue
+        api("setMyCommands", commands=COMMANDS, **options)
+        if api("getMyCommands", **options) != COMMANDS:
+            raise SystemExit("Telegram did not confirm the command list.")
+    api("setChatMenuButton", menu_button={"type": "commands"})
+    if api("getChatMenuButton")["type"] != "commands":
+        raise SystemExit("Telegram did not confirm the menu button.")
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="test the live replies without changing Telegram")
+    mode.add_argument("--menu", action="store_true", help="update only the private chat command menu")
+    args = parser.parse_args()
     # The FirstVDS helper uses the existing temporary admin connection.
     session = Path(__file__).resolve().parents[1] / "production/firstvds/session"
     _, secret = subprocess.check_output([session, "cat /etc/sujet-bot/webhook"], text=True).split()
     check_route(secret)
-    if sys.argv[1:] == ["--check"]:
+    if args.check:
         return
     if not sys.stdin.isatty():
         raise SystemExit("Run in a private terminal.")
@@ -62,6 +106,13 @@ def main():
         if not result.get("ok"):
             raise SystemExit(f"Telegram did not accept {method}.")
         return result["result"]
+
+    if args.menu:
+        set_menu(api)
+        print("Verified @SujetLiveBot command menu in Telegram.")
+        for item in COMMANDS:
+            print(f'/{item["command"]} — {item["description"]}')
+        return
 
     started = time.time()
     register(api, secret)
